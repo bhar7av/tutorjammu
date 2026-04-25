@@ -62,7 +62,7 @@ export default function HomePage() {
 
             <FadeInUp delay={0.1}>
               <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-gray-900 leading-tight tracking-tight drop-shadow-sm">
-                Getting <span className="text-primary">Quality</span> Education Is Now More <span className="text-primary">Easy</span>
+                Find <span className="text-primary">Home Tutors / Students</span> Near You
               </h1>
             </FadeInUp>
 
