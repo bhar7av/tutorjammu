@@ -16,7 +16,7 @@ export default function SuccessModal({ isOpen, onClose, title, message }) {
           <h3 className="text-xl font-bold text-gray-900 mb-2">{title || "Success!"}</h3>
           <p className="text-gray-500 mb-6">{message || "Your submission has been received."}</p>
           <button onClick={onClose}
-            className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl hover:shadow-lg transition-all">
+            className="px-8 py-3 bg-gradient-to-r from-primary to-primary-dark text-white font-semibold rounded-xl hover:shadow-lg transition-all">
             Got it!
           </button>
         </div>

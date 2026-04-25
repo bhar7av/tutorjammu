@@ -85,7 +85,7 @@ function BecomeTutorForm() {
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
         {/* Header */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-100 text-blue-700 rounded-full text-sm font-medium mb-4">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-100 text-primary-dark rounded-full text-sm font-medium mb-4">
             🎓 Join our growing community
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Become a Tutor</h1>
@@ -100,7 +100,7 @@ function BecomeTutorForm() {
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Full Name *</label>
             <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="e.g. Rajesh Sharma"
-              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.name ? "border-red-300" : "border-gray-200"}`} />
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.name ? "border-red-300" : "border-gray-200"}`} />
             {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
           </div>
 
@@ -112,8 +112,8 @@ function BecomeTutorForm() {
                 <button key={s} type="button" onClick={() => toggleSubject(s)}
                   className={`px-3.5 py-2 text-sm rounded-full border transition-all ${
                     form.subjects.includes(s)
-                      ? "bg-blue-600 text-white border-blue-600 shadow-sm"
-                      : "bg-white text-gray-600 border-gray-200 hover:border-blue-300"
+                      ? "bg-primary text-white border-primary shadow-sm"
+                      : "bg-white text-gray-600 border-gray-200 hover:border-primary-light"
                   }`}>
                   {s}
                 </button>
@@ -144,7 +144,7 @@ function BecomeTutorForm() {
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Your Area *</label>
             <select name="area" value={form.area} onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.area ? "border-red-300" : "border-gray-200"}`}>
+              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${errors.area ? "border-red-300" : "border-gray-200"}`}>
               <option value="">Select your area</option>
               {AREAS.map((a) => (<option key={a} value={a}>{a}</option>))}
             </select>
@@ -155,7 +155,7 @@ function BecomeTutorForm() {
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Phone Number *</label>
             <input type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder="10-digit number"
-              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.phone ? "border-red-300" : "border-gray-200"}`} />
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.phone ? "border-red-300" : "border-gray-200"}`} />
             {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone}</p>}
           </div>
 
@@ -165,13 +165,13 @@ function BecomeTutorForm() {
               <label className="text-sm font-semibold text-gray-700">WhatsApp Number</label>
               <label className="flex items-center gap-1.5 text-sm text-gray-500 cursor-pointer">
                 <input type="checkbox" checked={sameAsPhone} onChange={() => setSameAsPhone(!sameAsPhone)}
-                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                  className="rounded border-gray-300 text-primary focus:ring-primary" />
                 Same as phone
               </label>
             </div>
             {!sameAsPhone && (
               <input type="tel" name="whatsapp" value={form.whatsapp} onChange={handleChange} placeholder="WhatsApp number"
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
             )}
           </div>
 
@@ -179,7 +179,7 @@ function BecomeTutorForm() {
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Experience *</label>
             <select name="experience" value={form.experience} onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.experience ? "border-red-300" : "border-gray-200"}`}>
+              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${errors.experience ? "border-red-300" : "border-gray-200"}`}>
               <option value="">Select experience</option>
               {EXPERIENCE_OPTIONS.map((e) => (<option key={e} value={e}>{e}</option>))}
             </select>
@@ -188,7 +188,7 @@ function BecomeTutorForm() {
 
           {/* Submit */}
           <button type="submit" disabled={loading}
-            className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed">
+            className="w-full py-3.5 bg-gradient-to-r from-primary to-primary-dark text-white font-bold rounded-xl shadow-lg shadow-primary/30 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed">
             {loading ? (
               <span className="flex items-center justify-center gap-2">
                 <svg className="animate-spin w-5 h-5" viewBox="0 0 24 24" fill="none">

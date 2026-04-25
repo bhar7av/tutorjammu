@@ -7,9 +7,9 @@ export default function OfflinePage() {
     <div className="min-h-[80vh] flex items-center justify-center px-4">
       <div className="text-center max-w-md">
         {/* Offline Icon */}
-        <div className="w-24 h-24 mx-auto mb-8 rounded-full bg-blue-50 flex items-center justify-center">
+        <div className="w-24 h-24 mx-auto mb-8 rounded-full bg-indigo-50 flex items-center justify-center">
           <svg
-            className="w-12 h-12 text-blue-500"
+            className="w-12 h-12 text-primary"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -43,7 +43,7 @@ export default function OfflinePage() {
         <div className="space-y-3">
           <button
             onClick={() => window.location.reload()}
-            className="w-full px-6 py-3.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200"
+            className="w-full px-6 py-3.5 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-colors shadow-lg shadow-primary/30"
           >
             Try Again
           </button>

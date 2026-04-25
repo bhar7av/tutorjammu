@@ -99,7 +99,7 @@ function LoginForm() {
       <div className="min-h-[80vh] flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md text-center">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-blue-100 flex items-center justify-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-indigo-100 flex items-center justify-center">
               <span className="text-2xl">👋</span>
             </div>
             <h2 className="text-2xl font-extrabold text-gray-900 mb-2">
@@ -111,10 +111,10 @@ function LoginForm() {
               <button
                 onClick={() => handleGoogleRoleSave("student")}
                 disabled={loading}
-                className="group p-6 bg-white border-2 border-gray-200 rounded-2xl hover:border-blue-500 hover:bg-blue-50 transition-all disabled:opacity-60"
+                className="group p-6 bg-white border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-indigo-50 transition-all disabled:opacity-60"
               >
                 <div className="text-3xl mb-3">🎓</div>
-                <div className="font-bold text-gray-900 group-hover:text-blue-600">Student / Parent</div>
+                <div className="font-bold text-gray-900 group-hover:text-primary">Student / Parent</div>
                 <div className="text-xs text-gray-500 mt-1">Find tutors nearby</div>
               </button>
               <button
@@ -130,7 +130,7 @@ function LoginForm() {
 
             {loading && (
               <div className="mt-4 flex items-center justify-center gap-2 text-sm text-gray-500">
-                <div className="w-4 h-4 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-gray-300 border-t-primary rounded-full animate-spin" />
                 Setting up your account...
               </div>
             )}
@@ -146,11 +146,11 @@ function LoginForm() {
         {/* Header */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-200">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30">
               <span className="text-white font-bold text-sm">TJ</span>
             </div>
             <span className="text-xl font-bold text-gray-900">
-              Tutor<span className="text-blue-600">Jammu</span>
+              Tutor<span className="text-primary">Jammu</span>
             </span>
           </Link>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Welcome back</h1>
@@ -192,7 +192,7 @@ function LoginForm() {
               <input
                 type="email" name="email" value={form.email} onChange={handleChange}
                 placeholder="you@example.com" autoComplete="email"
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               />
             </div>
             <div>
@@ -200,7 +200,7 @@ function LoginForm() {
               <input
                 type="password" name="password" value={form.password} onChange={handleChange}
                 placeholder="••••••••" autoComplete="current-password"
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               />
             </div>
 
@@ -215,7 +215,7 @@ function LoginForm() {
 
             <button
               type="submit" disabled={loading}
-              className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-3.5 bg-gradient-to-r from-primary to-primary-dark text-white font-bold rounded-xl shadow-lg shadow-primary/30 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
@@ -230,7 +230,7 @@ function LoginForm() {
         {/* Sign Up Link */}
         <p className="text-center text-sm text-gray-500 mt-6">
           Don&apos;t have an account?{" "}
-          <Link href="/signup" className="font-semibold text-blue-600 hover:text-blue-700">
+          <Link href="/signup" className="font-semibold text-primary hover:text-primary-dark">
             Sign up for free
           </Link>
         </p>
@@ -243,7 +243,7 @@ export default function LoginPage() {
   return (
     <Suspense fallback={
       <div className="min-h-[80vh] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+        <div className="w-10 h-10 border-4 border-indigo-200 border-t-primary rounded-full animate-spin" />
       </div>
     }>
       <LoginForm />

@@ -123,7 +123,7 @@ function LeadsContent() {
                     {/* Top Section */}
                     <div className="flex justify-between items-start mb-4">
                       <div>
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-bold mb-2">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-primary-dark rounded-full text-xs font-bold mb-2">
                           Class {lead.class}
                         </div>
                         <h3 className="text-xl font-bold text-gray-900 leading-tight">

@@ -81,7 +81,7 @@ export default async function AreaPage(props) {
           </p>
           <Link
             href="/home-tutors-in-jammu"
-            className="px-6 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors"
+            className="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-colors"
           >
             View All Areas
           </Link>
@@ -124,10 +124,10 @@ export default async function AreaPage(props) {
       />
 
       {/* Hero */}
-      <section className="bg-gradient-to-r from-blue-700 to-blue-900 text-white py-14 sm:py-20">
+      <section className="bg-gradient-to-r from-primary to-indigo-950 text-white py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
-          <nav className="mb-6 text-blue-200 text-sm" aria-label="Breadcrumb">
+          <nav className="mb-6 text-indigo-200 text-sm" aria-label="Breadcrumb">
             <ol className="flex items-center gap-2 flex-wrap">
               <li>
                 <Link href="/" className="hover:text-white transition-colors">
@@ -151,7 +151,7 @@ export default async function AreaPage(props) {
           <h1 className="text-4xl sm:text-5xl font-extrabold mb-6 drop-shadow-md">
             Home Tutors in {areaName}, Jammu
           </h1>
-          <p className="text-lg text-blue-100 max-w-3xl leading-relaxed">
+          <p className="text-lg text-indigo-100 max-w-3xl leading-relaxed">
             {areaData.description}
           </p>
         </div>
@@ -185,7 +185,7 @@ export default async function AreaPage(props) {
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
                   <Link
                     href="/become-tutor"
-                    className="px-6 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors"
+                    className="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-colors"
                   >
                     Register as Tutor
                   </Link>
@@ -202,7 +202,7 @@ export default async function AreaPage(props) {
             <div className="mt-10 text-center">
               <Link
                 href="/tutors"
-                className="inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white bg-blue-600 rounded-full hover:bg-blue-700 transition-colors shadow-md"
+                className="inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white bg-primary rounded-full hover:bg-primary-dark transition-colors shadow-md"
               >
                 Browse All Tutors in Jammu
               </Link>
@@ -246,7 +246,7 @@ export default async function AreaPage(props) {
                   <Link
                     key={subject}
                     href={`/tutors?area=${encodeURIComponent(areaName)}&subject=${encodeURIComponent(subject)}`}
-                    className="px-3 py-1.5 bg-blue-50 text-blue-700 text-sm rounded-full hover:bg-blue-100 transition-colors font-medium"
+                    className="px-3 py-1.5 bg-indigo-50 text-primary-dark text-sm rounded-full hover:bg-indigo-100 transition-colors font-medium"
                   >
                     {subject}
                   </Link>
@@ -265,7 +265,7 @@ export default async function AreaPage(props) {
                     key={landmark}
                     className="flex items-center gap-2 text-gray-600 text-sm"
                   >
-                    <span className="text-blue-400">📍</span>
+                    <span className="text-primary-light">📍</span>
                     {landmark}
                   </li>
                 ))}
@@ -282,7 +282,7 @@ export default async function AreaPage(props) {
                   <li key={name}>
                     <Link
                       href={`/home-tutors-in-jammu/${data.slug}`}
-                      className="text-sm text-gray-600 hover:text-blue-600 hover:underline transition-colors"
+                      className="text-sm text-gray-600 hover:text-primary hover:underline transition-colors"
                     >
                       Home Tutors in {name}
                     </Link>
@@ -292,7 +292,7 @@ export default async function AreaPage(props) {
                   <li>
                     <Link
                       href="/home-tutors-in-jammu"
-                      className="text-sm text-blue-600 font-semibold hover:underline"
+                      className="text-sm text-primary font-semibold hover:underline"
                     >
                       View all areas →
                     </Link>

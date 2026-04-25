@@ -76,7 +76,7 @@ function PostRequirementForm() {
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Student / Parent Name *</label>
             <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="Your name"
-              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.name ? "border-red-300" : "border-gray-200"}`} />
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.name ? "border-red-300" : "border-gray-200"}`} />
             {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
           </div>
 
@@ -84,7 +84,7 @@ function PostRequirementForm() {
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Class *</label>
             <select name="class" value={form.class} onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.class ? "border-red-300" : "border-gray-200"}`}>
+              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${errors.class ? "border-red-300" : "border-gray-200"}`}>
               <option value="">Select class</option>
               {CLASSES.map((c) => (<option key={c} value={c}>Class {c}</option>))}
             </select>
@@ -95,7 +95,7 @@ function PostRequirementForm() {
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Subject *</label>
             <select name="subject" value={form.subject} onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.subject ? "border-red-300" : "border-gray-200"}`}>
+              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${errors.subject ? "border-red-300" : "border-gray-200"}`}>
               <option value="">Select subject</option>
               {SUBJECTS.map((s) => (<option key={s} value={s}>{s}</option>))}
             </select>
@@ -106,7 +106,7 @@ function PostRequirementForm() {
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Your Area *</label>
             <select name="area" value={form.area} onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.area ? "border-red-300" : "border-gray-200"}`}>
+              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${errors.area ? "border-red-300" : "border-gray-200"}`}>
               <option value="">Select area</option>
               {AREAS.map((a) => (<option key={a} value={a}>{a}</option>))}
             </select>
@@ -117,14 +117,14 @@ function PostRequirementForm() {
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Budget (optional)</label>
             <input type="text" name="budget" value={form.budget} onChange={handleChange} placeholder="e.g. ₹2000/month"
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
           </div>
 
           {/* Phone */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Phone Number *</label>
             <input type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder="10-digit number"
-              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.phone ? "border-red-300" : "border-gray-200"}`} />
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.phone ? "border-red-300" : "border-gray-200"}`} />
             {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone}</p>}
           </div>
 

@@ -10,11 +10,11 @@ export default function Footer() {
           {/* Brand */}
           <div className="md:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-light to-primary flex items-center justify-center">
                 <span className="text-white font-bold text-sm">TJ</span>
               </div>
               <span className="text-lg font-bold text-white">
-                Tutor<span className="text-blue-400">Jammu</span>
+                Tutor<span className="text-primary-light">Jammu</span>
               </span>
             </Link>
             <p className="text-sm text-gray-400 leading-relaxed">
@@ -38,7 +38,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-gray-400 hover:text-blue-400 transition-colors"
+                    className="text-sm text-gray-400 hover:text-primary-light transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -63,7 +63,7 @@ export default function Footer() {
                 <li key={area}>
                   <Link
                     href={`/home-tutors-in-jammu/${AREA_SEO_DATA[area]?.slug || encodeURIComponent(area)}`}
-                    className="text-sm text-gray-400 hover:text-blue-400 transition-colors"
+                    className="text-sm text-gray-400 hover:text-primary-light transition-colors"
                   >
                     {area}
                   </Link>
@@ -79,7 +79,7 @@ export default function Footer() {
             </h4>
             <ul className="space-y-3 text-sm text-gray-400">
               <li className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-primary-light shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>

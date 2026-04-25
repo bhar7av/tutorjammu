@@ -7,14 +7,14 @@ export default function TutorCard({ tutor }) {
   );
 
   return (
-    <div className="group relative bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-blue-100/50 hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+    <div className="group relative bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-primary/20 hover:-translate-y-1 transition-all duration-300 overflow-hidden">
       {/* Top accent bar */}
-      <div className="h-1 bg-gradient-to-r from-blue-600 to-orange-500" />
+      <div className="h-1 bg-gradient-to-r from-primary to-orange-500" />
 
       <div className="p-6">
         {/* Header: Avatar + Name */}
         <div className="flex items-start gap-4 mb-4">
-          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shrink-0 shadow-lg shadow-blue-200">
+          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary-light to-primary-dark flex items-center justify-center shrink-0 shadow-lg shadow-primary/30">
             <span className="text-white font-bold text-lg">
               {getInitials(tutor.name)}
             </span>
@@ -57,7 +57,7 @@ export default function TutorCard({ tutor }) {
             {tutor.subjects?.map((subject) => (
               <span
                 key={subject}
-                className="px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-full"
+                className="px-2.5 py-1 text-xs font-medium bg-indigo-50 text-primary-dark rounded-full"
               >
                 {subject}
               </span>

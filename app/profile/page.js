@@ -75,7 +75,7 @@ function ProfileForm() {
                 name="name"
                 value={form.name}
                 onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
 
@@ -100,12 +100,12 @@ function ProfileForm() {
                   onClick={() => setForm({ ...form, role: "student" })}
                   className={`p-4 rounded-xl border-2 text-left transition-all ${
                     form.role === "student"
-                      ? "border-blue-500 bg-blue-50 shadow-sm"
+                      ? "border-primary bg-indigo-50 shadow-sm"
                       : "border-gray-200 hover:border-gray-300"
                   }`}
                 >
                   <div className="text-lg mb-1">🎓</div>
-                  <div className={`text-sm font-bold ${form.role === "student" ? "text-blue-700" : "text-gray-700"}`}>
+                  <div className={`text-sm font-bold ${form.role === "student" ? "text-primary-dark" : "text-gray-700"}`}>
                     Student
                   </div>
                 </button>

@@ -76,7 +76,7 @@ function TutorListingContent() {
         <div className="flex-1">
           <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Area</label>
           <select value={area} onChange={(e) => setArea(e.target.value)}
-            className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500">
+            className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary">
             <option value="">All Areas</option>
             {AREAS.map((a) => (<option key={a} value={a}>{a}</option>))}
           </select>
@@ -84,7 +84,7 @@ function TutorListingContent() {
         <div className="flex-1">
           <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Subject</label>
           <select value={subject} onChange={(e) => setSubject(e.target.value)}
-            className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500">
+            className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary">
             <option value="">All Subjects</option>
             {SUBJECTS.map((s) => (<option key={s} value={s}>{s}</option>))}
           </select>
@@ -127,7 +127,7 @@ function TutorListingContent() {
               <h3 className="text-xl font-bold text-gray-900 mb-2">No tutors found</h3>
               <p className="text-gray-500 mb-6">Try adjusting your filters or check back later.</p>
               <button onClick={() => { setArea(""); setSubject(""); }}
-                className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors">
+                className="px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary-dark transition-colors">
                 Clear All Filters
               </button>
             </div>

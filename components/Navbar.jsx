@@ -36,7 +36,7 @@ export default function Navbar() {
   const roleLabel = userProfile?.role === "tutor" ? "Tutor" : "Student / Parent";
   const roleBadgeColor = userProfile?.role === "tutor"
     ? "bg-orange-100 text-orange-700"
-    : "bg-blue-100 text-blue-700";
+    : "bg-indigo-100 text-primary-dark";
 
   return (
     <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100 shadow-sm">
@@ -44,12 +44,12 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-200 group-hover:shadow-blue-300 transition-shadow">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30 group-hover:shadow-primary/40 transition-shadow">
               <span className="text-white font-bold text-sm">TJ</span>
             </div>
             <div className="flex flex-col">
               <span className="text-lg font-bold text-gray-900 leading-tight">
-                Tutor<span className="text-blue-600">Jammu</span>
+                Tutor<span className="text-primary">Jammu</span>
               </span>
               <span className="text-[10px] text-gray-400 leading-none hidden sm:block">
                 Find Home Tutors / Students Near You
@@ -63,7 +63,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-all duration-200"
+                className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary rounded-lg hover:bg-indigo-50 transition-all duration-200"
               >
                 {link.label}
               </Link>
@@ -78,7 +78,7 @@ export default function Navbar() {
                     onClick={() => setProfileOpen(!profileOpen)}
                     className="flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-full border border-gray-200 hover:bg-gray-50 transition-colors"
                   >
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary-light to-primary-dark flex items-center justify-center">
                       <span className="text-white text-xs font-bold">{getInitials(displayName)}</span>
                     </div>
                     <span className="text-sm font-medium text-gray-700 max-w-[100px] truncate hidden lg:block">
@@ -130,13 +130,13 @@ export default function Navbar() {
                 <div className="flex items-center gap-2 ml-3">
                   <Link
                     href="/login"
-                    className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-all"
+                    className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary rounded-lg hover:bg-indigo-50 transition-all"
                   >
                     Log In
                   </Link>
                   <Link
                     href="/signup"
-                    className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-blue-700 rounded-full hover:shadow-lg hover:shadow-blue-200 hover:-translate-y-0.5 transition-all duration-200"
+                    className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-primary to-primary-dark rounded-full hover:shadow-lg hover:shadow-primary/30 hover:-translate-y-0.5 transition-all duration-200"
                   >
                     Sign Up
                   </Link>
@@ -170,7 +170,7 @@ export default function Navbar() {
               key={link.href}
               href={link.href}
               onClick={() => setMobileOpen(false)}
-              className="block px-4 py-3 text-sm font-medium text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors"
+              className="block px-4 py-3 text-sm font-medium text-gray-700 rounded-lg hover:bg-indigo-50 hover:text-primary transition-colors"
             >
               {link.label}
             </Link>
@@ -181,7 +181,7 @@ export default function Navbar() {
             user ? (
               <div className="border-t border-gray-100 pt-3 mt-3">
                 <div className="flex items-center gap-3 px-4 py-2">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-light to-primary-dark flex items-center justify-center">
                     <span className="text-white text-sm font-bold">{getInitials(displayName)}</span>
                   </div>
                   <div>
@@ -217,14 +217,14 @@ export default function Navbar() {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="block px-4 py-3 text-sm font-medium text-gray-700 rounded-lg hover:bg-blue-50 text-center"
+                  className="block px-4 py-3 text-sm font-medium text-gray-700 rounded-lg hover:bg-indigo-50 text-center"
                 >
                   Log In
                 </Link>
                 <Link
                   href="/signup"
                   onClick={() => setMobileOpen(false)}
-                  className="block mx-4 px-5 py-3 text-sm font-semibold text-white text-center bg-gradient-to-r from-blue-600 to-blue-700 rounded-full"
+                  className="block mx-4 px-5 py-3 text-sm font-semibold text-white text-center bg-gradient-to-r from-primary to-primary-dark rounded-full"
                 >
                   Sign Up Free
                 </Link>

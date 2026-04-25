@@ -26,7 +26,7 @@ export default function ProtectedRoute({ children, requiredRole }) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-indigo-200 border-t-primary rounded-full animate-spin" />
           <p className="text-sm text-gray-500">Loading...</p>
         </div>
       </div>
@@ -60,7 +60,7 @@ export default function ProtectedRoute({ children, requiredRole }) {
           </p>
           <button
             onClick={() => router.push("/")}
-            className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition-colors"
+            className="px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary-dark transition-colors"
           >
             Go to Homepage
           </button>

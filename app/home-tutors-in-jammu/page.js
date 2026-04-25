@@ -59,12 +59,12 @@ export default async function HomeTutorsJammuPage() {
       />
 
       {/* SEO Hero Section */}
-      <section className="bg-gradient-to-r from-blue-700 to-blue-900 text-white py-16 sm:py-24">
+      <section className="bg-gradient-to-r from-primary to-indigo-950 text-white py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 drop-shadow-md">
             Home Tutors in Jammu
           </h1>
-          <p className="text-lg sm:text-xl text-blue-100 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-indigo-100 max-w-3xl mx-auto leading-relaxed">
             Looking for quality education at your doorstep? Find highly
             qualified and experienced home tutors in Jammu. Whether you need a
             private tutor for Mathematics, Physics, Chemistry, or lower classes,
@@ -101,7 +101,7 @@ export default async function HomeTutorsJammuPage() {
             <div className="mt-10 text-center">
               <Link
                 href="/tutors"
-                className="inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white bg-blue-600 rounded-full hover:bg-blue-700 transition-colors shadow-md"
+                className="inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white bg-primary rounded-full hover:bg-primary-dark transition-colors shadow-md"
               >
                 View All Tutors
               </Link>
@@ -125,10 +125,10 @@ export default async function HomeTutorsJammuPage() {
                     key={name}
                     className="flex items-center gap-2 text-gray-700"
                   >
-                    <span className="text-blue-500">📍</span>
+                    <span className="text-primary">📍</span>
                     <Link
                       href={`/home-tutors-in-jammu/${data.slug}`}
-                      className="hover:text-blue-600 hover:underline font-medium"
+                      className="hover:text-primary hover:underline font-medium"
                     >
                       Home Tutors in {name}
                     </Link>
@@ -194,7 +194,7 @@ export default async function HomeTutorsJammuPage() {
                   <Link
                     key={subject}
                     href={`/tutors?subject=${encodeURIComponent(subject)}`}
-                    className="px-3 py-1.5 bg-blue-50 text-blue-700 text-sm rounded-full hover:bg-blue-100 transition-colors font-medium"
+                    className="px-3 py-1.5 bg-indigo-50 text-primary-dark text-sm rounded-full hover:bg-indigo-100 transition-colors font-medium"
                   >
                     {subject}
                   </Link>
