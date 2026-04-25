@@ -52,7 +52,7 @@ export default function Navbar() {
                 Tutor<span className="text-blue-600">Jammu</span>
               </span>
               <span className="text-[10px] text-gray-400 leading-none hidden sm:block">
-                Find Home Tutors Near You
+                Find Home Tutors / Students Near You
               </span>
             </div>
           </Link>
