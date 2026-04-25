@@ -9,7 +9,7 @@ import {
   verifyTutor,
   deleteTutor,
   deleteRequirement,
-  ADMIN_EMAIL,
+  ADMIN_EMAILS,
 } from "@/lib/firebase";
 
 export default function AdminDashboard() {
@@ -23,7 +23,7 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (!authLoading) {
-      if (!user || user.email !== ADMIN_EMAIL) {
+      if (!user || !ADMIN_EMAILS.includes(user.email)) {
         router.push("/");
       } else {
         fetchData();
@@ -67,7 +67,7 @@ export default function AdminDashboard() {
     }
   };
 
-  if (authLoading || (user && user.email !== ADMIN_EMAIL)) {
+  if (authLoading || (user && !ADMIN_EMAILS.includes(user.email))) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
@@ -81,7 +81,7 @@ export default function AdminDashboard() {
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
           <div>
             <h1 className="text-3xl font-extrabold text-gray-900">Admin Dashboard</h1>
-            <p className="text-gray-500 mt-1">Super Admin Access: {ADMIN_EMAIL}</p>
+            <p className="text-gray-500 mt-1">Super Admin Access: {ADMIN_EMAILS.join(", ")}</p>
           </div>
           
           <div className="flex gap-2 bg-white p-1 rounded-xl shadow-sm border border-gray-100">

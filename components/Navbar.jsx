@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthContext";
-import { signOut, ADMIN_EMAIL } from "@/lib/firebase";
+import { signOut, ADMIN_EMAILS } from "@/lib/firebase";
 import { getInitials } from "@/lib/utils";
 
 export default function Navbar() {
@@ -112,7 +112,7 @@ export default function Navbar() {
                           </svg>
                           Edit Profile
                         </Link>
-                        {user.email === ADMIN_EMAIL && (
+                        {ADMIN_EMAILS.includes(user.email) && (
                           <Link
                             href="/admin"
                             onClick={() => setProfileOpen(false)}
@@ -214,7 +214,7 @@ export default function Navbar() {
                   </svg>
                   Edit Profile
                 </Link>
-                {user.email === ADMIN_EMAIL && (
+                {ADMIN_EMAILS.includes(user.email) && (
                   <Link
                     href="/admin"
                     onClick={() => setMobileOpen(false)}
