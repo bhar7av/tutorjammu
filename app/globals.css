@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-primary: #2563eb;
-  --color-primary-dark: #1d4ed8;
-  --color-primary-light: #3b82f6;
+  --color-primary: #5b45f3;
+  --color-primary-dark: #4338ca;
+  --color-primary-light: #818cf8;
   --color-secondary: #f97316;
   --color-secondary-dark: #ea580c;
   --color-secondary-light: #fb923c;
@@ -11,7 +11,7 @@
   --color-foreground: #111827;
   --color-muted: #6b7280;
   --color-surface: #f9fafb;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
 }
 
 /* ─── Base Styles ─────────────────────────────────────────── */
@@ -111,7 +111,7 @@ body {
 
 /* ─── Hero Gradient ───────────────────────────────────────── */
 .hero-gradient {
-  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 30%, #e0e7ff 60%, #faf5ff 100%);
+  background: linear-gradient(135deg, #f3f0ff 0%, #ffffff 50%, #eff6ff 100%);
 }
 
 .hero-pattern {

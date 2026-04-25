@@ -9,6 +9,8 @@ import {
   websiteSchema,
   faqSchema,
 } from "@/components/JsonLd";
+import { FadeInUp, StaggerChildren, StaggerItem } from "@/components/AnimatedSection";
+import Image from "next/image";
 
 export const metadata = {
   title: "TutorJammu — Find Home Tutors Near You in Jammu",
@@ -34,166 +36,176 @@ export default function HomePage() {
       <JsonLd data={faqSchema(FAQ_DATA)} />
 
       {/* ─── HERO ─────────────────────────────────────────── */}
-      <section className="relative overflow-hidden min-h-[90vh] flex items-center bg-gray-900">
-        {/* Background Image */}
-        <div 
-          className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-80"
-          style={{ backgroundImage: "url('/hero_bg.png')" }}
-        />
+      <section className="relative overflow-hidden min-h-[90vh] flex items-center hero-gradient pt-16">
         
-        {/* Overlay gradient for text readability */}
-        <div className="absolute inset-0 z-0 bg-gradient-to-b from-gray-900/40 via-gray-900/10 to-gray-900/80" />
+        {/* Floating Books Background Assets */}
+        <div className="absolute top-[15%] left-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-slow z-0 hidden lg:block pointer-events-none">
+          <Image src="/book-stack.png" alt="Books" fill className="object-contain" priority />
+        </div>
+        <div className="absolute bottom-[20%] right-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-reverse z-0 hidden lg:block pointer-events-none">
+          <Image src="/open-book.png" alt="Open Book" fill className="object-contain" priority />
+        </div>
 
-        {/* Floating Decorative Elements */}
-        <div className="absolute top-20 left-[10%] w-32 h-32 rounded-full bg-blue-500/20 blur-2xl animate-float-slow z-0" />
-        <div className="absolute bottom-32 right-[15%] w-48 h-48 rounded-full bg-orange-500/20 blur-3xl animate-float-reverse z-0" />
+        {/* Decorative Blur Circles */}
+        <div className="absolute top-20 right-[20%] w-64 h-64 rounded-full bg-blue-400/20 blur-3xl animate-pulse-glow z-0" />
+        <div className="absolute bottom-20 left-[20%] w-72 h-72 rounded-full bg-purple-400/20 blur-3xl animate-float z-0" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 relative z-10 w-full">
           <div className="text-center max-w-4xl mx-auto">
-            {/* Badge */}
-            <div className="animate-fade-in-up inline-flex items-center gap-2 px-5 py-2 glass-panel text-white rounded-full text-sm font-semibold mb-8 border-white/20">
-              <span className="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse-glow" />
-              Trusted by 500+ parents across Jammu
-            </div>
-
-            {/* Heading */}
-            <h1 className="animate-fade-in-up-delay-1 text-5xl sm:text-6xl lg:text-7xl font-extrabold text-white leading-tight tracking-tight drop-shadow-lg">
-              Find Home Tutors in{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-cyan-300 drop-shadow-md">
-                Jammu
-              </span>{" "}
-              Near You
-            </h1>
-
-            {/* Subtext */}
-            <p className="animate-fade-in-up-delay-2 mt-8 text-xl sm:text-2xl text-gray-100 max-w-3xl mx-auto leading-relaxed font-light drop-shadow">
-              Connect with experienced home tutors in your neighbourhood.
-              Search by area, pick a subject, and chat on WhatsApp — it&apos;s that simple.
-            </p>
-
-            {/* Glass Search Panel */}
-            <div className="animate-fade-in-up-delay-3 mt-12 max-w-3xl mx-auto">
-              <div className="glass-panel rounded-3xl p-4 shadow-2xl border-white/30">
-                <SearchBar />
+            
+            <FadeInUp>
+              <div className="inline-flex items-center gap-2 px-5 py-2 bg-white/60 backdrop-blur-md text-primary-dark rounded-full text-sm font-semibold mb-8 border border-white/50 shadow-sm">
+                <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse-glow" />
+                Trusted by 500+ parents across Jammu
               </div>
-            </div>
+            </FadeInUp>
 
-            {/* CTA Buttons */}
-            <div className="animate-fade-in-up-delay-3 mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                href="/tutors"
-                className="px-10 py-4 bg-white text-blue-900 font-bold rounded-full shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 text-lg"
-              >
-                Browse All Tutors
-              </Link>
-              <Link
-                href="/become-tutor"
-                className="px-10 py-4 glass-button text-white font-bold rounded-full hover:bg-white/30 hover:scale-105 transition-all duration-300 text-lg"
-              >
-                Become a Tutor
-              </Link>
-            </div>
+            <FadeInUp delay={0.1}>
+              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-gray-900 leading-tight tracking-tight drop-shadow-sm">
+                Getting <span className="text-primary">Quality</span> Education Is Now More <span className="text-primary">Easy</span>
+              </h1>
+            </FadeInUp>
+
+            <FadeInUp delay={0.2}>
+              <p className="mt-8 text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed font-light">
+                Personalized Home Tuition from Class 1st to 12th | CBSE, JKBOSE, ICSE | Competitive Exams. Search by area and connect on WhatsApp.
+              </p>
+            </FadeInUp>
+
+            <FadeInUp delay={0.3}>
+              <div className="mt-12 max-w-3xl mx-auto">
+                <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-4 shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-white">
+                  <SearchBar />
+                </div>
+              </div>
+            </FadeInUp>
+
+            <FadeInUp delay={0.4}>
+              <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <Link
+                  href="/tutors"
+                  className="px-10 py-4 bg-primary text-white font-bold rounded-full shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-1 transition-all duration-300 text-lg flex items-center gap-2"
+                >
+                  Get Started
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" /></svg>
+                </Link>
+                <Link
+                  href="/become-tutor"
+                  className="px-10 py-4 bg-white text-gray-800 border border-gray-200 font-bold rounded-full hover:bg-gray-50 hover:shadow-md hover:-translate-y-1 transition-all duration-300 text-lg flex items-center gap-2"
+                >
+                  <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+                  Become a Tutor
+                </Link>
+              </div>
+            </FadeInUp>
+
           </div>
         </div>
       </section>
 
       {/* ─── POPULAR AREAS ────────────────────────────────── */}
-      <section className="py-20 bg-white">
+      <section className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900">
-              Popular Areas in Jammu
-            </h2>
-            <p className="mt-3 text-gray-500 text-lg">
-              Find tutors near you — select your area to get started
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <FadeInUp>
+            <div className="text-center mb-16">
+              <h2 className="text-3xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">
+                Popular Areas in Jammu
+              </h2>
+              <p className="mt-4 text-gray-500 text-lg max-w-2xl mx-auto">
+                Find tutors near you — select your area to get started
+              </p>
+            </div>
+          </FadeInUp>
+          <StaggerChildren className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
             {POPULAR_AREAS.map((area) => (
-              <AreaChip
-                key={area.name}
-                area={area.name}
-                icon={area.icon}
-                description={area.description}
-              />
+              <StaggerItem key={area.name}>
+                <AreaChip
+                  area={area.name}
+                  icon={area.icon}
+                  description={area.description}
+                />
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerChildren>
         </div>
       </section>
 
       {/* ─── HOW IT WORKS ─────────────────────────────────── */}
-      <section className="py-20 bg-gray-50">
+      <section className="py-24 bg-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900">
-              How It Works
-            </h2>
-            <p className="mt-3 text-gray-500 text-lg">
-              Three simple steps to find your perfect tutor
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <FadeInUp>
+            <div className="text-center mb-16">
+              <h2 className="text-3xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">
+                How It Works
+              </h2>
+              <p className="mt-4 text-gray-500 text-lg max-w-2xl mx-auto">
+                Three simple steps to find your perfect tutor
+              </p>
+            </div>
+          </FadeInUp>
+          <StaggerChildren className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {HOW_IT_WORKS.map((item) => (
-              <div
-                key={item.step}
-                className="relative bg-white rounded-2xl p-8 shadow-sm border border-gray-100 text-center hover:shadow-2xl hover:-translate-y-2 hover:border-blue-100 transition-all duration-300 group"
-              >
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-blue-600 text-white text-sm font-bold flex items-center justify-center shadow-lg shadow-blue-200 group-hover:scale-110 group-hover:bg-blue-700 transition-transform">
-                  {item.step}
+              <StaggerItem key={item.step}>
+                <div
+                  className="relative bg-white rounded-3xl p-10 shadow-sm border border-gray-100 text-center hover:shadow-[0_8px_30px_rgb(91,69,243,0.12)] hover:-translate-y-2 hover:border-primary-light transition-all duration-300 group h-full"
+                >
+                  <div className="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-primary text-white text-base font-bold flex items-center justify-center shadow-lg shadow-primary/30 group-hover:scale-110 group-hover:bg-primary-dark transition-transform">
+                    {item.step}
+                  </div>
+                  <div className="text-5xl mb-6 mt-4 group-hover:scale-110 transition-transform duration-300">{item.icon}</div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-3 group-hover:text-primary transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="text-gray-500 leading-relaxed">{item.description}</p>
                 </div>
-                <div className="text-4xl mb-4 mt-2 group-hover:scale-110 transition-transform duration-300">{item.icon}</div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-gray-500">{item.description}</p>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerChildren>
         </div>
       </section>
 
       {/* ─── STATS ────────────────────────────────────────── */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 to-blue-800">
+      <section className="py-16 bg-primary text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-white">
+          <StaggerChildren className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {[
               { number: "50+", label: "Registered Tutors" },
-              { number: "15+", label: "Areas Covered" },
+              { number: "20+", label: "Areas Covered" },
               { number: "12", label: "Subjects" },
               { number: "100%", label: "Free to Use" },
             ].map((stat) => (
-              <div key={stat.label}>
-                <div className="text-3xl sm:text-4xl font-extrabold">
+              <StaggerItem key={stat.label}>
+                <div className="text-4xl sm:text-5xl font-extrabold tracking-tight">
                   {stat.number}
                 </div>
-                <div className="mt-1 text-blue-200 text-sm font-medium">
+                <div className="mt-2 text-primary-light text-sm font-semibold uppercase tracking-wider">
                   {stat.label}
                 </div>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerChildren>
         </div>
       </section>
 
       {/* ─── FAQ ──────────────────────────────────────────── */}
-      <section className="py-20 bg-white" id="faq">
+      <section className="py-24 bg-white" id="faq">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900">
-              Frequently Asked Questions
-            </h2>
-            <p className="mt-3 text-gray-500 text-lg">
-              Everything you need to know about finding tutors in Jammu
-            </p>
-          </div>
-          <div className="space-y-4">
+          <FadeInUp>
+            <div className="text-center mb-16">
+              <h2 className="text-3xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">
+                Frequently Asked Questions
+              </h2>
+              <p className="mt-4 text-gray-500 text-lg max-w-2xl mx-auto">
+                Everything you need to know about finding tutors in Jammu
+              </p>
+            </div>
+          </FadeInUp>
+          <StaggerChildren className="space-y-4">
             {FAQ_DATA.map((faq, index) => (
-              <details
-                key={index}
-                className="group bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden hover:border-blue-200 transition-colors"
-              >
-                <summary className="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer text-left font-semibold text-gray-900 hover:text-blue-600 transition-colors select-none">
-                  <span>{faq.question}</span>
+              <StaggerItem key={index}>
+                <details className="group bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden hover:border-primary-light transition-colors">
+                  <summary className="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer text-left font-semibold text-gray-900 hover:text-primary transition-colors select-none">
+                    <span>{faq.question}</span>
                   <svg
                     className="w-5 h-5 shrink-0 text-gray-400 group-open:rotate-180 transition-transform duration-200"
                     fill="none"
@@ -206,34 +218,42 @@ export default function HomePage() {
                 <div className="px-6 pb-5 text-gray-600 leading-relaxed border-t border-gray-100 pt-4">
                   {faq.answer}
                 </div>
-              </details>
+                </details>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerChildren>
         </div>
       </section>
 
       {/* ─── CTA: POST REQUIREMENT ────────────────────────── */}
-      <section className="py-20 bg-gray-50">
+      <section className="py-24 bg-surface">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-3xl p-10 sm:p-16 border border-orange-100">
-            <div className="text-5xl mb-4">📢</div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">
-              Looking for a Tutor?
-            </h2>
-            <p className="text-lg text-gray-600 mb-8 max-w-xl mx-auto">
-              Post your requirement and let tutors reach out to you.
-              It&apos;s free, fast, and easy.
-            </p>
-            <Link
-              href="/post-requirement"
-              className="inline-flex items-center gap-2 px-10 py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-bold rounded-full shadow-lg shadow-orange-200 hover:shadow-2xl hover:shadow-orange-300 hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg group"
-            >
-              Post Your Requirement
-              <svg className="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-              </svg>
-            </Link>
-          </div>
+          <FadeInUp>
+            <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-[2.5rem] p-10 sm:p-20 border border-indigo-100 shadow-[0_8px_30px_rgb(91,69,243,0.06)] relative overflow-hidden">
+              <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary/10 rounded-full blur-3xl"></div>
+              <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-secondary/10 rounded-full blur-3xl"></div>
+              
+              <div className="relative z-10">
+                <div className="text-6xl mb-6">📢</div>
+                <h2 className="text-4xl sm:text-5xl font-extrabold text-gray-900 mb-6 tracking-tight">
+                  Looking for a Tutor?
+                </h2>
+                <p className="text-xl text-gray-600 mb-10 max-w-xl mx-auto leading-relaxed">
+                  Post your requirement and let top-rated tutors from Jammu reach out to you.
+                  It&apos;s free, fast, and completely hassle-free.
+                </p>
+                <Link
+                  href="/post-requirement"
+                  className="inline-flex items-center gap-3 px-10 py-5 bg-primary text-white font-bold rounded-full shadow-lg shadow-primary/30 hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg group"
+                >
+                  Post Your Requirement
+                  <svg className="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+          </FadeInUp>
         </div>
       </section>
     </>
