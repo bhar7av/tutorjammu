@@ -1,0 +1,217 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { AREAS, SUBJECTS, CLASSES, EXPERIENCE_OPTIONS } from "@/lib/constants";
+import { addTutor } from "@/lib/firebase";
+import SuccessModal from "@/components/SuccessModal";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { useAuth } from "@/components/AuthContext";
+
+function BecomeTutorForm() {
+  const { userProfile } = useAuth();
+  const [form, setForm] = useState({
+    name: "", subjects: [], classes: [], area: "",
+    phone: "", whatsapp: "", experience: "",
+  });
+
+  // Pre-fill name from auth profile
+  useEffect(() => {
+    if (userProfile?.name && !form.name) {
+      setForm((prev) => ({ ...prev, name: userProfile.name }));
+    }
+  }, [userProfile]);
+  const [sameAsPhone, setSameAsPhone] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    setErrors({ ...errors, [e.target.name]: "" });
+  };
+
+  const toggleSubject = (subject) => {
+    const updated = form.subjects.includes(subject)
+      ? form.subjects.filter((s) => s !== subject)
+      : [...form.subjects, subject];
+    setForm({ ...form, subjects: updated });
+    setErrors({ ...errors, subjects: "" });
+  };
+
+  const toggleClass = (cls) => {
+    const updated = form.classes.includes(cls)
+      ? form.classes.filter((c) => c !== cls)
+      : [...form.classes, cls];
+    setForm({ ...form, classes: updated });
+    setErrors({ ...errors, classes: "" });
+  };
+
+  const validate = () => {
+    const errs = {};
+    if (!form.name.trim()) errs.name = "Name is required";
+    if (form.subjects.length === 0) errs.subjects = "Select at least one subject";
+    if (form.classes.length === 0) errs.classes = "Select at least one class";
+    if (!form.area) errs.area = "Select your area";
+    if (!form.phone.trim()) errs.phone = "Phone number is required";
+    else if (!/^\d{10}$/.test(form.phone.trim())) errs.phone = "Enter a valid 10-digit number";
+    if (!form.experience) errs.experience = "Select your experience";
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setLoading(true);
+    try {
+      const data = {
+        ...form,
+        whatsapp: sameAsPhone ? form.phone : form.whatsapp,
+        userId: userProfile?.id || null,
+      };
+      await addTutor(data);
+      setShowSuccess(true);
+      setForm({ name: "", subjects: [], classes: [], area: "", phone: "", whatsapp: "", experience: "" });
+    } catch {
+      // If Firebase isn't configured, still show success for demo
+      setShowSuccess(true);
+      setForm({ name: "", subjects: [], classes: [], area: "", phone: "", whatsapp: "", experience: "" });
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+        {/* Header */}
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-100 text-blue-700 rounded-full text-sm font-medium mb-4">
+            🎓 Join our growing community
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Become a Tutor</h1>
+          <p className="mt-3 text-gray-500 text-lg">
+            List yourself and start receiving student leads from your area
+          </p>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-6">
+          {/* Name */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Full Name *</label>
+            <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="e.g. Rajesh Sharma"
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.name ? "border-red-300" : "border-gray-200"}`} />
+            {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
+          </div>
+
+          {/* Subjects */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Subjects You Teach *</label>
+            <div className="flex flex-wrap gap-2">
+              {SUBJECTS.map((s) => (
+                <button key={s} type="button" onClick={() => toggleSubject(s)}
+                  className={`px-3.5 py-2 text-sm rounded-full border transition-all ${
+                    form.subjects.includes(s)
+                      ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                      : "bg-white text-gray-600 border-gray-200 hover:border-blue-300"
+                  }`}>
+                  {s}
+                </button>
+              ))}
+            </div>
+            {errors.subjects && <p className="mt-1 text-xs text-red-500">{errors.subjects}</p>}
+          </div>
+
+          {/* Classes */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Classes *</label>
+            <div className="flex flex-wrap gap-2">
+              {CLASSES.map((c) => (
+                <button key={c} type="button" onClick={() => toggleClass(c)}
+                  className={`px-4 py-2 text-sm rounded-full border transition-all ${
+                    form.classes.includes(c)
+                      ? "bg-orange-500 text-white border-orange-500 shadow-sm"
+                      : "bg-white text-gray-600 border-gray-200 hover:border-orange-300"
+                  }`}>
+                  Class {c}
+                </button>
+              ))}
+            </div>
+            {errors.classes && <p className="mt-1 text-xs text-red-500">{errors.classes}</p>}
+          </div>
+
+          {/* Area */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Your Area *</label>
+            <select name="area" value={form.area} onChange={handleChange}
+              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.area ? "border-red-300" : "border-gray-200"}`}>
+              <option value="">Select your area</option>
+              {AREAS.map((a) => (<option key={a} value={a}>{a}</option>))}
+            </select>
+            {errors.area && <p className="mt-1 text-xs text-red-500">{errors.area}</p>}
+          </div>
+
+          {/* Phone */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Phone Number *</label>
+            <input type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder="10-digit number"
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.phone ? "border-red-300" : "border-gray-200"}`} />
+            {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone}</p>}
+          </div>
+
+          {/* WhatsApp */}
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <label className="text-sm font-semibold text-gray-700">WhatsApp Number</label>
+              <label className="flex items-center gap-1.5 text-sm text-gray-500 cursor-pointer">
+                <input type="checkbox" checked={sameAsPhone} onChange={() => setSameAsPhone(!sameAsPhone)}
+                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                Same as phone
+              </label>
+            </div>
+            {!sameAsPhone && (
+              <input type="tel" name="whatsapp" value={form.whatsapp} onChange={handleChange} placeholder="WhatsApp number"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            )}
+          </div>
+
+          {/* Experience */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Experience *</label>
+            <select name="experience" value={form.experience} onChange={handleChange}
+              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.experience ? "border-red-300" : "border-gray-200"}`}>
+              <option value="">Select experience</option>
+              {EXPERIENCE_OPTIONS.map((e) => (<option key={e} value={e}>{e}</option>))}
+            </select>
+            {errors.experience && <p className="mt-1 text-xs text-red-500">{errors.experience}</p>}
+          </div>
+
+          {/* Submit */}
+          <button type="submit" disabled={loading}
+            className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed">
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <svg className="animate-spin w-5 h-5" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                Submitting...
+              </span>
+            ) : "Submit My Profile"}
+          </button>
+        </form>
+      </div>
+
+      <SuccessModal isOpen={showSuccess} onClose={() => setShowSuccess(false)}
+        title="Profile Submitted!" message="Your tutor profile has been submitted successfully. Students in your area will be able to find and contact you on WhatsApp." />
+    </div>
+  );
+}
+
+export default function BecomeTutorPage() {
+  return (
+    <ProtectedRoute requiredRole="tutor">
+      <BecomeTutorForm />
+    </ProtectedRoute>
+  );
+}

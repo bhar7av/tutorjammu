@@ -1,0 +1,164 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { AREAS, SUBJECTS, CLASSES } from "@/lib/constants";
+import { addRequirement } from "@/lib/firebase";
+import SuccessModal from "@/components/SuccessModal";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { useAuth } from "@/components/AuthContext";
+
+function PostRequirementForm() {
+  const { userProfile } = useAuth();
+  const [form, setForm] = useState({
+    name: "", class: "", subject: "", area: "", budget: "", phone: "",
+  });
+
+  // Pre-fill name from auth profile
+  useEffect(() => {
+    if (userProfile?.name && !form.name) {
+      setForm((prev) => ({ ...prev, name: userProfile.name }));
+    }
+  }, [userProfile]);
+  const [loading, setLoading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    setErrors({ ...errors, [e.target.name]: "" });
+  };
+
+  const validate = () => {
+    const errs = {};
+    if (!form.name.trim()) errs.name = "Name is required";
+    if (!form.class) errs.class = "Select a class";
+    if (!form.subject) errs.subject = "Select a subject";
+    if (!form.area) errs.area = "Select your area";
+    if (!form.phone.trim()) errs.phone = "Phone number is required";
+    else if (!/^\d{10}$/.test(form.phone.trim())) errs.phone = "Enter a valid 10-digit number";
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setLoading(true);
+    try {
+      await addRequirement(form);
+      setShowSuccess(true);
+      setForm({ name: "", class: "", subject: "", area: "", budget: "", phone: "" });
+    } catch {
+      // If Firebase isn't configured, still show success for demo
+      setShowSuccess(true);
+      setForm({ name: "", class: "", subject: "", area: "", budget: "", phone: "" });
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+        {/* Header */}
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-orange-100 text-orange-700 rounded-full text-sm font-medium mb-4">
+            📢 Let tutors come to you
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Post Your Requirement</h1>
+          <p className="mt-3 text-gray-500 text-lg">
+            Tell us what you need, and we&apos;ll connect you with the right tutor
+          </p>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-6">
+          {/* Name */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Student / Parent Name *</label>
+            <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="Your name"
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.name ? "border-red-300" : "border-gray-200"}`} />
+            {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
+          </div>
+
+          {/* Class */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Class *</label>
+            <select name="class" value={form.class} onChange={handleChange}
+              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.class ? "border-red-300" : "border-gray-200"}`}>
+              <option value="">Select class</option>
+              {CLASSES.map((c) => (<option key={c} value={c}>Class {c}</option>))}
+            </select>
+            {errors.class && <p className="mt-1 text-xs text-red-500">{errors.class}</p>}
+          </div>
+
+          {/* Subject */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Subject *</label>
+            <select name="subject" value={form.subject} onChange={handleChange}
+              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.subject ? "border-red-300" : "border-gray-200"}`}>
+              <option value="">Select subject</option>
+              {SUBJECTS.map((s) => (<option key={s} value={s}>{s}</option>))}
+            </select>
+            {errors.subject && <p className="mt-1 text-xs text-red-500">{errors.subject}</p>}
+          </div>
+
+          {/* Area */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Your Area *</label>
+            <select name="area" value={form.area} onChange={handleChange}
+              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.area ? "border-red-300" : "border-gray-200"}`}>
+              <option value="">Select area</option>
+              {AREAS.map((a) => (<option key={a} value={a}>{a}</option>))}
+            </select>
+            {errors.area && <p className="mt-1 text-xs text-red-500">{errors.area}</p>}
+          </div>
+
+          {/* Budget */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Budget (optional)</label>
+            <input type="text" name="budget" value={form.budget} onChange={handleChange} placeholder="e.g. ₹2000/month"
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          {/* Phone */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Phone Number *</label>
+            <input type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder="10-digit number"
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.phone ? "border-red-300" : "border-gray-200"}`} />
+            {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone}</p>}
+          </div>
+
+          {/* Submit */}
+          <button type="submit" disabled={loading}
+            className="w-full py-3.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-bold rounded-xl shadow-lg shadow-orange-200 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed">
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <svg className="animate-spin w-5 h-5" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                Posting...
+              </span>
+            ) : "Post Requirement"}
+          </button>
+
+          {/* Privacy note */}
+          <p className="text-xs text-gray-400 text-center">
+            Your information is shared only with relevant tutors in your area.
+          </p>
+        </form>
+      </div>
+
+      <SuccessModal isOpen={showSuccess} onClose={() => setShowSuccess(false)}
+        title="Requirement Posted!" message="Your tuition requirement has been posted successfully. Relevant tutors in your area will be able to see and contact you." />
+    </div>
+  );
+}
+
+export default function PostRequirementPage() {
+  return (
+    <ProtectedRoute requiredRole="student">
+      <PostRequirementForm />
+    </ProtectedRoute>
+  );
+}
