@@ -163,8 +163,8 @@ export default function Navbar() {
       </div>
 
       {/* Mobile Navigation */}
-      <div className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${mobileOpen ? "max-h-[500px] opacity-100" : "max-h-0 opacity-0"}`}>
-        <div className="px-4 py-3 space-y-1 bg-white border-t border-gray-100">
+      <div className={`md:hidden ${mobileOpen ? "block" : "hidden"} bg-white border-t border-gray-100 shadow-md absolute w-full left-0`}>
+        <div className="px-4 py-3 space-y-1">
           {navLinks.map((link) => (
             <Link
               key={link.href}
