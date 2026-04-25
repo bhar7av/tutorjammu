@@ -10,7 +10,7 @@ import { useAuth } from "@/components/AuthContext";
 function PostRequirementForm() {
   const { userProfile } = useAuth();
   const [form, setForm] = useState({
-    name: "", class: "", subject: "", area: "", budget: "", phone: "",
+    name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "",
   });
 
   // Pre-fill name from auth profile
@@ -31,6 +31,7 @@ function PostRequirementForm() {
   const validate = () => {
     const errs = {};
     if (!form.name.trim()) errs.name = "Name is required";
+    if (!form.gender) errs.gender = "Select student gender";
     if (!form.class) errs.class = "Select a class";
     if (!form.subject) errs.subject = "Select a subject";
     if (!form.area) errs.area = "Select your area";
@@ -47,11 +48,11 @@ function PostRequirementForm() {
     try {
       await addRequirement(form);
       setShowSuccess(true);
-      setForm({ name: "", class: "", subject: "", area: "", budget: "", phone: "" });
+      setForm({ name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "" });
     } catch {
       // If Firebase isn't configured, still show success for demo
       setShowSuccess(true);
-      setForm({ name: "", class: "", subject: "", area: "", budget: "", phone: "" });
+      setForm({ name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "" });
     }
     setLoading(false);
   };
@@ -78,6 +79,22 @@ function PostRequirementForm() {
             <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="Your name"
               className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.name ? "border-red-300" : "border-gray-200"}`} />
             {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
+          </div>
+
+          {/* Gender */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Student Gender *</label>
+            <div className="flex gap-4">
+              {["Boy", "Girl", "Other"].map((g) => (
+                <label key={g} className={`flex-1 flex items-center justify-center py-3 border rounded-xl cursor-pointer transition-all ${
+                  form.gender === g ? "bg-orange-50 border-orange-500 text-orange-700 font-bold" : "border-gray-200 text-gray-500 hover:border-orange-200"
+                }`}>
+                  <input type="radio" name="gender" value={g} checked={form.gender === g} onChange={handleChange} className="hidden" />
+                  {g}
+                </label>
+              ))}
+            </div>
+            {errors.gender && <p className="mt-1 text-xs text-red-500">{errors.gender}</p>}
           </div>
 
           {/* Class */}

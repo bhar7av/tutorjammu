@@ -12,7 +12,7 @@ function BecomeTutorForm() {
   const [form, setForm] = useState({
     name: "", subjects: [], classes: [], area: "",
     phone: "", whatsapp: "", experience: "",
-    qualification: "",
+    qualification: "", gender: "",
   });
 
   // Pre-fill name from auth profile
@@ -57,6 +57,7 @@ function BecomeTutorForm() {
     else if (!/^\d{10}$/.test(form.phone.trim())) errs.phone = "Enter a valid 10-digit number";
     if (!form.experience) errs.experience = "Select your experience";
     if (!form.qualification.trim()) errs.qualification = "Qualification is required";
+    if (!form.gender) errs.gender = "Select your gender";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -76,7 +77,7 @@ function BecomeTutorForm() {
       setForm({ 
         name: "", subjects: [], classes: [], area: "", 
         phone: "", whatsapp: "", experience: "", 
-        qualification: "" 
+        qualification: "", gender: "" 
       });
     } catch {
       // If Firebase isn't configured, still show success for demo
@@ -84,7 +85,7 @@ function BecomeTutorForm() {
       setForm({ 
         name: "", subjects: [], classes: [], area: "", 
         phone: "", whatsapp: "", experience: "", 
-        qualification: "" 
+        qualification: "", gender: "" 
       });
     }
     setLoading(false);
@@ -112,6 +113,22 @@ function BecomeTutorForm() {
             <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="e.g. Rajesh Sharma"
               className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.name ? "border-red-300" : "border-gray-200"}`} />
             {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
+          </div>
+
+          {/* Gender */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Gender *</label>
+            <div className="flex gap-4">
+              {["Male", "Female", "Other"].map((g) => (
+                <label key={g} className={`flex-1 flex items-center justify-center py-3 border rounded-xl cursor-pointer transition-all ${
+                  form.gender === g ? "bg-primary/5 border-primary text-primary font-bold" : "border-gray-200 text-gray-500 hover:border-primary-light"
+                }`}>
+                  <input type="radio" name="gender" value={g} checked={form.gender === g} onChange={handleChange} className="hidden" />
+                  {g}
+                </label>
+              ))}
+            </div>
+            {errors.gender && <p className="mt-1 text-xs text-red-500">{errors.gender}</p>}
           </div>
 
           {/* Subjects */}
