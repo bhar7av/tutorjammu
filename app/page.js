@@ -39,10 +39,10 @@ export default function HomePage() {
       <section className="relative overflow-hidden min-h-[90vh] flex items-center hero-gradient pt-16">
         
         {/* Floating Books Background Assets */}
-        <div className="absolute top-[15%] left-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-slow z-0 hidden lg:block pointer-events-none">
+        <div className="absolute top-[15%] left-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-slow z-0 hidden lg:block pointer-events-none mix-blend-multiply">
           <Image src="/book-stack.png" alt="Books" fill className="object-contain" priority />
         </div>
-        <div className="absolute bottom-[20%] right-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-reverse z-0 hidden lg:block pointer-events-none">
+        <div className="absolute bottom-[20%] right-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-reverse z-0 hidden lg:block pointer-events-none mix-blend-multiply">
           <Image src="/open-book.png" alt="Open Book" fill className="object-contain" priority />
         </div>
 
