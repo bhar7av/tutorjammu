@@ -12,6 +12,7 @@ function BecomeTutorForm() {
   const [form, setForm] = useState({
     name: "", subjects: [], classes: [], area: "",
     phone: "", whatsapp: "", experience: "",
+    qualification: "",
   });
 
   // Pre-fill name from auth profile
@@ -55,6 +56,7 @@ function BecomeTutorForm() {
     if (!form.phone.trim()) errs.phone = "Phone number is required";
     else if (!/^\d{10}$/.test(form.phone.trim())) errs.phone = "Enter a valid 10-digit number";
     if (!form.experience) errs.experience = "Select your experience";
+    if (!form.qualification.trim()) errs.qualification = "Qualification is required";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -71,11 +73,19 @@ function BecomeTutorForm() {
       };
       await addTutor(data);
       setShowSuccess(true);
-      setForm({ name: "", subjects: [], classes: [], area: "", phone: "", whatsapp: "", experience: "" });
+      setForm({ 
+        name: "", subjects: [], classes: [], area: "", 
+        phone: "", whatsapp: "", experience: "", 
+        qualification: "" 
+      });
     } catch {
       // If Firebase isn't configured, still show success for demo
       setShowSuccess(true);
-      setForm({ name: "", subjects: [], classes: [], area: "", phone: "", whatsapp: "", experience: "" });
+      setForm({ 
+        name: "", subjects: [], classes: [], area: "", 
+        phone: "", whatsapp: "", experience: "", 
+        qualification: "" 
+      });
     }
     setLoading(false);
   };
@@ -184,6 +194,15 @@ function BecomeTutorForm() {
               {EXPERIENCE_OPTIONS.map((e) => (<option key={e} value={e}>{e}</option>))}
             </select>
             {errors.experience && <p className="mt-1 text-xs text-red-500">{errors.experience}</p>}
+          </div>
+          
+          {/* Qualification */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Highest Qualification *</label>
+            <input type="text" name="qualification" value={form.qualification} onChange={handleChange} 
+              placeholder="e.g. M.Sc Physics, B.Tech, MA English"
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.qualification ? "border-red-300" : "border-gray-200"}`} />
+            <p className="mt-1 text-xs text-red-500">{errors.qualification}</p>
           </div>
 
           {/* Submit */}

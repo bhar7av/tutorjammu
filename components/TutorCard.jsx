@@ -1,6 +1,25 @@
+"use client";
+
+import { useState } from "react";
 import { formatWhatsAppLink, getInitials } from "@/lib/utils";
+import { rateTutor } from "@/lib/firebase";
 
 export default function TutorCard({ tutor }) {
+  const [rating, setRating] = useState(tutor.rating || 5.0);
+  const [isRating, setIsRating] = useState(false);
+  const [hasRated, setHasRated] = useState(false);
+
+  const handleRate = async (stars) => {
+    setHasRated(true);
+    setIsRating(false);
+    try {
+      const newAvg = await rateTutor(tutor.id, stars);
+      if (newAvg) setRating(newAvg);
+    } catch (e) {
+      console.error("Rating failed", e);
+    }
+  };
+
   const whatsappLink = formatWhatsAppLink(
     tutor.whatsapp || tutor.phone,
     `Hi ${tutor.name}, I found you on TutorJammu and would like to inquire about tuition.`
@@ -31,41 +50,63 @@ export default function TutorCard({ tutor }) {
               )}
             </h3>
             <div className="flex items-center gap-1.5 mt-1">
-              <svg
-                className="w-3.5 h-3.5 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                />
+              <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
               <span className="text-sm text-gray-500">{tutor.area}</span>
             </div>
+            
+            {/* Qualification Badge */}
+            {tutor.qualification && (
+              <div className="mt-1.5 flex items-center gap-1.5">
+                <span className="px-2 py-0.5 bg-primary/10 text-primary-dark text-[10px] font-bold uppercase rounded tracking-wider border border-primary/20">
+                  {tutor.qualification}
+                </span>
+              </div>
+            )}
+          </div>
+          
+          {/* Rating Badge (Top Right) */}
+          <div className="absolute top-4 right-4 flex flex-col items-end gap-1">
+            <button 
+              onClick={() => !hasRated && setIsRating(!isRating)}
+              disabled={hasRated}
+              className={`flex items-center gap-0.5 px-2 py-1 rounded-lg shadow-sm border transition-all ${
+                hasRated ? "bg-green-50 border-green-100 text-green-600" : "bg-white/90 backdrop-blur-sm border-gray-100 hover:border-amber-300"
+              }`}
+            >
+              <svg className={`w-3.5 h-3.5 ${hasRated ? "text-green-500" : "text-amber-400"}`} fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+              <span className="text-xs font-bold">{hasRated ? "Rated" : rating}</span>
+            </button>
+
+            {/* Star Picker Dropdown */}
+            {isRating && (
+              <div className="absolute top-8 right-0 bg-white shadow-xl border border-gray-100 rounded-xl p-2 z-10 flex gap-1 animate-in fade-in zoom-in duration-200">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    onClick={() => handleRate(star)}
+                    className="p-1 hover:bg-amber-50 rounded-lg transition-colors group/star"
+                  >
+                    <svg className="w-5 h-5 text-amber-400 group-hover/star:scale-110 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
         {/* Subjects */}
         <div className="mb-4">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-            Subjects
-          </p>
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Subjects</p>
           <div className="flex flex-wrap gap-1.5">
             {tutor.subjects?.map((subject) => (
-              <span
-                key={subject}
-                className="px-2.5 py-1 text-xs font-medium bg-indigo-50 text-primary-dark rounded-full"
-              >
+              <span key={subject} className="px-2.5 py-1 text-xs font-medium bg-indigo-50 text-primary-dark rounded-full">
                 {subject}
               </span>
             ))}
@@ -74,15 +115,10 @@ export default function TutorCard({ tutor }) {
 
         {/* Classes */}
         <div className="mb-4">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-            Classes
-          </p>
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Classes</p>
           <div className="flex flex-wrap gap-1.5">
             {tutor.classes?.map((cls) => (
-              <span
-                key={cls}
-                className="px-2.5 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-full"
-              >
+              <span key={cls} className="px-2.5 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-full">
                 {cls}
               </span>
             ))}
@@ -92,18 +128,8 @@ export default function TutorCard({ tutor }) {
         {/* Experience */}
         {tutor.experience && (
           <div className="flex items-center gap-2 mb-5 text-sm text-gray-500">
-            <svg
-              className="w-4 h-4 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
+            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>{tutor.experience} experience</span>
           </div>
