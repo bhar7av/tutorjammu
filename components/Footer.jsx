@@ -101,8 +101,11 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-xs text-gray-500">
-            © {new Date().getFullYear()} TutorJammu. Made for Jammu by Bhargav.
+          <p className="text-xs text-gray-500 flex items-center gap-4">
+            <span>© {new Date().getFullYear()} TutorJammu. Made for Jammu by Bhargav.</span>
+            <Link href="/terms-and-conditions" className="hover:text-gray-300 transition-colors">
+              Terms & Conditions
+            </Link>
           </p>
           <p className="text-xs text-gray-600">
             Connecting students & tutors across Jammu
