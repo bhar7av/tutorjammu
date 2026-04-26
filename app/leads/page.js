@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { getRequirements } from "@/lib/firebase";
+import { AREAS, SUBJECTS, CLASSES } from "@/lib/constants";
 
 function formatTimeAgo(dateString) {
   if (!dateString) return "Recently";
@@ -47,6 +48,11 @@ const SAMPLE_LEADS = [
 function LeadsContent() {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [filters, setFilters] = useState({
+    area: "",
+    subject: "",
+    class: "",
+  });
 
   useEffect(() => {
     async function fetchLeads() {
@@ -61,6 +67,17 @@ function LeadsContent() {
     }
     fetchLeads();
   }, []);
+
+  const handleFilterChange = (e) => {
+    setFilters({ ...filters, [e.target.name]: e.target.value });
+  };
+
+  const filteredLeads = leads.filter((lead) => {
+    if (filters.area && lead.area !== filters.area) return false;
+    if (filters.subject && !lead.subject?.toLowerCase().includes(filters.subject.toLowerCase())) return false;
+    if (filters.class && lead.class !== filters.class) return false;
+    return true;
+  });
 
   const handleWhatsApp = (phone, subject, className) => {
     // Format number to include country code if missing
@@ -79,6 +96,31 @@ function LeadsContent() {
         <div className="mb-8">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Student Leads</h1>
           <p className="mt-2 text-gray-500 text-lg">Connect directly with students looking for tutors in your area.</p>
+        </div>
+
+        {/* Filters */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+          <div>
+            <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 ml-1">Area</label>
+            <select name="area" value={filters.area} onChange={handleFilterChange}
+              className="w-full px-4 py-2.5 bg-gray-50 border-none rounded-xl text-sm font-semibold focus:ring-2 focus:ring-primary">
+              <option value="">All Areas</option>
+              {AREAS.map((a) => (<option key={a} value={a}>{a}</option>))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 ml-1">Class</label>
+            <select name="class" value={filters.class} onChange={handleFilterChange}
+              className="w-full px-4 py-2.5 bg-gray-50 border-none rounded-xl text-sm font-semibold focus:ring-2 focus:ring-primary">
+              <option value="">All Classes</option>
+              {CLASSES.map((c) => (<option key={c} value={c}>{c.includes("Pre") ? c : `Class ${c}`}</option>))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 ml-1">Subject</label>
+            <input type="text" name="subject" value={filters.subject} onChange={handleFilterChange} placeholder="Search subject..."
+              className="w-full px-4 py-2.5 bg-gray-50 border-none rounded-xl text-sm font-semibold focus:ring-2 focus:ring-primary" />
+          </div>
         </div>
 
         {/* Loading Skeletons */}
@@ -104,18 +146,18 @@ function LeadsContent() {
         ) : (
           <>
             <p className="text-sm text-gray-500 mb-6 font-medium">
-              Showing {leads.length} available lead{leads.length !== 1 ? "s" : ""}
+              Showing {filteredLeads.length} available lead{filteredLeads.length !== 1 ? "s" : ""}
             </p>
 
-            {leads.length === 0 ? (
+            {filteredLeads.length === 0 ? (
               <div className="text-center py-20 bg-white rounded-2xl border border-gray-100">
-                <div className="text-6xl mb-4">📭</div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">No leads right now</h3>
-                <p className="text-gray-500">Check back later when new students post requirements!</p>
+                <div className="text-6xl mb-4">🔍</div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">No matching leads</h3>
+                <p className="text-gray-500">Try adjusting your filters to see more results.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {leads.map((lead) => (
+                {filteredLeads.map((lead) => (
                   <div
                     key={lead.id}
                     className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"

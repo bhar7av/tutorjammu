@@ -54,6 +54,16 @@ function ProfileForm() {
     }
   };
 
+  const handleToggleStatus = async (reqId, currentStatus) => {
+    try {
+      const { toggleRequirementStatus } = await import("@/lib/firebase");
+      const newStatus = await toggleRequirementStatus(reqId, currentStatus);
+      setRequirements(requirements.map(r => r.id === reqId ? { ...r, status: newStatus } : r));
+    } catch (err) {
+      alert("Failed to update status.");
+    }
+  };
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setError("");
@@ -197,6 +207,11 @@ function ProfileForm() {
                               <span className="px-3 py-1 bg-orange-50 text-orange-600 text-[10px] font-bold uppercase rounded-full">
                                 Class {req.studentClass}
                               </span>
+                              <span className={`px-3 py-1 text-[10px] font-bold uppercase rounded-full ${
+                                req.status === "closed" ? "bg-red-50 text-red-600" : "bg-green-50 text-green-600"
+                              }`}>
+                                {req.status === "closed" ? "Closed" : "Open"}
+                              </span>
                             </div>
                             <h4 className="text-lg font-bold text-gray-900 group-hover:text-primary transition-colors">
                               {req.title || `Tutor needed for ${req.subject}`}
@@ -214,6 +229,19 @@ function ProfileForm() {
                             </div>
                           </div>
                           <div className="flex flex-col gap-2">
+                            <button
+                              onClick={() => handleToggleStatus(req.id, req.status)}
+                              className={`p-2 rounded-lg transition-all ${
+                                req.status === "closed" ? "text-green-500 hover:bg-green-50" : "text-gray-400 hover:text-red-500 hover:bg-red-50"
+                              }`}
+                              title={req.status === "closed" ? "Open Requirement" : "Close Requirement"}
+                            >
+                              {req.status === "closed" ? (
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                              ) : (
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                              )}
+                            </button>
                             <button
                               onClick={() => router.push(`/post-requirement?edit=${req.id}`)}
                               className="p-2 text-gray-400 hover:text-primary hover:bg-indigo-50 rounded-lg transition-all"

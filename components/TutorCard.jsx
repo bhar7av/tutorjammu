@@ -2,18 +2,46 @@
 
 import { useState } from "react";
 import { formatWhatsAppLink, getInitials } from "@/lib/utils";
-import { rateTutor } from "@/lib/firebase";
+import { rateTutor, getUserRatingForTutor } from "@/lib/firebase";
+import { useAuth } from "@/components/AuthContext";
+import { useEffect } from "react";
 
 export default function TutorCard({ tutor }) {
+  const { user } = useAuth();
   const [rating, setRating] = useState(tutor.rating || 5.0);
   const [isRating, setIsRating] = useState(false);
   const [hasRated, setHasRated] = useState(false);
+  const [userStars, setUserStars] = useState(null);
+  const [comment, setComment] = useState("");
+
+  useEffect(() => {
+    async function checkRating() {
+      if (user?.uid) {
+        const ratingId = `${tutor.id}_${user.uid}`;
+        const { getDoc, doc, db } = await import("@/lib/firebase");
+        const docSnap = await getDoc(doc(db, "ratings", ratingId));
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          setHasRated(true);
+          setUserStars(data.stars);
+          setComment(data.comment || "");
+        }
+      }
+    }
+    checkRating();
+  }, [user, tutor.id]);
 
   const handleRate = async (stars) => {
+    if (!user) {
+      alert("Please login to rate tutors!");
+      return;
+    }
+    
     setHasRated(true);
+    setUserStars(stars);
     setIsRating(false);
     try {
-      const newAvg = await rateTutor(tutor.id, stars);
+      const newAvg = await rateTutor(tutor.id, user.uid, stars, comment);
       if (newAvg) setRating(newAvg);
     } catch (e) {
       console.error("Rating failed", e);
@@ -80,23 +108,32 @@ export default function TutorCard({ tutor }) {
               <svg className={`w-3.5 h-3.5 ${hasRated ? "text-green-500" : "text-amber-400"}`} fill="currentColor" viewBox="0 0 20 20">
                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
               </svg>
-              <span className="text-xs font-bold">{hasRated ? "Rated" : rating}</span>
+              <span className="text-xs font-bold">{hasRated ? `You: ${userStars}` : rating}</span>
             </button>
 
             {/* Star Picker Dropdown */}
             {isRating && (
-              <div className="absolute top-8 right-0 bg-white shadow-xl border border-gray-100 rounded-xl p-2 z-10 flex gap-1 animate-in fade-in zoom-in duration-200">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    onClick={() => handleRate(star)}
-                    className="p-1 hover:bg-amber-50 rounded-lg transition-colors group/star"
-                  >
-                    <svg className="w-5 h-5 text-amber-400 group-hover/star:scale-110 transition-transform" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                    </svg>
-                  </button>
-                ))}
+              <div className="absolute top-10 right-0 w-64 bg-white shadow-2xl border border-gray-100 rounded-2xl p-4 z-50 animate-in fade-in zoom-in duration-200">
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">Rate your experience</p>
+                <div className="flex gap-2 mb-4">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      onClick={() => handleRate(star)}
+                      className="group/star"
+                    >
+                      <svg className="w-8 h-8 text-amber-400 group-hover/star:scale-125 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Leave a short comment (optional)..."
+                  className="w-full px-3 py-2 text-xs bg-gray-50 border-none rounded-xl focus:ring-1 focus:ring-amber-300 min-h-[60px] resize-none"
+                />
               </div>
             )}
           </div>

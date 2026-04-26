@@ -243,11 +243,18 @@ function BecomeTutorForm() {
           {/* Area */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Your Area *</label>
-            <select name="area" value={form.area} onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${errors.area ? "border-red-300" : "border-gray-200"}`}>
-              <option value="">Select your area</option>
-              {AREAS.map((a) => (<option key={a} value={a}>{a}</option>))}
-            </select>
+            <input 
+              type="text" 
+              name="area" 
+              list="areas-list"
+              value={form.area} 
+              onChange={handleChange} 
+              placeholder="Type your area (e.g. Gandhi Nagar)"
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.area ? "border-red-300" : "border-gray-200"}`} 
+            />
+            <datalist id="areas-list">
+              {AREAS.map((a) => (<option key={a} value={a} />))}
+            </datalist>
             {errors.area && <p className="mt-1 text-xs text-red-500">{errors.area}</p>}
           </div>
 
