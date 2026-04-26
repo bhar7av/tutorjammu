@@ -6,6 +6,7 @@ import { AuthProvider } from "@/components/AuthContext";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPrompt from "@/components/InstallPrompt";
 import { SITE_URL, SITE_NAME } from "@/lib/seo-constants";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -108,6 +109,8 @@ export default function RootLayout({ children }) {
         <link rel="manifest" href="/manifest.webmanifest" />
       </head>
       <body className="min-h-full flex flex-col font-sans">
+        {/* Google Analytics - Replace G-XXXXXXXXXX with your Measurement ID */}
+        <GoogleAnalytics gaId="G-XXXXXXXXXX" />
         <AuthProvider>
           <InstallPrompt />
           <Navbar />
