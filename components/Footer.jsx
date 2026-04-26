@@ -105,12 +105,12 @@ export default function Footer() {
       <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-gray-500 flex items-center gap-4">
-            <span>© {new Date().getFullYear()} Tutor Nest. Made for Jammu by Bhargav.</span>
+            <span>© {new Date().getFullYear()} Tutor Nest. Made for J&K by Team TutorNest.</span>
             <Link href="/terms-and-conditions" className="hover:text-gray-300 transition-colors">
               Terms & Conditions
             </Link>
           </p>
-          <button 
+          <button
             onClick={() => window.dispatchEvent(new CustomEvent('pwa-trigger-install'))}
             className="flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white text-xs font-bold rounded-lg transition-all border border-gray-700"
           >
