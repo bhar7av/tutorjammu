@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
-import { addRequirement, updateRequirement, getRequirements } from "@/lib/firebase";
+import { useSearchParams, useRouter } from "next/navigation";
+import { addRequirement, updateRequirement, getRequirementById } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthContext";
 import { AREAS, SUBJECTS, CLASSES } from "@/lib/constants";
 import SuccessModal from "@/components/SuccessModal";
@@ -10,6 +10,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 
 function PostRequirementForm() {
   const { user, userProfile } = useAuth();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const editId = searchParams.get("edit");
   
@@ -21,10 +22,11 @@ function PostRequirementForm() {
   // Fetch requirement if editing
   useEffect(() => {
     const fetchRequirement = async () => {
-      if (editId) {
-        const allReqs = await getRequirements();
-        const existing = allReqs.find(r => r.id === editId);
-        if (existing) {
+      if (editId && user) {
+        const existing = await getRequirementById(editId);
+        
+        // Security Check: Only allow editing if the user owns the requirement
+        if (existing && existing.userId === user.uid) {
           setForm({
             name: existing.name || "",
             gender: existing.gender || "",
@@ -35,13 +37,17 @@ function PostRequirementForm() {
             phone: existing.phone || "",
           });
           setIsEditing(true);
+        } else if (existing) {
+          // If lead exists but belongs to someone else
+          console.error("Unauthorized edit attempt");
+          router.push("/profile");
         }
       } else if (userProfile?.name && !form.name) {
         setForm((prev) => ({ ...prev, name: userProfile.name }));
       }
     };
     fetchRequirement();
-  }, [editId, userProfile]);
+  }, [editId, user, userProfile, router]);
 
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);

@@ -8,7 +8,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/components/AuthContext";
 
 function BecomeTutorForm() {
-  const { user, userProfile } = useAuth();
+  const { user, userProfile, refreshProfile } = useAuth();
   const [form, setForm] = useState({
     name: "", subjects: [], classes: [], area: "",
     phone: "", whatsapp: "", experience: "",
@@ -24,7 +24,21 @@ function BecomeTutorForm() {
 
     const fetchTutorData = async () => {
       if (user?.uid) {
-        const { getTutorByUserId } = await import("@/lib/firebase");
+        const { getTutorByUserId, saveUserProfile } = await import("@/lib/firebase");
+        
+        // Auto-upgrade role to tutor if they are currently a student
+        if (userProfile && userProfile.role === "student") {
+          try {
+            await saveUserProfile(user.uid, {
+              ...userProfile,
+              role: "tutor"
+            });
+            await refreshProfile();
+          } catch (err) {
+            console.error("Failed to auto-upgrade role:", err);
+          }
+        }
+
         const existingTutor = await getTutorByUserId(user.uid);
         if (existingTutor) {
           setForm({
@@ -37,7 +51,6 @@ function BecomeTutorForm() {
             experience: existingTutor.experience || "",
             qualification: existingTutor.qualification || "",
             gender: existingTutor.gender || "",
-           Sab: existingTutor.whatsapp === existingTutor.phone,
           });
           setSameAsPhone(existingTutor.whatsapp === existingTutor.phone);
           setIsEditing(true);
@@ -306,7 +319,7 @@ function BecomeTutorForm() {
 
 export default function BecomeTutorPage() {
   return (
-    <ProtectedRoute requiredRole="tutor">
+    <ProtectedRoute>
       <BecomeTutorForm />
     </ProtectedRoute>
   );
