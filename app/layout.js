@@ -84,10 +84,14 @@ export const metadata = {
       "max-snippet": -1,
     },
   },
-  // Uncomment and add your verification code when ready:
-  // verification: {
-  //   google: "your-google-search-console-verification-code",
-  // },
+  verification: {
+    // PASTE YOUR GOOGLE SEARCH CONSOLE VERIFICATION CODE HERE:
+    // 1. Go to https://search.google.com/search-console
+    // 2. Add your property (URL)
+    // 3. Choose "HTML tag" verification method
+    // 4. Copy the content value (e.g., "xxxx-xxxx-xxxx-xxxx") and paste it below:
+    google: "0DFBDWgvMyv3RUENQRgAEtVG_qO9m32qV0eKLxwDE7Q",
+  },
   category: "education",
 };
 
