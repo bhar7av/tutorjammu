@@ -14,7 +14,7 @@ export default function Footer() {
           <div className="md:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4">
               <div className="relative w-9 h-9 overflow-hidden rounded-xl">
-                <Image src="/logo.png" alt="Tutor Nest Logo" fill className="object-cover" />
+                <Image src="/logo.png" alt="Tutor Nest Logo" fill className="object-contain" />
               </div>
               <span className="text-lg font-bold text-white">
                 Tutor<span className="text-primary-light">Nest</span>
