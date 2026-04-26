@@ -7,6 +7,7 @@ import { useAuth } from "@/components/AuthContext";
 import { useEffect } from "react";
 
 export default function TutorCard({ tutor }) {
+  const [isExpanded, setIsExpanded] = useState(false);
   const { user } = useAuth();
   const [rating, setRating] = useState(tutor.rating || 5.0);
   const [isRating, setIsRating] = useState(false);
@@ -138,6 +139,26 @@ export default function TutorCard({ tutor }) {
             )}
           </div>
         </div>
+
+        {/* Bio Section */}
+        {tutor.bio && (
+          <div className="mb-5">
+            <p className={`text-sm text-gray-600 leading-relaxed ${!isExpanded ? "line-clamp-2" : ""}`}>
+              {tutor.bio}
+            </p>
+            {tutor.bio.length > 80 && (
+              <button 
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsExpanded(!isExpanded);
+                }}
+                className="text-xs font-bold text-primary mt-1 hover:underline focus:outline-none"
+              >
+                {isExpanded ? "Show Less" : "Read More"}
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Subjects */}
         <div className="mb-4">

@@ -16,7 +16,7 @@ export default function AdminDashboard() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   
-  const [activeTab, setActiveTab] = useState("tutors");
+  const [activeTab, setActiveTab] = useState("analytics");
   const [tutors, setTutors] = useState([]);
   const [leads, setLeads] = useState([]);
   const [dataLoading, setDataLoading] = useState(true);
@@ -105,8 +105,97 @@ export default function AdminDashboard() {
             >
               Leads ({leads.length})
             </button>
+            <button
+              onClick={() => setActiveTab("analytics")}
+              className={`px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${
+                activeTab === "analytics"
+                  ? "bg-primary text-white shadow-md shadow-primary/20"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              Analytics
+            </button>
           </div>
         </div>
+
+        {/* Stats Summary Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          {[
+            { label: "Total Tutors", value: tutors.length, icon: "👨‍🏫", color: "blue" },
+            { label: "Total Leads", value: leads.length, icon: "📢", color: "purple" },
+            { label: "Verified Tutors", value: tutors.filter(t => t.isVerified).length, icon: "✅", color: "green" },
+            { label: "Active Leads", value: leads.filter(l => l.status !== "closed").length, icon: "⚡", color: "orange" },
+          ].map((stat) => (
+            <div key={stat.label} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+              <div className="text-2xl mb-1">{stat.icon}</div>
+              <div className="text-2xl font-black text-gray-900">{stat.value}</div>
+              <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">{stat.label}</div>
+            </div>
+          ))}
+        </div>
+
+        {activeTab === "analytics" && !dataLoading && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300 mb-10">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Demand by Area */}
+              <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+                <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
+                  📍 Demand Distribution (By Area)
+                </h3>
+                <div className="space-y-4">
+                  {Object.entries(
+                    leads.reduce((acc, l) => {
+                      acc[l.area] = (acc[l.area] || 0) + 1;
+                      return acc;
+                    }, {})
+                  )
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5)
+                    .map(([area, count]) => (
+                      <div key={area} className="group">
+                        <div className="flex justify-between items-center mb-1.5">
+                          <span className="text-sm font-bold text-gray-700">{area}</span>
+                          <span className="text-xs font-black text-primary bg-primary/10 px-2 py-0.5 rounded">{count} leads</span>
+                        </div>
+                        <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full bg-primary rounded-full transition-all duration-1000" 
+                            style={{ width: `${(count / (leads.length || 1)) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+
+              {/* Popular Subjects */}
+              <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+                <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
+                  📚 Most Requested Subjects
+                </h3>
+                <div className="flex flex-wrap gap-3">
+                  {Object.entries(
+                    leads.reduce((acc, l) => {
+                      acc[l.subject] = (acc[l.subject] || 0) + 1;
+                      return acc;
+                    }, {})
+                  )
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 10)
+                    .map(([subject, count], index) => (
+                      <div key={subject} className="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-xl border border-gray-100">
+                        <span className="text-lg font-bold text-primary-light">#{index + 1}</span>
+                        <div>
+                          <div className="text-sm font-bold text-gray-800">{subject}</div>
+                          <div className="text-[10px] font-bold text-gray-400 uppercase">{count} Requests</div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {dataLoading ? (
           <div className="bg-white rounded-2xl border border-gray-100 p-12 flex justify-center">

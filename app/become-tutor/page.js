@@ -12,7 +12,7 @@ function BecomeTutorForm() {
   const [form, setForm] = useState({
     name: "", subjects: [], classes: [], area: "",
     phone: "", whatsapp: "", experience: "",
-    qualification: "", gender: "",
+    qualification: "", gender: "", bio: "",
   });
   const [isEditing, setIsEditing] = useState(false);
 
@@ -51,6 +51,7 @@ function BecomeTutorForm() {
             experience: existingTutor.experience || "",
             qualification: existingTutor.qualification || "",
             gender: existingTutor.gender || "",
+            bio: existingTutor.bio || "",
           });
           setSameAsPhone(existingTutor.whatsapp === existingTutor.phone);
           setIsEditing(true);
@@ -117,7 +118,7 @@ function BecomeTutorForm() {
         setForm({ 
           name: "", subjects: [], classes: [], area: "", 
           phone: "", whatsapp: "", experience: "", 
-          qualification: "", gender: "" 
+          qualification: "", gender: "", bio: ""
         });
       }
     } catch {
@@ -152,6 +153,20 @@ function BecomeTutorForm() {
             <input type="text" name="name" value={form.name} onChange={handleChange} placeholder="e.g. Rajesh Sharma"
               className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.name ? "border-red-300" : "border-gray-200"}`} />
             {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
+          </div>
+
+          {/* Bio */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Brief Bio / Teaching Style</label>
+            <textarea 
+              name="bio" 
+              value={form.bio} 
+              onChange={handleChange} 
+              placeholder="Tell parents about your teaching experience, methods, and results..."
+              rows={4}
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none" 
+            />
+            <p className="mt-1.5 text-xs text-gray-400 italic">Mention your achievements or any specific teaching techniques you use.</p>
           </div>
 
           {/* Gender */}

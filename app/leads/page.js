@@ -56,13 +56,19 @@ function LeadsContent() {
     subject: "",
     class: "",
   });
+  const [tutorData, setTutorData] = useState(null);
 
   useEffect(() => {
     async function fetchLeads() {
       setLoading(true);
       try {
-        const data = await getRequirements();
+        const { getTutorByUserId } = await import("@/lib/firebase");
+        const [data, tutor] = await Promise.all([
+          getRequirements(),
+          user ? getTutorByUserId(user.uid) : null
+        ]);
         setLeads(data.length > 0 ? data : SAMPLE_LEADS);
+        setTutorData(tutor);
       } catch (err) {
         setLeads(SAMPLE_LEADS);
       }
@@ -176,11 +182,24 @@ function LeadsContent() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredLeads.map((lead) => (
-                  <div
-                    key={lead.id}
-                    className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
-                  >
+                {filteredLeads.map((lead) => {
+                  const isMatch = tutorData && (
+                    lead.area === tutorData.area || 
+                    tutorData.subjects?.some(s => lead.subject?.toLowerCase().includes(s.toLowerCase()))
+                  );
+                  
+                  return (
+                    <div
+                      key={lead.id}
+                      className={`bg-white rounded-2xl p-6 shadow-sm border transition-all duration-300 flex flex-col relative overflow-hidden ${
+                        isMatch ? "border-primary-light ring-2 ring-primary/5" : "border-gray-100 hover:shadow-xl hover:-translate-y-1"
+                      }`}
+                    >
+                      {isMatch && (
+                        <div className="absolute top-0 right-0 px-3 py-1 bg-primary text-white text-[10px] font-black uppercase tracking-widest rounded-bl-xl shadow-md">
+                          🔥 Match
+                        </div>
+                      )}
                     {/* Top Section */}
                     <div className="flex justify-between items-start mb-4">
                       <div>
