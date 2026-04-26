@@ -36,7 +36,7 @@ export default function AdminDashboard() {
     try {
       const [fetchedTutors, fetchedLeads] = await Promise.all([
         getTutors(),
-        getRequirements(),
+        getRequirements(true),
       ]);
       setTutors(fetchedTutors);
       setLeads(fetchedLeads);
