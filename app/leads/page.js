@@ -278,7 +278,8 @@ function LeadsContent() {
                       </button>
                     </div>
                   </div>
-                ))}
+                );
+              })}
               </div>
             )}
           </>
