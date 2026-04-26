@@ -110,7 +110,7 @@ export default function RootLayout({ children }) {
       </head>
       <body className="min-h-full flex flex-col font-sans">
         {/* Google Analytics - Replace G-XXXXXXXXXX with your Measurement ID */}
-        <GoogleAnalytics gaId="G-XXXXXXXXXX" />
+        <GoogleAnalytics gaId="G-5ZQFXNHWGF" />
         <AuthProvider>
           <InstallPrompt />
           <Navbar />
