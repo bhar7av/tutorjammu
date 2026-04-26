@@ -22,32 +22,12 @@ export default function InstallPrompt() {
       console.log("Tutor Nest: beforeinstallprompt event fired");
       e.preventDefault();
       setDeferredPrompt(e);
-      
-      // Check if user has dismissed it recently (reduced to 1 day for testing)
-      const lastDismissed = localStorage.getItem("pwa_install_dismissed_at");
-      const oneDayInMs = 24 * 60 * 60 * 1000;
-      
-      if (!lastDismissed || (Date.now() - parseInt(lastDismissed)) > oneDayInMs) {
-        // Show faster
-        const delay = window.innerWidth < 768 ? 3000 : 2000;
-        setTimeout(() => {
-          setIsVisible(true);
-        }, delay);
-      }
+      // We don't show the prompt automatically anymore, only via the FAB
     };
 
-    // For iOS, we show the prompt regardless if not already installed (since there is no event)
+    // iOS check
     if (ios && !standalone) {
-      const lastDismissed = localStorage.getItem("pwa_install_dismissed_at");
-      const oneDayInMs = 24 * 60 * 60 * 1000;
-      if (!lastDismissed || (Date.now() - parseInt(lastDismissed)) > oneDayInMs) {
-        setTimeout(() => setIsVisible(true), 4000);
-      }
-    }
-
-    if (window.location.search.includes("test_pwa=true") || window.location.search.includes("debug_pwa=true")) {
-      console.log("Tutor Nest: Debug mode enabled");
-      setTimeout(() => setIsVisible(true), 1000);
+      // Prompt will be shown manually via FAB
     }
 
     const handleManualTrigger = () => {
@@ -62,44 +42,38 @@ export default function InstallPrompt() {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
       window.removeEventListener("pwa-trigger-install", handleManualTrigger);
     };
-  }, []);
+  }, [isStandalone]);
 
   const handleInstallClick = async () => {
-    if (isIOS) {
-      // iOS doesn't support the automatic prompt, we just show instructions (the UI already handles this)
-      return;
-    }
-    if (!deferredPrompt) {
-      console.error("Tutor Nest: No deferred prompt available");
-      return;
-    }
+    if (isIOS) return;
+    if (!deferredPrompt) return;
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-    console.log(`Tutor Nest: User ${outcome} the install prompt`);
     setDeferredPrompt(null);
     setIsVisible(false);
   };
 
   const handleDismiss = () => {
     setIsVisible(false);
-    localStorage.setItem("pwa_install_dismissed_at", Date.now().toString());
   };
 
   if (isStandalone) return null;
 
   return (
     <>
-      {/* Main Install Prompt */}
+      {/* Main Install Prompt (Bottom Sheet / Modal) */}
       {isVisible && (
-        <div className="fixed inset-x-0 bottom-0 md:inset-x-auto md:bottom-8 md:right-8 z-[100] p-4 md:p-0 animate-in slide-in-from-bottom-full md:slide-in-from-bottom-10 duration-500">
-          <div className="bg-white rounded-t-[2.5rem] md:rounded-[2.5rem] shadow-[0_-20px_50px_rgba(0,0,0,0.1),0_20px_50px_rgba(0,0,0,0.15)] border border-gray-100 overflow-hidden w-full md:w-[420px]">
-            
+        <div className="fixed inset-0 z-[110] flex items-end justify-center sm:items-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300">
+          <div 
+            className="bg-white rounded-t-[2.5rem] sm:rounded-[2.5rem] shadow-2xl border border-gray-100 overflow-hidden w-full max-w-[420px] animate-in slide-in-from-bottom-full sm:slide-in-from-bottom-10 duration-500"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Mobile Drag Indicator */}
-            <div className="md:hidden flex justify-center pt-3 pb-1">
+            <div className="sm:hidden flex justify-center pt-3 pb-1">
               <div className="w-12 h-1.5 bg-gray-200 rounded-full" />
             </div>
 
-            <div className="bg-gradient-to-br from-primary to-primary-dark p-6 md:p-8 text-white relative">
+            <div className="bg-gradient-to-br from-primary to-primary-dark p-6 sm:p-8 text-white relative">
               <button 
                 onClick={handleDismiss}
                 className="absolute top-4 right-4 p-2 hover:bg-white/10 rounded-full transition-colors z-20"
@@ -109,12 +83,6 @@ export default function InstallPrompt() {
                 </svg>
               </button>
 
-              <div className="absolute top-0 right-0 p-4 opacity-10">
-                <svg className="w-24 h-24" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2L1 21h22L12 2zm0 3.45l8.15 14.1H3.85L12 5.45z" />
-                </svg>
-              </div>
-              
               <div className="flex items-center gap-5 relative z-10">
                 <div className="relative w-16 h-16 overflow-hidden rounded-2xl border border-white/30 shadow-inner shrink-0">
                   <Image src="/logo.png" alt="Tutor Nest Logo" fill className="object-cover" />
@@ -128,7 +96,7 @@ export default function InstallPrompt() {
               </div>
             </div>
             
-            <div className="p-6 md:p-8 bg-white">
+            <div className="p-6 sm:p-8 bg-white">
               {isIOS ? (
                 <div className="space-y-4">
                   <div className="flex items-center gap-4 p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
@@ -178,7 +146,7 @@ export default function InstallPrompt() {
                   <div className="flex flex-col gap-3">
                     <button
                       onClick={handleInstallClick}
-                      className="w-full bg-primary text-white font-bold py-4 rounded-2xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 hover:-translate-y-0.5 transition-all duration-300 text-lg"
+                      className="w-full bg-primary text-white font-bold py-4 rounded-2xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/35 transition-all duration-300 text-lg"
                     >
                       Install Now
                     </button>
@@ -197,19 +165,19 @@ export default function InstallPrompt() {
       )}
 
       {/* Floating Download Button (FAB) */}
-      {!isVisible && (
-        <div className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-[90] group pointer-events-auto">
+      {!isStandalone && (
+        <div className="fixed bottom-20 right-6 sm:bottom-8 sm:right-8 z-[100] group pointer-events-auto">
           <button
             onClick={() => setIsVisible(true)}
-            className="flex items-center justify-start h-14 w-14 bg-primary text-white rounded-full shadow-[0_10px_30px_rgba(37,99,235,0.4)] hover:w-[190px] transition-all duration-500 ease-out overflow-hidden border-2 border-white/20 backdrop-blur-sm group-hover:shadow-primary/50 group-active:scale-95"
+            className="flex items-center justify-start h-14 w-14 sm:h-16 sm:w-16 bg-primary text-white rounded-full shadow-[0_10px_40px_rgba(37,99,235,0.5)] sm:hover:w-[220px] transition-all duration-500 ease-out overflow-hidden border-2 border-white/20 active:scale-95 group-hover:w-[220px]"
           >
-            <div className="flex items-center gap-3 px-[14px] whitespace-nowrap">
-              <div className="w-6 h-6 flex items-center justify-center shrink-0">
-                <svg className="w-6 h-6 animate-bounce-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="flex items-center gap-4 px-4 sm:px-5 whitespace-nowrap">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center shrink-0">
+                <svg className="w-full h-full animate-bounce-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
               </div>
-              <span className="font-bold text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">
+              <span className="font-bold text-base sm:text-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">
                 Download App
               </span>
             </div>
