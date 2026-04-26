@@ -17,6 +17,8 @@ function ProfileForm() {
   const [error, setError] = useState("");
   const [requirements, setRequirements] = useState([]);
   const [reqLoading, setReqLoading] = useState(false);
+  const [interestedCount, setInterestedCount] = useState(0);
+  const [tutorData, setTutorData] = useState(null);
 
   useEffect(() => {
     if (userProfile) {
@@ -25,7 +27,7 @@ function ProfileForm() {
         role: userProfile.role || "student",
       });
 
-      if (userProfile.role === "student" && user?.uid) {
+      if (user?.uid) {
         fetchRequirements();
       }
     }
@@ -34,11 +36,22 @@ function ProfileForm() {
   const fetchRequirements = async () => {
     setReqLoading(true);
     try {
-      const { getUserRequirements } = await import("@/lib/firebase");
-      const data = await getUserRequirements(user.uid);
-      setRequirements(data);
+      const { getUserRequirements, getTutorByUserId, getRequirements } = await import("@/lib/firebase");
+      
+      if (userProfile?.role === "student") {
+        const data = await getUserRequirements(user.uid);
+        setRequirements(data);
+      } else if (userProfile?.role === "tutor") {
+        const tutor = await getTutorByUserId(user.uid);
+        setTutorData(tutor);
+        
+        // Get count of interested leads
+        const allLeads = await getRequirements(true);
+        const myInterest = allLeads.filter(l => l.interestedTutors?.includes(user.uid));
+        setInterestedCount(myInterest.length);
+      }
     } catch (err) {
-      console.error("Failed to fetch requirements:", err);
+      console.error("Failed to fetch profile data:", err);
     }
     setReqLoading(false);
   };
@@ -226,6 +239,10 @@ function ProfileForm() {
                                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                                 {new Date(req.createdAt).toLocaleDateString()}
                               </span>
+                              <span className="flex items-center gap-1.5 text-indigo-600 font-bold">
+                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                                {req.interestedTutors?.length || 0} Interested
+                              </span>
                             </div>
                           </div>
                           <div className="flex flex-col gap-2">
@@ -282,20 +299,33 @@ function ProfileForm() {
                   As a tutor, you can browse student leads and manage your availability. 
                   Keep your profile updated to increase your visibility.
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="p-6 bg-indigo-50 text-primary rounded-3xl border border-indigo-100 flex flex-col items-center justify-center">
+                    <span className="text-3xl font-extrabold">{interestedCount}</span>
+                    <span className="text-xs font-bold uppercase tracking-wider mt-1">Interested Leads</span>
+                  </div>
                   <button
                     onClick={() => router.push("/leads")}
-                    className="p-6 bg-indigo-50 text-primary font-bold rounded-3xl hover:bg-indigo-100 transition-all border border-indigo-100"
+                    className="p-6 bg-white text-gray-800 font-bold rounded-3xl hover:bg-gray-50 transition-all border border-gray-100 shadow-sm"
                   >
-                    View Student Leads
+                    View All Leads
                   </button>
                   <button
                     onClick={() => router.push("/become-tutor")}
-                    className="p-6 bg-orange-50 text-orange-600 font-bold rounded-3xl hover:bg-orange-100 transition-all border border-orange-100"
+                    className="p-6 bg-white text-gray-800 font-bold rounded-3xl hover:bg-gray-50 transition-all border border-gray-100 shadow-sm"
                   >
-                    Edit My Portfolio
+                    Edit Portfolio
                   </button>
                 </div>
+                
+                {tutorData?.isVerified && (
+                  <div className="mt-8 p-4 bg-blue-50 border border-blue-100 rounded-2xl flex items-center justify-center gap-2 text-blue-700 font-bold text-sm">
+                    <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                    </svg>
+                    Your Profile is Verified
+                  </div>
+                )}
               </div>
             )}
           </div>
