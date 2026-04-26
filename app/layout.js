@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { AuthProvider } from "@/components/AuthContext";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
+import InstallPrompt from "@/components/InstallPrompt";
 import { SITE_URL, SITE_NAME } from "@/lib/seo-constants";
 
 const poppins = Poppins({
@@ -16,8 +17,8 @@ const poppins = Poppins({
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "TutorJammu — Find Home Tutors Near You in Jammu",
-    template: "%s | TutorJammu",
+    default: "Tutor Nest — Find Home Tutors Near You in Jammu",
+    template: "%s | Tutor Nest",
   },
   description:
     "Connect with trusted home tutors in Jammu. Search by area and subject, chat on WhatsApp instantly. Gandhi Nagar, Trikuta Nagar, Janipur & more.",
@@ -38,9 +39,9 @@ export const metadata = {
     "private tuition near me",
     "best tutor in Jammu",
   ],
-  authors: [{ name: "TutorJammu", url: SITE_URL }],
-  creator: "TutorJammu",
-  publisher: "TutorJammu",
+  authors: [{ name: "Tutor Nest", url: SITE_URL }],
+  creator: "Tutor Nest",
+  publisher: "Tutor Nest",
   formatDetection: {
     telephone: true,
     email: false,
@@ -49,7 +50,7 @@ export const metadata = {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "TutorJammu — Find Home Tutors Near You in Jammu",
+    title: "Tutor Nest — Find Home Tutors Near You in Jammu",
     description:
       "Hyperlocal platform connecting students with home tutors in Jammu. Search by area, pick a subject, and chat on WhatsApp — it's that simple.",
     url: SITE_URL,
@@ -61,13 +62,13 @@ export const metadata = {
         url: "/hero_bg.png",
         width: 1200,
         height: 630,
-        alt: "TutorJammu — Find Home Tutors in Jammu",
+        alt: "Tutor Nest — Find Home Tutors in Jammu",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "TutorJammu — Find Home Tutors Near You in Jammu",
+    title: "Tutor Nest — Find Home Tutors Near You in Jammu",
     description:
       "Connect with trusted home tutors in Jammu. Search by area and subject, chat on WhatsApp instantly.",
     images: ["/hero_bg.png"],
@@ -96,13 +97,15 @@ export default function RootLayout({ children }) {
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="TutorJammu" />
+        <meta name="apple-mobile-web-app-title" content="Tutor Nest" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="theme-color" content="#2563eb" />
+        <link rel="manifest" href="/manifest.webmanifest" />
       </head>
       <body className="min-h-full flex flex-col font-sans">
         <AuthProvider>
+          <InstallPrompt />
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />

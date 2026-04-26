@@ -3,6 +3,7 @@
 import { useState, Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { signInWithEmail, signInWithGoogle, saveUserProfile } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthContext";
 
@@ -46,13 +47,16 @@ function LoginForm() {
       await signInWithEmail(form.email, form.password);
       router.push(returnUrl);
     } catch (err) {
+      console.error("Login error:", err);
       const code = err?.code || "";
       if (code === "auth/user-not-found" || code === "auth/wrong-password" || code === "auth/invalid-credential") {
         setError("Invalid email or password");
       } else if (code === "auth/too-many-requests") {
         setError("Too many attempts. Please try again later.");
+      } else if (code === "auth/operation-not-allowed") {
+        setError("Email/Password login is not enabled in Firebase Console.");
       } else {
-        setError("Login failed. Please check your credentials.");
+        setError("Login failed. Please check your internet connection.");
       }
     }
     setLoading(false);
@@ -70,6 +74,7 @@ function LoginForm() {
         router.push(returnUrl);
       }
     } catch (err) {
+      console.error("Google login error:", err);
       if (err?.code !== "auth/popup-closed-by-user") {
         setError("Google sign-in failed. Please try again.");
       }
@@ -87,7 +92,8 @@ function LoginForm() {
         role: selectedRole,
       });
       router.push(selectedRole === "tutor" ? "/become-tutor" : "/");
-    } catch {
+    } catch (err) {
+      console.error("Profile save error:", err);
       setError("Failed to save profile. Please try again.");
     }
     setLoading(false);
@@ -99,13 +105,13 @@ function LoginForm() {
       <div className="min-h-[80vh] flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md text-center">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-indigo-100 flex items-center justify-center">
-              <span className="text-2xl">👋</span>
+            <div className="relative w-16 h-16 mx-auto mb-4 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
+              <Image src="/logo.png" alt="Tutor Nest" fill className="object-cover" />
             </div>
             <h2 className="text-2xl font-extrabold text-gray-900 mb-2">
               Welcome, {pendingGoogleUser.displayName}!
             </h2>
-            <p className="text-gray-500 mb-8">How would you like to use TutorJammu?</p>
+            <p className="text-gray-500 mb-8">How would you like to use Tutor Nest?</p>
 
             <div className="grid grid-cols-2 gap-4">
               <button
@@ -145,12 +151,12 @@ function LoginForm() {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30">
-              <span className="text-white font-bold text-sm">TJ</span>
+          <Link href="/" className="inline-flex items-center gap-2 mb-6 group">
+            <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-lg border border-gray-100 group-hover:scale-105 transition-transform">
+              <Image src="/logo.png" alt="Tutor Nest Logo" fill className="object-cover" />
             </div>
             <span className="text-xl font-bold text-gray-900">
-              Tutor<span className="text-primary">Jammu</span>
+              Tutor<span className="text-primary">Nest</span>
             </span>
           </Link>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Welcome back</h1>

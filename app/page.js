@@ -13,16 +13,16 @@ import { FadeInUp, StaggerChildren, StaggerItem } from "@/components/AnimatedSec
 import Image from "next/image";
 
 export const metadata = {
-  title: "TutorJammu — Find Home Tutors Near You in Jammu",
+  title: "Tutor Nest — Find Home Tutors Near You in Jammu",
   description:
-    "Find the best home tutors in Jammu. Search by area — Gandhi Nagar, Trikuta Nagar, Janipur & more. Connect instantly via WhatsApp. 100% free for students & tutors.",
+    "Find the best home tutors in Jammu on Tutor Nest. Search by area — Gandhi Nagar, Trikuta Nagar, Janipur & more. Connect instantly via WhatsApp. 100% free.",
   alternates: {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "TutorJammu — Find Home Tutors Near You in Jammu",
+    title: "Tutor Nest — Find Home Tutors Near You",
     description:
-      "Hyperlocal platform connecting students with home tutors in Jammu. Search by area, pick a subject, and chat on WhatsApp — it's that simple.",
+      "Hyperlocal platform connecting students with home tutors in Jammu on Tutor Nest. Search by area, pick a subject, and chat on WhatsApp — it's that simple.",
     url: SITE_URL,
   },
 };
@@ -49,6 +49,11 @@ export default function HomePage() {
         {/* Decorative Blur Circles */}
         <div className="absolute top-20 right-[20%] w-64 h-64 rounded-full bg-blue-400/20 blur-3xl animate-pulse-glow z-0" />
         <div className="absolute bottom-20 left-[20%] w-72 h-72 rounded-full bg-purple-400/20 blur-3xl animate-float z-0" />
+
+        {/* Large Background Logo Watermark */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] opacity-[0.15] pointer-events-none z-0 hidden md:block">
+          <Image src="/logo.png" alt="" fill className="object-contain" />
+        </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 relative z-10 w-full">
           <div className="text-center max-w-4xl mx-auto">
@@ -188,8 +193,13 @@ export default function HomePage() {
       </section>
 
       {/* ─── FAQ ──────────────────────────────────────────── */}
-      <section className="py-24 bg-white" id="faq">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-24 bg-white relative overflow-hidden" id="faq">
+        {/* Subtle Background Logo */}
+        <div className="absolute -bottom-20 -right-20 w-[400px] h-[400px] opacity-[0.10] pointer-events-none z-0">
+          <Image src="/logo.png" alt="" fill className="object-contain" />
+        </div>
+
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <FadeInUp>
             <div className="text-center mb-16">
               <h2 className="text-3xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">

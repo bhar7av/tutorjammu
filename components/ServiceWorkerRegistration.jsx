@@ -8,25 +8,29 @@ export default function ServiceWorkerRegistration() {
       navigator.serviceWorker
         .register("/sw.js")
         .then((registration) => {
+          console.log("Tutor Nest: Service Worker registered with scope:", registration.scope);
           // Check for updates periodically
           registration.addEventListener("updatefound", () => {
             const newWorker = registration.installing;
             if (newWorker) {
+              console.log("Tutor Nest: New service worker installing...");
               newWorker.addEventListener("statechange", () => {
                 if (
                   newWorker.state === "activated" &&
                   navigator.serviceWorker.controller
                 ) {
                   // New content available — could show a toast here
-                  console.log("TutorJammu: New content available.");
+                  console.log("Tutor Nest: New content available.");
                 }
               });
             }
           });
         })
         .catch((err) => {
-          console.error("SW registration failed:", err);
+          console.error("Tutor Nest: SW registration failed:", err);
         });
+    } else {
+      console.warn("Tutor Nest: Service workers are not supported in this browser.");
     }
   }, []);
 

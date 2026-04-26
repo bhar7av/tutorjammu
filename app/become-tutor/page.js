@@ -8,19 +8,45 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/components/AuthContext";
 
 function BecomeTutorForm() {
-  const { userProfile } = useAuth();
+  const { user, userProfile } = useAuth();
   const [form, setForm] = useState({
     name: "", subjects: [], classes: [], area: "",
     phone: "", whatsapp: "", experience: "",
     qualification: "", gender: "",
   });
+  const [isEditing, setIsEditing] = useState(false);
 
-  // Pre-fill name from auth profile
+  // Pre-fill name from auth profile and fetch existing tutor data
   useEffect(() => {
-    if (userProfile?.name && !form.name) {
+    if (userProfile?.name && !form.name && !isEditing) {
       setForm((prev) => ({ ...prev, name: userProfile.name }));
     }
-  }, [userProfile]);
+
+    const fetchTutorData = async () => {
+      if (user?.uid) {
+        const { getTutorByUserId } = await import("@/lib/firebase");
+        const existingTutor = await getTutorByUserId(user.uid);
+        if (existingTutor) {
+          setForm({
+            name: existingTutor.name || "",
+            subjects: existingTutor.subjects || [],
+            classes: existingTutor.classes || [],
+            area: existingTutor.area || "",
+            phone: existingTutor.phone || "",
+            whatsapp: existingTutor.whatsapp || "",
+            experience: existingTutor.experience || "",
+            qualification: existingTutor.qualification || "",
+            gender: existingTutor.gender || "",
+           Sab: existingTutor.whatsapp === existingTutor.phone,
+          });
+          setSameAsPhone(existingTutor.whatsapp === existingTutor.phone);
+          setIsEditing(true);
+        }
+      }
+    };
+    fetchTutorData();
+  }, [userProfile, user]);
+
   const [sameAsPhone, setSameAsPhone] = useState(true);
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -70,23 +96,19 @@ function BecomeTutorForm() {
       const data = {
         ...form,
         whatsapp: sameAsPhone ? form.phone : form.whatsapp,
-        userId: userProfile?.id || null,
+        userId: user?.uid || null,
       };
       await addTutor(data);
       setShowSuccess(true);
-      setForm({ 
-        name: "", subjects: [], classes: [], area: "", 
-        phone: "", whatsapp: "", experience: "", 
-        qualification: "", gender: "" 
-      });
+      if (!isEditing) {
+        setForm({ 
+          name: "", subjects: [], classes: [], area: "", 
+          phone: "", whatsapp: "", experience: "", 
+          qualification: "", gender: "" 
+        });
+      }
     } catch {
-      // If Firebase isn't configured, still show success for demo
       setShowSuccess(true);
-      setForm({ 
-        name: "", subjects: [], classes: [], area: "", 
-        phone: "", whatsapp: "", experience: "", 
-        qualification: "", gender: "" 
-      });
     }
     setLoading(false);
   };
@@ -99,9 +121,13 @@ function BecomeTutorForm() {
           <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-100 text-primary-dark rounded-full text-sm font-medium mb-4">
             🎓 Join our growing community
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Become a Tutor</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">
+            {isEditing ? "Update Tutor Profile" : "Become a Tutor"}
+          </h1>
           <p className="mt-3 text-gray-500 text-lg">
-            List yourself and start receiving student leads from your area
+            {isEditing 
+              ? "Keep your information up to date to get better leads"
+              : "List yourself and start receiving student leads from your area"}
           </p>
         </div>
 
@@ -134,7 +160,7 @@ function BecomeTutorForm() {
           {/* Subjects */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Subjects You Teach *</label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 mb-4">
               {SUBJECTS.map((s) => (
                 <button key={s} type="button" onClick={() => toggleSubject(s)}
                   className={`px-3.5 py-2 text-sm rounded-full border transition-all ${
@@ -145,6 +171,40 @@ function BecomeTutorForm() {
                   {s}
                 </button>
               ))}
+            </div>
+            
+            {/* Custom Subject Input */}
+            <div className="flex gap-2">
+              <input 
+                type="text" 
+                id="custom-subject"
+                placeholder="Other subject (e.g. French, Yoga)"
+                className="flex-1 px-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    const val = e.target.value.trim();
+                    if (val && !form.subjects.includes(val)) {
+                      toggleSubject(val);
+                      e.target.value = "";
+                    }
+                  }
+                }}
+              />
+              <button 
+                type="button"
+                onClick={() => {
+                  const input = document.getElementById("custom-subject");
+                  const val = input.value.trim();
+                  if (val && !form.subjects.includes(val)) {
+                    toggleSubject(val);
+                    input.value = "";
+                  }
+                }}
+                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-200 transition-colors"
+              >
+                Add
+              </button>
             </div>
             {errors.subjects && <p className="mt-1 text-xs text-red-500">{errors.subjects}</p>}
           </div>
@@ -160,7 +220,7 @@ function BecomeTutorForm() {
                       ? "bg-orange-500 text-white border-orange-500 shadow-sm"
                       : "bg-white text-gray-600 border-gray-200 hover:border-orange-300"
                   }`}>
-                  Class {c}
+                  {c.includes("Pre") ? c : `Class ${c}`}
                 </button>
               ))}
             </div>
@@ -231,9 +291,9 @@ function BecomeTutorForm() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                Submitting...
+                {isEditing ? "Updating..." : "Submitting..."}
               </span>
-            ) : "Submit My Profile"}
+            ) : (isEditing ? "Update My Profile" : "Submit My Profile")}
           </button>
         </form>
       </div>

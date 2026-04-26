@@ -22,7 +22,7 @@ export default function TutorCard({ tutor }) {
 
   const whatsappLink = formatWhatsAppLink(
     tutor.whatsapp || tutor.phone,
-    `Hi ${tutor.name}, I found you on TutorJammu and would like to inquire about tuition.`
+    `Hi ${tutor.name}, I found you on Tutor Nest and would like to inquire about tuition.`
   );
 
   return (
@@ -120,7 +120,7 @@ export default function TutorCard({ tutor }) {
           <div className="flex flex-wrap gap-1.5">
             {tutor.classes?.map((cls) => (
               <span key={cls} className="px-2.5 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-full">
-                {cls}
+                {cls.includes("Pre") ? cls : `Class ${cls}`}
               </span>
             ))}
           </div>

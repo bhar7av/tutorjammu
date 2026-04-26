@@ -3,6 +3,7 @@
 import { useState, Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { signUpWithEmail, signInWithGoogle, saveUserProfile } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthContext";
 
@@ -58,6 +59,7 @@ function SignUpForm() {
       await signUpWithEmail(form.email, form.password, form.name, role);
       router.push(role === "tutor" ? "/become-tutor" : "/");
     } catch (err) {
+      console.error("Signup error:", err);
       const code = err?.code || "";
       if (code === "auth/email-already-in-use") {
         setError("An account with this email already exists. Try logging in.");
@@ -65,8 +67,10 @@ function SignUpForm() {
         setError("Password is too weak. Use at least 6 characters.");
       } else if (code === "auth/invalid-email") {
         setError("Please enter a valid email address.");
+      } else if (code === "auth/operation-not-allowed") {
+        setError("Email/Password signup is not enabled in Firebase Console.");
       } else {
-        setError("Sign up failed. Please try again.");
+        setError("Sign up failed. Please check your internet connection.");
       }
     }
     setLoading(false);
@@ -84,6 +88,7 @@ function SignUpForm() {
         router.push(returnUrl);
       }
     } catch (err) {
+      console.error("Google signup error:", err);
       if (err?.code !== "auth/popup-closed-by-user") {
         setError("Google sign-up failed. Please try again.");
       }
@@ -101,7 +106,8 @@ function SignUpForm() {
         role: selectedRole,
       });
       router.push(selectedRole === "tutor" ? "/become-tutor" : "/");
-    } catch {
+    } catch (err) {
+      console.error("Profile save error:", err);
       setError("Failed to save profile. Please try again.");
     }
     setLoading(false);
@@ -113,13 +119,13 @@ function SignUpForm() {
       <div className="min-h-[80vh] flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md text-center">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-indigo-100 flex items-center justify-center">
-              <span className="text-2xl">👋</span>
+            <div className="relative w-16 h-16 mx-auto mb-4 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
+              <Image src="/logo.png" alt="Tutor Nest" fill className="object-cover" />
             </div>
             <h2 className="text-2xl font-extrabold text-gray-900 mb-2">
               Welcome, {pendingGoogleUser.displayName}!
             </h2>
-            <p className="text-gray-500 mb-8">How would you like to use TutorJammu?</p>
+            <p className="text-gray-500 mb-8">How would you like to use Tutor Nest?</p>
 
             <div className="grid grid-cols-2 gap-4">
               <button
@@ -159,16 +165,16 @@ function SignUpForm() {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30">
-              <span className="text-white font-bold text-sm">TJ</span>
+          <Link href="/" className="inline-flex items-center gap-2 mb-6 group">
+            <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-lg border border-gray-100 group-hover:scale-105 transition-transform">
+              <Image src="/logo.png" alt="Tutor Nest Logo" fill className="object-cover" />
             </div>
             <span className="text-xl font-bold text-gray-900">
-              Tutor<span className="text-primary">Jammu</span>
+              Tutor<span className="text-primary">Nest</span>
             </span>
           </Link>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Create your account</h1>
-          <p className="mt-2 text-gray-500">Join TutorJammu — it&apos;s free</p>
+          <p className="mt-2 text-gray-500">Join Tutor Nest — it&apos;s free</p>
         </div>
 
         {/* Form Card */}

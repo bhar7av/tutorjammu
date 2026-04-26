@@ -17,7 +17,7 @@ export const metadata = {
   openGraph: {
     title: "Post Tuition Requirement — Find a Tutor in Jammu",
     description:
-      "Post your tuition requirement for free on TutorJammu. Let verified tutors reach out to you.",
+      "Post your tuition requirement for free on Tutor Nest. Let verified tutors reach out to you.",
     url: `${SITE_URL}/post-requirement`,
   },
 };

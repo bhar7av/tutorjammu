@@ -1,6 +1,6 @@
 export const metadata = {
-  title: "Terms and Conditions | TutorJammu",
-  description: "Terms and Conditions for using the TutorJammu platform.",
+  title: "Terms and Conditions | Tutor Nest",
+  description: "Terms and Conditions for using the Tutor Nest platform.",
 };
 
 export default function TermsAndConditions() {
@@ -13,7 +13,7 @@ export default function TermsAndConditions() {
 
         <div className="prose prose-blue max-w-none text-gray-600 space-y-6">
           <p>
-            Welcome to TutorJammu. By accessing or using our platform, you agree
+            Welcome to Tutor Nest. By accessing or using our platform, you agree
             to be bound by these Terms and Conditions. Please read them
             carefully before using our services.
           </p>
@@ -23,7 +23,7 @@ export default function TermsAndConditions() {
           </h2>
           <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 text-primary-dark font-medium">
             <p>
-              TutorJammu is currently in its introductory phase. The platform
+              Tutor Nest is currently in its introductory phase. The platform
               and all its features are completely{" "}
               <strong>free for the first 30 users</strong> (both tutors and
               students).
@@ -40,7 +40,7 @@ export default function TermsAndConditions() {
             2. Platform Role
           </h2>
           <p>
-            TutorJammu acts solely as a connecting platform between students/parents
+            Tutor Nest acts solely as a connecting platform between students/parents
             and independent home tutors in Jammu. We do not employ the tutors directly,
             nor do we guarantee specific academic outcomes.
           </p>
@@ -59,7 +59,7 @@ export default function TermsAndConditions() {
             4. Communication
           </h2>
           <p>
-            TutorJammu facilitates initial contact via WhatsApp. Users agree to use
+            Tutor Nest facilitates initial contact via WhatsApp. Users agree to use
             this communication channel respectfully and solely for educational purposes.
             Spamming, harassment, or inappropriate behavior will result in immediate
             account termination.

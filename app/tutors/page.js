@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import TutorCard from "@/components/TutorCard";
-import { AREAS, SUBJECTS } from "@/lib/constants";
+import { AREAS, SUBJECTS, CLASSES } from "@/lib/constants";
 import { getTutors } from "@/lib/firebase";
 
 // Sample data for demo (used when Firebase isn't configured)
@@ -46,6 +46,7 @@ function TutorListingContent() {
   const [loading, setLoading] = useState(true);
   const [area, setArea] = useState(searchParams.get("area") || "");
   const [subject, setSubject] = useState(searchParams.get("subject") || "");
+  const [studentClass, setStudentClass] = useState(searchParams.get("class") || "");
 
   useEffect(() => {
     async function fetchTutors() {
@@ -87,12 +88,13 @@ function TutorListingContent() {
       setLoading(false);
     }
     fetchTutors();
-  }, [area, subject]);
+  }, [area, subject, studentClass]);
 
   // Client-side filtering for sample data
   const filtered = tutors.filter((t) => {
     if (area && t.area !== area) return false;
     if (subject && !t.subjects?.some((s) => s.toLowerCase() === subject.toLowerCase())) return false;
+    if (studentClass && !t.classes?.some((c) => c.toLowerCase() === studentClass.toLowerCase())) return false;
     return true;
   });
 
@@ -123,6 +125,23 @@ function TutorListingContent() {
           </div>
         </div>
         <div className="flex-1 relative">
+          <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 ml-1">Class</label>
+          <div className="relative">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary pointer-events-none">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M12 14l9-5-9-5-9 5 9 5z" />
+                <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+              </svg>
+            </span>
+            <select value={studentClass} onChange={(e) => setStudentClass(e.target.value)}
+              className="w-full pl-10 pr-4 py-3 bg-gray-50 border-none rounded-xl text-sm font-bold text-gray-700 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary transition-all">
+              <option value="">All Classes</option>
+              {CLASSES.map((c) => (<option key={c} value={c}>{c.includes("Pre") ? c : `Class ${c}`}</option>))}
+            </select>
+          </div>
+        </div>
+        <div className="flex-1 relative">
           <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 ml-1">Subject</label>
           <div className="relative">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary pointer-events-none">
@@ -138,7 +157,7 @@ function TutorListingContent() {
           </div>
         </div>
         <div className="flex items-end">
-          <button onClick={() => { setArea(""); setSubject(""); }}
+          <button onClick={() => { setArea(""); setSubject(""); setStudentClass(""); }}
             className="px-6 py-3 text-sm font-bold text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
             Clear
           </button>
@@ -174,7 +193,7 @@ function TutorListingContent() {
               <div className="text-6xl mb-4">🔍</div>
               <h3 className="text-xl font-bold text-gray-900 mb-2">No tutors found</h3>
               <p className="text-gray-500 mb-6">Try adjusting your filters or check back later.</p>
-              <button onClick={() => { setArea(""); setSubject(""); }}
+              <button onClick={() => { setArea(""); setSubject(""); setStudentClass(""); }}
                 className="px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary-dark transition-colors">
                 Clear All Filters
               </button>

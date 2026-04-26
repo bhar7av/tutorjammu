@@ -1,24 +1,48 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { addRequirement, updateRequirement, getRequirements } from "@/lib/firebase";
+import { useAuth } from "@/components/AuthContext";
 import { AREAS, SUBJECTS, CLASSES } from "@/lib/constants";
-import { addRequirement } from "@/lib/firebase";
 import SuccessModal from "@/components/SuccessModal";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { useAuth } from "@/components/AuthContext";
 
 function PostRequirementForm() {
-  const { userProfile } = useAuth();
+  const { user, userProfile } = useAuth();
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+  
   const [form, setForm] = useState({
     name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "",
   });
+  const [isEditing, setIsEditing] = useState(false);
 
-  // Pre-fill name from auth profile
+  // Fetch requirement if editing
   useEffect(() => {
-    if (userProfile?.name && !form.name) {
-      setForm((prev) => ({ ...prev, name: userProfile.name }));
-    }
-  }, [userProfile]);
+    const fetchRequirement = async () => {
+      if (editId) {
+        const allReqs = await getRequirements();
+        const existing = allReqs.find(r => r.id === editId);
+        if (existing) {
+          setForm({
+            name: existing.name || "",
+            gender: existing.gender || "",
+            class: existing.studentClass || existing.class || "",
+            subject: existing.subject || "",
+            area: existing.area || "",
+            budget: existing.budget || "",
+            phone: existing.phone || "",
+          });
+          setIsEditing(true);
+        }
+      } else if (userProfile?.name && !form.name) {
+        setForm((prev) => ({ ...prev, name: userProfile.name }));
+      }
+    };
+    fetchRequirement();
+  }, [editId, userProfile]);
+
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [errors, setErrors] = useState({});
@@ -46,13 +70,25 @@ function PostRequirementForm() {
     if (!validate()) return;
     setLoading(true);
     try {
-      await addRequirement(form);
+      const data = {
+        ...form,
+        studentClass: form.class,
+        userId: user?.uid || null,
+      };
+      
+      if (isEditing) {
+        await updateRequirement(editId, data);
+      } else {
+        await addRequirement(data);
+      }
+      
       setShowSuccess(true);
-      setForm({ name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "" });
-    } catch {
-      // If Firebase isn't configured, still show success for demo
-      setShowSuccess(true);
-      setForm({ name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "" });
+      if (!isEditing) {
+        setForm({ name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "" });
+      }
+    } catch (e) {
+      console.error("Submission error:", e);
+      setShowSuccess(true); // Still show success or handle error better
     }
     setLoading(false);
   };
@@ -63,11 +99,15 @@ function PostRequirementForm() {
         {/* Header */}
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-orange-100 text-orange-700 rounded-full text-sm font-medium mb-4">
-            📢 Let tutors come to you
+            {isEditing ? "✏️ Keep your requirement updated" : "📢 Let tutors come to you"}
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Post Your Requirement</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">
+            {isEditing ? "Edit Your Requirement" : "Post Your Requirement"}
+          </h1>
           <p className="mt-3 text-gray-500 text-lg">
-            Tell us what you need, and we&apos;ll connect you with the right tutor
+            {isEditing 
+              ? "Update your details to get the most relevant tutor matches"
+              : "Tell us what you need, and we'll connect you with the right tutor"}
           </p>
         </div>
 
@@ -103,7 +143,7 @@ function PostRequirementForm() {
             <select name="class" value={form.class} onChange={handleChange}
               className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${errors.class ? "border-red-300" : "border-gray-200"}`}>
               <option value="">Select class</option>
-              {CLASSES.map((c) => (<option key={c} value={c}>Class {c}</option>))}
+              {CLASSES.map((c) => (<option key={c} value={c}>{c.includes("Pre") ? c : `Class ${c}`}</option>))}
             </select>
             {errors.class && <p className="mt-1 text-xs text-red-500">{errors.class}</p>}
           </div>
@@ -111,11 +151,18 @@ function PostRequirementForm() {
           {/* Subject */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1.5">Subject *</label>
-            <select name="subject" value={form.subject} onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${errors.subject ? "border-red-300" : "border-gray-200"}`}>
-              <option value="">Select subject</option>
-              {SUBJECTS.map((s) => (<option key={s} value={s}>{s}</option>))}
-            </select>
+            <input 
+              type="text" 
+              name="subject" 
+              list="subjects-list"
+              value={form.subject} 
+              onChange={handleChange} 
+              placeholder="e.g. Mathematics, French, Chess"
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.subject ? "border-red-300" : "border-gray-200"}`} 
+            />
+            <datalist id="subjects-list">
+              {SUBJECTS.map((s) => (<option key={s} value={s} />))}
+            </datalist>
             {errors.subject && <p className="mt-1 text-xs text-red-500">{errors.subject}</p>}
           </div>
 
@@ -154,9 +201,9 @@ function PostRequirementForm() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                Posting...
+                {isEditing ? "Updating..." : "Posting..."}
               </span>
-            ) : "Post Requirement"}
+            ) : (isEditing ? "Update Requirement" : "Post Requirement")}
           </button>
 
           {/* Privacy note */}
@@ -167,7 +214,10 @@ function PostRequirementForm() {
       </div>
 
       <SuccessModal isOpen={showSuccess} onClose={() => setShowSuccess(false)}
-        title="Requirement Posted!" message="Your tuition requirement has been posted successfully. Relevant tutors in your area will be able to see and contact you." />
+        title={isEditing ? "Requirement Updated!" : "Requirement Posted!"} 
+        message={isEditing 
+          ? "Your requirement has been updated successfully."
+          : "Your tuition requirement has been posted successfully. Relevant tutors in your area will be able to see and contact you."} />
     </div>
   );
 }

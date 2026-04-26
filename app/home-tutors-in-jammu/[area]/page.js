@@ -217,7 +217,7 @@ export default async function AreaPage(props) {
                 <p>{areaData.description}</p>
                 <p>
                   Finding a reliable home tutor in {areaName} is now easier than
-                  ever with TutorJammu. Our platform connects you directly with
+                  ever with Tutor Nest. Our platform connects you directly with
                   qualified educators who teach in and around {areaName}. Whether
                   your child needs help with board exam preparation, competitive
                   exam coaching, or regular academic support, you&apos;ll find
@@ -227,7 +227,7 @@ export default async function AreaPage(props) {
                   <p>
                     <strong>Nearby landmarks:</strong>{" "}
                     {areaData.nearbyLandmarks.join(", ")}. Tutors near these
-                    locations are readily available on TutorJammu.
+                    locations are readily available on Tutor Nest.
                   </p>
                 )}
               </div>

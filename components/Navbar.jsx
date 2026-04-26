@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useAuth } from "@/components/AuthContext";
 import { signOut, ADMIN_EMAILS } from "@/lib/firebase";
 import { getInitials } from "@/lib/utils";
@@ -44,12 +45,12 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30 group-hover:shadow-primary/40 transition-shadow">
-              <span className="text-white font-bold text-sm">TJ</span>
+            <div className="relative w-9 h-9 overflow-hidden rounded-xl shadow-lg shadow-primary/20 group-hover:shadow-primary/30 transition-all duration-300">
+              <Image src="/logo.png" alt="Tutor Nest Logo" fill className="object-cover" />
             </div>
             <div className="flex flex-col">
               <span className="text-lg font-bold text-gray-900 leading-tight">
-                Tutor<span className="text-primary">Jammu</span>
+                Tutor<span className="text-primary">Nest</span>
               </span>
               <span className="text-[10px] text-gray-400 leading-none hidden sm:block">
                 Find Home Tutors / Students Near You

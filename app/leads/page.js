@@ -68,7 +68,7 @@ function LeadsContent() {
     if (formattedPhone.length === 10) {
       formattedPhone = "91" + formattedPhone;
     }
-    const message = `Hello! I am a tutor from TutorJammu. I saw your requirement for Class ${className} ${subject}. Are you still looking for a tutor?`;
+    const message = `Hello! I am a tutor from Tutor Nest. I saw your requirement for Class ${className} ${subject}. Are you still looking for a tutor?`;
     window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(message)}`, "_blank");
   };
 

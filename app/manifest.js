@@ -1,9 +1,9 @@
 export default function manifest() {
   return {
-    name: "TutorJammu — Find Home Tutors Near You in Jammu",
-    short_name: "TutorJammu",
+    name: "Tutor Nest — Find Home Tutors Near You",
+    short_name: "Tutor Nest",
     description:
-      "Connect with trusted home tutors in Jammu. Search by area and subject, chat on WhatsApp instantly.",
+      "Connect with trusted home tutors in Jammu on Tutor Nest. Search by area and subject, chat on WhatsApp instantly.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -26,8 +26,8 @@ export default function manifest() {
       },
       {
         src: "/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
+        sizes: "1024x1024",
+        type: "image/jpeg",
         purpose: "any",
       },
       {
@@ -38,8 +38,8 @@ export default function manifest() {
       },
       {
         src: "/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
+        sizes: "1024x1024",
+        type: "image/jpeg",
         purpose: "maskable",
       },
     ],
