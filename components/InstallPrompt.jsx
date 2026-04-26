@@ -22,13 +22,7 @@ export default function InstallPrompt() {
       console.log("Tutor Nest: beforeinstallprompt event fired");
       e.preventDefault();
       setDeferredPrompt(e);
-      // We don't show the prompt automatically anymore, only via the FAB
     };
-
-    // iOS check
-    if (ios && !standalone) {
-      // Prompt will be shown manually via FAB
-    }
 
     const handleManualTrigger = () => {
       console.log("Tutor Nest: Manual PWA trigger received");
@@ -42,7 +36,7 @@ export default function InstallPrompt() {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
       window.removeEventListener("pwa-trigger-install", handleManualTrigger);
     };
-  }, [isStandalone]);
+  }, []);
 
   const handleInstallClick = async () => {
     if (isIOS) return;
@@ -61,7 +55,7 @@ export default function InstallPrompt() {
 
   return (
     <>
-      {/* Main Install Prompt (Bottom Sheet / Modal) */}
+      {/* Main Install Prompt */}
       {isVisible && (
         <div className="fixed inset-0 z-[110] flex items-end justify-center sm:items-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300">
           <div 
@@ -169,18 +163,19 @@ export default function InstallPrompt() {
         <div className="fixed bottom-20 right-6 sm:bottom-8 sm:right-8 z-[100] group pointer-events-auto">
           <button
             onClick={() => setIsVisible(true)}
-            className="flex items-center justify-start h-14 w-14 sm:h-16 sm:w-16 bg-primary text-white rounded-full shadow-[0_10px_40px_rgba(37,99,235,0.5)] sm:hover:w-[220px] transition-all duration-500 ease-out overflow-hidden border-2 border-white/20 active:scale-95 group-hover:w-[220px]"
+            className="relative flex items-center h-14 w-14 sm:h-16 sm:w-16 bg-primary text-white rounded-full shadow-[0_10px_40px_rgba(37,99,235,0.5)] transition-all duration-500 ease-out overflow-hidden border-2 border-white/20 active:scale-95 group-hover:w-[220px]"
           >
-            <div className="flex items-center gap-4 px-4 sm:px-5 whitespace-nowrap">
-              <div className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center shrink-0">
-                <svg className="w-full h-full animate-bounce-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-              </div>
-              <span className="font-bold text-base sm:text-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">
-                Download App
-              </span>
+            {/* Icon Container (Always Centered in the circle) */}
+            <div className="absolute left-0 top-0 w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center shrink-0">
+              <svg className="w-6 h-6 sm:w-7 sm:h-7 animate-bounce-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
             </div>
+            
+            {/* Text (Visible on hover) */}
+            <span className="pl-[60px] sm:pl-[70px] pr-6 font-bold text-base sm:text-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100 whitespace-nowrap">
+              Download App
+            </span>
           </button>
         </div>
       )}
