@@ -80,8 +80,9 @@ function LeadsContent() {
   });
 
   const handleWhatsApp = (phone, subject, className) => {
+    if (!phone) return;
     // Format number to include country code if missing
-    let formattedPhone = phone.replace(/\D/g, "");
+    let formattedPhone = phone.toString().replace(/\D/g, "");
     if (formattedPhone.length === 10) {
       formattedPhone = "91" + formattedPhone;
     }
