@@ -46,7 +46,7 @@ export default function Navbar() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
             <div className="relative w-9 h-9 overflow-hidden rounded-xl shadow-lg shadow-primary/20 group-hover:shadow-primary/30 transition-all duration-300">
-              <Image src="/logo.png" alt="Tutor Nest Logo" fill className="object-contain" />
+              <Image src="/logo.png" alt="Tutor Nest Logo" fill sizes="36px" className="object-contain" />
             </div>
             <div className="flex flex-col">
               <span className="text-lg font-bold text-gray-900 leading-tight">

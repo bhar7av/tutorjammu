@@ -79,7 +79,7 @@ export default function InstallPrompt() {
 
               <div className="flex items-center gap-5 relative z-10">
                 <div className="relative w-16 h-16 overflow-hidden rounded-2xl border border-white/30 shadow-inner shrink-0">
-                  <Image src="/logo.png" alt="Tutor Nest Logo" fill className="object-contain" />
+                  <Image src="/logo.png" alt="Tutor Nest Logo" fill sizes="64px" className="object-contain" />
                 </div>
                 <div>
                   <h3 className="text-2xl font-extrabold leading-tight">

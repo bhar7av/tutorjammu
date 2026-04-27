@@ -7,6 +7,7 @@ import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPrompt from "@/components/InstallPrompt";
 import { SITE_URL, SITE_NAME } from "@/lib/seo-constants";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import InitialScreen from "@/components/InitialScreen";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -112,12 +113,13 @@ export default function RootLayout({ children }) {
         {/* Google Analytics - Replace G-XXXXXXXXXX with your Measurement ID */}
         <GoogleAnalytics gaId="G-5ZQFXNHWGF" />
         <AuthProvider>
+          <InitialScreen />
           <InstallPrompt />
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
+          <ServiceWorkerRegistration />
         </AuthProvider>
-        <ServiceWorkerRegistration />
       </body>
     </html>
   );

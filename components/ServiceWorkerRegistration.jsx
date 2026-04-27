@@ -1,26 +1,31 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import UpdatePrompt from "./UpdatePrompt";
+import { useAuth } from "./AuthContext";
 
 export default function ServiceWorkerRegistration() {
+  const [waitingWorker, setWaitingWorker] = useState(null);
+  const { user } = useAuth();
+
   useEffect(() => {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
         .register("/sw.js")
         .then((registration) => {
-          console.log("Tutor Nest: Service Worker registered with scope:", registration.scope);
-          // Check for updates periodically
+          console.log("Tutor Nest: Service Worker registered");
+
+          // Check if there is already a waiting worker
+          if (registration.waiting) {
+            setWaitingWorker(registration.waiting);
+          }
+
           registration.addEventListener("updatefound", () => {
             const newWorker = registration.installing;
             if (newWorker) {
-              console.log("Tutor Nest: New service worker installing...");
               newWorker.addEventListener("statechange", () => {
-                if (
-                  newWorker.state === "activated" &&
-                  navigator.serviceWorker.controller
-                ) {
-                  // New content available — could show a toast here
-                  console.log("Tutor Nest: New content available.");
+                if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                  setWaitingWorker(newWorker);
                 }
               });
             }
@@ -29,10 +34,27 @@ export default function ServiceWorkerRegistration() {
         .catch((err) => {
           console.error("Tutor Nest: SW registration failed:", err);
         });
-    } else {
-      console.warn("Tutor Nest: Service workers are not supported in this browser.");
+
+      // Handle reload when the new service worker takes control
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!refreshing) {
+          window.location.reload();
+          refreshing = true;
+        }
+      });
     }
   }, []);
 
-  return null;
+  const handleUpdate = () => {
+    if (waitingWorker) {
+      waitingWorker.postMessage({ type: "SKIP_WAITING" });
+    }
+  };
+
+  // Only show the update prompt if the user is logged in, as requested
+  if (!user || !waitingWorker) return null;
+
+  return <UpdatePrompt waitingWorker={waitingWorker} onUpdate={handleUpdate} />;
 }
+

@@ -40,10 +40,10 @@ export default function HomePage() {
         
         {/* Floating Books Background Assets */}
         <div className="absolute top-[15%] left-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-slow z-0 hidden lg:block pointer-events-none mix-blend-multiply">
-          <Image src="/book-stack.png" alt="Books" fill className="object-contain" priority />
+          <Image src="/book-stack.png" alt="Books" fill sizes="(max-width: 768px) 256px, 320px" className="object-contain" priority />
         </div>
         <div className="absolute bottom-[20%] right-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-reverse z-0 hidden lg:block pointer-events-none mix-blend-multiply">
-          <Image src="/open-book.png" alt="Open Book" fill className="object-contain" priority />
+          <Image src="/open-book.png" alt="Open Book" fill sizes="(max-width: 768px) 256px, 320px" className="object-contain" priority />
         </div>
 
         {/* Decorative Blur Circles */}
@@ -52,7 +52,7 @@ export default function HomePage() {
 
         {/* Large Background Logo Watermark */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] opacity-[0.15] pointer-events-none z-0 hidden md:block">
-          <Image src="/logo.png" alt="" fill className="object-contain" />
+          <Image src="/logo.png" alt="" fill sizes="600px" className="object-contain" />
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 relative z-10 w-full">
@@ -196,7 +196,7 @@ export default function HomePage() {
       <section className="py-24 bg-white relative overflow-hidden" id="faq">
         {/* Subtle Background Logo */}
         <div className="absolute -bottom-20 -right-20 w-[400px] h-[400px] opacity-[0.10] pointer-events-none z-0">
-          <Image src="/logo.png" alt="" fill className="object-contain" />
+          <Image src="/logo.png" alt="" fill sizes="400px" className="object-contain" />
         </div>
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
