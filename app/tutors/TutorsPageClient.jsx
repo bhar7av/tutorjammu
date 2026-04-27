@@ -6,39 +6,6 @@ import TutorCard from "@/components/TutorCard";
 import { AREAS, SUBJECTS, CLASSES } from "@/lib/constants";
 import { getTutors } from "@/lib/firebase";
 
-// Sample data for demo (used when Firebase isn't configured)
-const SAMPLE_TUTORS = [
-  {
-    id: "1", name: "Rajesh Sharma", subjects: ["Mathematics", "Physics"], classes: ["9th", "10th", "11th", "12th"],
-    area: "Gandhi Nagar", phone: "9876543210", whatsapp: "9876543210", experience: "5-10 years",
-    qualification: "M.Sc Physics", rating: 4.8,
-  },
-  {
-    id: "2", name: "Priya Gupta", subjects: ["English", "Hindi"], classes: ["6th", "7th", "8th", "9th", "10th"],
-    area: "Trikuta Nagar", phone: "9876543211", whatsapp: "9876543211", experience: "3-5 years",
-    qualification: "MA English", rating: 4.5,
-  },
-  {
-    id: "3", name: "Amit Kumar", subjects: ["Science", "Mathematics"], classes: ["6th", "7th", "8th"],
-    area: "Janipur", phone: "9876543212", whatsapp: "9876543212", experience: "1-2 years",
-    qualification: "B.Sc Mathematics", rating: 4.2,
-  },
-  {
-    id: "4", name: "Sunita Devi", subjects: ["Chemistry", "Biology"], classes: ["11th", "12th"],
-    area: "Bakshi Nagar", phone: "9876543213", whatsapp: "9876543213", experience: "10+ years",
-    qualification: "Ph.D Chemistry", rating: 5.0,
-  },
-  {
-    id: "5", name: "Vikram Singh", subjects: ["Computer Science", "Mathematics"], classes: ["9th", "10th", "11th", "12th"],
-    area: "Talab Tillo", phone: "9876543214", whatsapp: "9876543214", experience: "3-5 years",
-    qualification: "B.Tech CSE", rating: 4.6,
-  },
-  {
-    id: "6", name: "Neha Choudhary", subjects: ["Accountancy", "Economics", "Business Studies"], classes: ["11th", "12th"],
-    area: "Gandhi Nagar", phone: "9876543215", whatsapp: "9876543215", experience: "5-10 years",
-    qualification: "M.Com, B.Ed", rating: 4.9,
-  },
-];
 
 function TutorListingContent() {
   const searchParams = useSearchParams();
@@ -72,7 +39,7 @@ function TutorListingContent() {
 
       try {
         const data = await getTutors({ area: area || "all", subject: subject || "all" });
-        const tutorsData = data.length > 0 ? data : SAMPLE_TUTORS;
+        const tutorsData = data;
         setTutors(tutorsData);
         
         // Cache the result if no filters are applied (for maximum reuse)
@@ -83,7 +50,7 @@ function TutorListingContent() {
           }));
         }
       } catch {
-        setTutors(SAMPLE_TUTORS);
+        setTutors([]);
       }
       setLoading(false);
     }

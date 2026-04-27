@@ -22,29 +22,6 @@ function formatTimeAgo(dateString) {
   return `${days}d ago`;
 }
 
-// Sample data to show when Firebase fails or is not connected
-const SAMPLE_LEADS = [
-  {
-    id: "lead1",
-    name: "Ravi Kumar",
-    class: "10th",
-    subject: "Mathematics",
-    area: "Gandhi Nagar",
-    budget: "₹2500/month",
-    phone: "9876543210",
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2 hours ago
-  },
-  {
-    id: "lead2",
-    name: "Sneha Sharma",
-    class: "12th",
-    subject: "Physics",
-    area: "Trikuta Nagar",
-    budget: "₹3000/month",
-    phone: "9876543211",
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), // 1 day ago
-  },
-];
 
 function LeadsContent() {
   const { user } = useAuth();
@@ -67,10 +44,10 @@ function LeadsContent() {
           getRequirements(),
           user ? getTutorByUserId(user.uid) : null
         ]);
-        setLeads(data.length > 0 ? data : SAMPLE_LEADS);
+        setLeads(data);
         setTutorData(tutor);
       } catch (err) {
-        setLeads(SAMPLE_LEADS);
+        setLeads([]);
       }
       setLoading(false);
     }
