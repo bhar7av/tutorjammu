@@ -4,35 +4,39 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { useAuth } from "./AuthContext";
 
 export default function InitialScreen() {
   const [stage, setStage] = useState("loading"); // loading, role-selection, student-options, hidden
   const [isVisible, setIsVisible] = useState(false);
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
 
   useEffect(() => {
-    // Check if user has already seen this in current session
-    const hasSeen = sessionStorage.getItem("hasSeenInitialScreen");
-    if (!hasSeen) {
+    if (authLoading) return;
+
+    // Check if user has already seen this or is logged in
+    const hasSeen = localStorage.getItem("hasSeenInitialScreen");
+    if (user || hasSeen) {
+      setStage("hidden");
+    } else {
       setIsVisible(true);
       // Wait for loading animation
       const timer = setTimeout(() => {
         setStage("role-selection");
       }, 3000);
       return () => clearTimeout(timer);
-    } else {
-      setStage("hidden");
     }
-  }, []);
+  }, [user, authLoading]);
 
   const handleSkip = () => {
-    sessionStorage.setItem("hasSeenInitialScreen", "true");
+    localStorage.setItem("hasSeenInitialScreen", "true");
     setStage("hidden");
   };
 
   const handleRoleSelection = (role) => {
     if (role === "tutor") {
-      sessionStorage.setItem("hasSeenInitialScreen", "true");
+      localStorage.setItem("hasSeenInitialScreen", "true");
       router.push("/become-tutor");
       setStage("hidden");
     } else if (role === "student") {
@@ -41,7 +45,7 @@ export default function InitialScreen() {
   };
 
   const handleStudentOption = (path) => {
-    sessionStorage.setItem("hasSeenInitialScreen", "true");
+    localStorage.setItem("hasSeenInitialScreen", "true");
     router.push(path);
     setStage("hidden");
   };
