@@ -26,8 +26,8 @@ export default function manifest() {
       },
       {
         src: "/icon-512.png",
-        sizes: "1024x1024",
-        type: "image/jpeg",
+        sizes: "512x512",
+        type: "image/png",
         purpose: "any",
       },
       {
@@ -38,8 +38,8 @@ export default function manifest() {
       },
       {
         src: "/icon-512.png",
-        sizes: "1024x1024",
-        type: "image/jpeg",
+        sizes: "512x512",
+        type: "image/png",
         purpose: "maskable",
       },
     ],
