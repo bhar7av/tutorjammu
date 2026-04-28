@@ -48,7 +48,7 @@ function TutorListingContent() {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">Find Tutors</h1>
-        <p className="mt-2 text-gray-500 text-lg">Browse verified tutors near you in Jammu</p>
+        <p className="mt-2 text-gray-500 text-lg">Browse verified tutors near you in Jammu and Kashmir</p>
       </div>
 
       {/* Filters */}
@@ -131,7 +131,7 @@ function TutorListingContent() {
         <>
           <div className="flex items-center justify-between mb-6">
             <p className="text-sm font-medium text-gray-500">
-              Showing <span className="text-gray-900 font-bold">{filtered.length}</span> tutor{filtered.length !== 1 ? "s" : ""} in Jammu
+              Showing <span className="text-gray-900 font-bold">{filtered.length}</span> tutor{filtered.length !== 1 ? "s" : ""} in Jammu and Kashmir
             </p>
           </div>
           {filtered.length === 0 ? (
