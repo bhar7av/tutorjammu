@@ -66,7 +66,7 @@ export default function Footer() {
               ].map((area) => (
                 <li key={area}>
                   <Link
-                    href={`/home-tutors-in-${AREA_SEO_DATA[area]?.city.toLowerCase() || "jammu"}/${AREA_SEO_DATA[area]?.slug || encodeURIComponent(area)}`}
+                    href={`/home-tutors-in-${AREA_SEO_DATA[area]?.city?.toLowerCase() || "jammu"}/${AREA_SEO_DATA[area]?.slug || encodeURIComponent(area)}`}
                     className="text-sm text-gray-400 hover:text-primary-light transition-colors"
                   >
                     {area}

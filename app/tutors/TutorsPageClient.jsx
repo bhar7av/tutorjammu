@@ -129,25 +129,29 @@ function TutorListingContent() {
         </div>
       ) : (
         <>
-          <p className="text-sm text-gray-500 mb-6">
-            {filtered.length} tutor{filtered.length !== 1 ? "s" : ""} found
-          </p>
+          <div className="flex items-center justify-between mb-6">
+            <p className="text-sm font-medium text-gray-500">
+              Showing <span className="text-gray-900 font-bold">{filtered.length}</span> tutor{filtered.length !== 1 ? "s" : ""} in Jammu
+            </p>
+          </div>
           {filtered.length === 0 ? (
             /* Empty State */
-            <div className="text-center py-20">
+            <div className="text-center py-20 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
               <div className="text-6xl mb-4">🔍</div>
               <h3 className="text-xl font-bold text-gray-900 mb-2">No tutors found</h3>
               <p className="text-gray-500 mb-6">Try adjusting your filters or check back later.</p>
               <button onClick={() => { setArea(""); setSubject(""); setStudentClass(""); }}
-                className="px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary-dark transition-colors">
+                className="px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary-dark shadow-lg shadow-primary/30 transition-all hover:-translate-y-0.5">
                 Clear All Filters
               </button>
             </div>
           ) : (
             /* Tutor Grid */
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filtered.map((tutor) => (
-                <TutorCard key={tutor.id} tutor={tutor} />
+                <div key={tutor.id} className="h-full">
+                  <TutorCard tutor={tutor} />
+                </div>
               ))}
             </div>
           )}
