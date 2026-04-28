@@ -11,9 +11,14 @@ export default function InitialScreen() {
   const [isVisible, setIsVisible] = useState(false);
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (authLoading) return;
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted || authLoading) return;
 
     // Check if user has already seen this or is logged in
     const hasSeen = localStorage.getItem("hasSeenInitialScreen");
@@ -52,7 +57,7 @@ export default function InitialScreen() {
     setStage("hidden");
   };
 
-  if (stage === "hidden") return null;
+  if (!mounted || stage === "hidden") return null;
 
   return (
     <div className="fixed inset-0 z-[200] bg-white overflow-hidden flex items-center justify-center">

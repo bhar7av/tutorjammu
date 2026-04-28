@@ -1,0 +1,198 @@
+
+> tutorjammu@0.1.0 lint
+> eslint
+
+
+/home/bhargavvvv/tutorjammu/app/admin/page.js
+  29:9  error  Error: Cannot access variable before it is declared
+
+`fetchData` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  27 |         router.push("/");
+  28 |       } else {
+> 29 |         fetchData();
+     |         ^^^^^^^^^ `fetchData` accessed before it is declared
+  30 |       }
+  31 |     }
+  32 |   }, [user, authLoading, router]);
+
+  32 |   }, [user, authLoading, router]);
+  33 |
+> 34 |   const fetchData = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 35 |     setDataLoading(true);
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^
+> 36 |     try {
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^
+> 46 |     setDataLoading(false);
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^
+> 47 |   };
+     | ^^^^^ `fetchData` is declared here
+  48 |
+  49 |   const handleVerify = async (id, currentStatus) => {
+  50 |     if (confirm(`Are you sure you want to ${currentStatus ? "unverify" : "verify"} this tutor?`)) {  react-hooks/immutability
+
+/home/bhargavvvv/tutorjammu/app/become-tutor/BecomeTutorClient.jsx
+  22:7   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  20 |   useEffect(() => {
+  21 |     if (userProfile?.name && !form.name && !isEditing) {
+> 22 |       setForm((prev) => ({ ...prev, name: userProfile.name }));
+     |       ^^^^^^^ Avoid calling setState() directly within an effect
+  23 |     }
+  24 |
+  25 |     const fetchTutorData = async () => {  react-hooks/set-state-in-effect
+  56:11  error    Error: Cannot access variable before it is declared
+
+`setSameAsPhone` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  54 |             bio: existingTutor.bio || "",
+  55 |           });
+> 56 |           setSameAsPhone(existingTutor.whatsapp === existingTutor.phone);
+     |           ^^^^^^^^^^^^^^ `setSameAsPhone` accessed before it is declared
+  57 |           setIsEditing(true);
+  58 |         }
+  59 |       }
+
+  62 |   }, [userProfile, user]);
+  63 |
+> 64 |   const [sameAsPhone, setSameAsPhone] = useState(true);
+     |                       ^^^^^^^^^^^^^^ `setSameAsPhone` is declared here
+  65 |   const [loading, setLoading] = useState(false);
+  66 |   const [showSuccess, setShowSuccess] = useState(false);
+  67 |   const [errors, setErrors] = useState({});                                                                                                                                                        react-hooks/immutability
+  62:6   warning  React Hook useEffect has missing dependencies: 'form.name', 'isEditing', and 'refreshProfile'. Either include them or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 react-hooks/exhaustive-deps
+
+/home/bhargavvvv/tutorjammu/app/leads/page.js
+  55:6  warning  React Hook useEffect has a missing dependency: 'user'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/home/bhargavvvv/tutorjammu/app/post-requirement/PostRequirementClient.jsx
+  50:6  warning  React Hook useEffect has a missing dependency: 'form.name'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/home/bhargavvvv/tutorjammu/app/profile/page.js
+   25:7   error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  23 |   useEffect(() => {
+  24 |     if (userProfile) {
+> 25 |       setForm({
+     |       ^^^^^^^ Avoid calling setState() directly within an effect
+  26 |         name: userProfile.name || "",
+  27 |         role: userProfile.role || "student",
+  28 |       });  react-hooks/set-state-in-effect
+   31:9   error    Error: Cannot access variable before it is declared
+
+`fetchRequirements` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+  29 |
+  30 |       if (user?.uid) {
+> 31 |         fetchRequirements();
+     |         ^^^^^^^^^^^^^^^^^ `fetchRequirements` accessed before it is declared
+  32 |       }
+  33 |     }
+  34 |   }, [userProfile, user]);
+
+  34 |   }, [userProfile, user]);
+  35 |
+> 36 |   const fetchRequirements = async () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 37 |     setReqLoading(true);
+     | ^^^^^^^^^^^^^^^^^^^^^^^^
+> 38 |     try {
+     …
+     | ^^^^^^^^^^^^^^^^^^^^^^^^
+> 56 |     setReqLoading(false);
+     | ^^^^^^^^^^^^^^^^^^^^^^^^
+> 57 |   };
+     | ^^^^^ `fetchRequirements` is declared here
+  58 |
+  59 |   const handleDeleteRequirement = async (reqId) => {
+  60 |     if (!confirm("Are you sure you want to delete this requirement?")) return;        react-hooks/immutability
+   34:6   warning  React Hook useEffect has a missing dependency: 'fetchRequirements'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          react-hooks/exhaustive-deps
+  284:76  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               react/no-unescaped-entities
+
+/home/bhargavvvv/tutorjammu/app/tutors/TutorsPageClient.jsx
+  58:6  warning  React Hook useEffect has a missing dependency: 'loading'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/home/bhargavvvv/tutorjammu/components/AuthContext.jsx
+  21:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  19 |     // If Firebase isn't configured, skip auth listening
+  20 |     if (!auth) {
+> 21 |       setLoading(false);
+     |       ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  22 |       return;
+  23 |     }
+  24 |  react-hooks/set-state-in-effect
+
+/home/bhargavvvv/tutorjammu/components/InitialScreen.jsx
+  21:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  19 |     const hasSeen = localStorage.getItem("hasSeenInitialScreen");
+  20 |     if (user || hasSeen) {
+> 21 |       setStage("hidden");
+     |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  22 |     } else {
+  23 |       setIsVisible(true);
+  24 |       // Wait for loading animation  react-hooks/set-state-in-effect
+
+/home/bhargavvvv/tutorjammu/components/InstallPrompt.jsx
+  15:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  13 |     // Detect iOS
+  14 |     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+> 15 |     setIsIOS(ios);
+     |     ^^^^^^^^ Avoid calling setState() directly within an effect
+  16 |
+  17 |     // Detect if already installed
+  18 |     const standalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator && window.navigator.standalone);  react-hooks/set-state-in-effect
+
+/home/bhargavvvv/tutorjammu/components/SearchBar.jsx
+  20:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  18 |   useEffect(() => {
+  19 |     if (!isOpen) {
+> 20 |       setSearch(value || "");
+     |       ^^^^^^^^^ Avoid calling setState() directly within an effect
+  21 |     }
+  22 |   }, [value, isOpen]);
+  23 |  react-hooks/set-state-in-effect
+
+✖ 15 problems (10 errors, 5 warnings)
+

@@ -122,7 +122,7 @@ export default function Footer() {
       <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-gray-500 flex items-center gap-4">
-            <span>© {new Date().getFullYear()} Tutor Nest. Made for J&K by Team TutorNest.</span>
+            <span>© 2026 Tutor Nest. Made for J&K by Team TutorNest.</span>
             <Link href="/terms-and-conditions" className="hover:text-gray-300 transition-colors">
               Terms & Conditions
             </Link>

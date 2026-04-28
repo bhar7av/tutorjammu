@@ -8,8 +8,14 @@ export default function InstallPrompt() {
   const [isVisible, setIsVisible] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     // Detect environment on mount
     setTimeout(() => {
       const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
@@ -52,7 +58,7 @@ export default function InstallPrompt() {
     setIsVisible(false);
   };
 
-  if (isStandalone) return null;
+  if (!mounted || isStandalone) return null;
 
   return (
     <>
