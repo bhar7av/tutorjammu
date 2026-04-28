@@ -1,6 +1,7 @@
 // ─── Tutor Nest Service Worker ───────────────────────────────
 // Caching strategies: Cache-first for static assets, Network-first for pages
 
+const CACHE_NAME = "tutor-nest-v2";
 const OFFLINE_URL = "/offline";
 
 // Static assets to pre-cache on install
@@ -54,8 +55,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Skip API routes and Firebase calls
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/__/")) {
+  // Skip internal Next.js routes, API, and dynamic routes
+  if (
+    url.pathname.startsWith("/_next/") ||
+    url.pathname.startsWith("/api/") || 
+    url.pathname.startsWith("/__/") ||
+    url.pathname.startsWith("/admin") ||
+    url.pathname.startsWith("/profile") ||
+    url.pathname.startsWith("/leads") ||
+    url.pathname.startsWith("/become-tutor")
+  ) {
     return;
   }
 
@@ -64,8 +73,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          // Cache successful page responses
-          if (response.ok) {
+          // Only cache successful landing page or major hub pages
+          if (response.ok && (url.pathname === "/" || url.pathname === "/offline" || url.pathname.startsWith("/home-tutors-in-"))) {
             const responseClone = response.clone();
             caches.open(CACHE_NAME).then((cache) => {
               cache.put(request, responseClone);

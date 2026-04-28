@@ -18,40 +18,15 @@ function TutorListingContent() {
 
   useEffect(() => {
     async function fetchTutors() {
-      // Quick Win: Cache on Client
-      const cachedData = localStorage.getItem("tutors_cache");
-      let dataLoadedFromCache = false;
-      
-      if (cachedData) {
-        try {
-          const { data, timestamp } = JSON.parse(cachedData);
-          // Use cache if it's less than 10 minutes old
-          if (Date.now() - timestamp < 600000) {
-            setTutors(data);
-            setLoading(false);
-            dataLoadedFromCache = true;
-          }
-        } catch (e) {
-          console.error("Cache parse error", e);
-        }
-      }
-
-      if (!dataLoadedFromCache || isInitialMount.current) {
-        setLoading(true);
-      }
-
+      setLoading(true);
       try {
-        const data = await getTutors({ area: area || "all", subject: subject || "all" });
+        const data = await getTutors({ 
+          area: area || "all", 
+          subject: subject || "all" 
+        });
         setTutors(data);
-        
-        // Cache the result if no filters are applied (for maximum reuse)
-        if (!area && !subject) {
-          localStorage.setItem("tutors_cache", JSON.stringify({
-            data: data,
-            timestamp: Date.now()
-          }));
-        }
-      } catch {
+      } catch (err) {
+        console.error("Failed to fetch tutors:", err);
         setTutors([]);
       }
       setLoading(false);
