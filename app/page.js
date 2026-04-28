@@ -1,7 +1,7 @@
 import Link from "next/link";
 import SearchBar from "@/components/SearchBar";
 import AreaChip from "@/components/AreaChip";
-import { POPULAR_AREAS, HOW_IT_WORKS } from "@/lib/constants";
+import { POPULAR_AREAS, HOW_IT_WORKS, AREAS, SUBJECTS } from "@/lib/constants";
 import { SITE_URL, FAQ_DATA } from "@/lib/seo-constants";
 import {
   JsonLd,
@@ -156,21 +156,62 @@ export default function HomePage() {
       </section>
 
       {/* ─── STATS ────────────────────────────────────────── */}
-      <section className="py-16 bg-primary text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <StaggerChildren className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      <section className="py-20 relative overflow-hidden">
+        {/* Background Decorative Element */}
+        <div className="absolute inset-0 bg-gradient-to-r from-primary via-indigo-900 to-primary-dark"></div>
+        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <StaggerChildren className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 text-center">
             {[
-              { number: "50+", label: "Registered Tutors" },
-              { number: "20+", label: "Areas Covered" },
-              { number: "12", label: "Subjects" },
-              { number: "100%", label: "Free to Use" },
+              { 
+                number: "500+", 
+                label: "Happy Families",
+                icon: (
+                  <svg className="w-6 h-6 mb-3 mx-auto text-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                )
+              },
+              { 
+                number: `${AREAS.length}+`, 
+                label: "Areas Covered",
+                icon: (
+                  <svg className="w-6 h-6 mb-3 mx-auto text-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                )
+              },
+              { 
+                number: "12+", 
+                label: "Subjects",
+                icon: (
+                  <svg className="w-6 h-6 mb-3 mx-auto text-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                )
+              },
+              { 
+                number: "100%", 
+                label: "Free To Use",
+                icon: (
+                  <svg className="w-6 h-6 mb-3 mx-auto text-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                )
+              },
             ].map((stat) => (
               <StaggerItem key={stat.label}>
-                <div className="text-4xl sm:text-5xl font-extrabold tracking-tight">
-                  {stat.number}
-                </div>
-                <div className="mt-2 text-primary-light text-sm font-semibold uppercase tracking-wider">
-                  {stat.label}
+                <div className="group">
+                  {stat.icon}
+                  <div className="text-4xl sm:text-5xl font-black tracking-tight text-white mb-2 drop-shadow-sm group-hover:scale-110 transition-transform duration-300">
+                    {stat.number}
+                  </div>
+                  <div className="text-indigo-200 text-xs sm:text-sm font-bold uppercase tracking-[0.2em]">
+                    {stat.label}
+                  </div>
                 </div>
               </StaggerItem>
             ))}
@@ -202,18 +243,18 @@ export default function HomePage() {
                 <details className="group bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden hover:border-primary-light transition-colors">
                   <summary className="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer text-left font-semibold text-gray-900 hover:text-primary transition-colors select-none">
                     <span>{faq.question}</span>
-                  <svg
-                    className="w-5 h-5 shrink-0 text-gray-400 group-open:rotate-180 transition-transform duration-200"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </summary>
-                <div className="px-6 pb-5 text-gray-600 leading-relaxed border-t border-gray-100 pt-4">
-                  {faq.answer}
-                </div>
+                    <svg
+                      className="w-5 h-5 shrink-0 text-gray-400 group-open:rotate-180 transition-transform duration-200"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </summary>
+                  <div className="px-6 pb-5 text-gray-600 leading-relaxed border-t border-gray-100 pt-4">
+                    {faq.answer}
+                  </div>
                 </details>
               </StaggerItem>
             ))}
@@ -228,7 +269,7 @@ export default function HomePage() {
             <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-[2.5rem] p-10 sm:p-20 border border-indigo-100 shadow-[0_8px_30px_rgb(91,69,243,0.06)] relative overflow-hidden">
               <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary/10 rounded-full blur-3xl"></div>
               <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-secondary/10 rounded-full blur-3xl"></div>
-              
+
               <div className="relative z-10">
                 <div className="text-6xl mb-6">📢</div>
                 <h2 className="text-4xl sm:text-5xl font-extrabold text-gray-900 mb-6 tracking-tight">
