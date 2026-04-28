@@ -38,13 +38,14 @@ export default async function HomeTutorsSrinagarPage() {
   // Fetch real database listings for SEO
   let tutors = [];
   try {
-    // We can't easily filter by city in the getTutors yet if it's not structured,
-    // but for now we fetch all and can filter or show all relevant ones.
     tutors = await getTutors({}); 
   } catch (error) {
     console.error("Failed to fetch tutors for SEO page:", error);
   }
 
+  const srinagarAreas = Object.entries(AREA_SEO_DATA).filter(([name, data]) => 
+    data.city === "Srinagar"
+  );
 
   return (
     <div className="min-h-screen bg-gray-50">
