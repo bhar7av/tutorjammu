@@ -52,8 +52,6 @@ export default function ServiceWorkerRegistration() {
     }
   };
 
-  // Only show the update prompt if the user is logged in, as requested
-  if (!user || !waitingWorker) return null;
 
   return <UpdatePrompt waitingWorker={waitingWorker} onUpdate={handleUpdate} />;
 }

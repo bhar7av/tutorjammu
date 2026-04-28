@@ -1,7 +1,6 @@
 // ─── Tutor Nest Service Worker ───────────────────────────────
 // Caching strategies: Cache-first for static assets, Network-first for pages
 
-const CACHE_NAME = "tutorjammu-v1";
 const OFFLINE_URL = "/offline";
 
 // Static assets to pre-cache on install
