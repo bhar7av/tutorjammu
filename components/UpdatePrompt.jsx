@@ -6,7 +6,7 @@ export default function UpdatePrompt({ waitingWorker, onUpdate }) {
   if (!waitingWorker) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-[9999] animate-in slide-in-from-bottom-10 fade-in duration-500">
+    <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-[calc(100%-2rem)] sm:max-w-sm animate-in slide-in-from-top-10 fade-in duration-500">
       <div className="bg-white/90 backdrop-blur-xl border border-primary/20 shadow-2xl rounded-2xl p-5 max-w-sm flex flex-col gap-4 ring-1 ring-black/5">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shrink-0 shadow-lg shadow-primary/20">

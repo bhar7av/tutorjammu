@@ -1,7 +1,7 @@
 import Link from "next/link";
 import SearchBar from "@/components/SearchBar";
 import AreaChip from "@/components/AreaChip";
-import { POPULAR_AREAS, HOW_IT_WORKS, AREAS, SUBJECTS } from "@/lib/constants";
+import { POPULAR_AREAS, HOW_IT_WORKS, AREAS, SUBJECTS, SKILLS } from "@/lib/constants";
 import { SITE_URL, FAQ_DATA } from "@/lib/seo-constants";
 import {
   JsonLd,
@@ -22,7 +22,7 @@ export default function HomePage() {
       <JsonLd data={faqSchema(FAQ_DATA)} />
 
       {/* ─── HERO ─────────────────────────────────────────── */}
-      <section className="relative overflow-hidden min-h-[90vh] flex items-center hero-gradient pt-16">
+      <section className="relative overflow-hidden min-h-[85vh] flex items-center hero-gradient pt-8 md:pt-12">
         
         {/* Floating Books Background Assets */}
         <div className="absolute top-[15%] left-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-slow z-0 hidden lg:block pointer-events-none mix-blend-multiply">
@@ -38,14 +38,14 @@ export default function HomePage() {
 
         {/* Large Background Logo Watermark */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] opacity-[0.15] pointer-events-none z-0 hidden md:block">
-          <Image src="/logo.png" alt="" fill sizes="600px" className="object-contain" />
+          <Image src="/logo.png" alt="" fill sizes="600px" className="object-contain" priority />
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 relative z-10 w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 relative z-10 w-full">
           <div className="text-center max-w-4xl mx-auto">
             
             <FadeInUp>
-              <div className="inline-flex items-center gap-2 px-5 py-2 bg-white/60 backdrop-blur-md text-primary-dark rounded-full text-sm font-semibold mb-8 border border-white/50 shadow-sm">
+              <div className="inline-flex items-center gap-2 px-5 py-2 bg-white/60 backdrop-blur-md text-primary-dark rounded-full text-sm font-semibold mb-4 border border-white/50 shadow-sm">
                 <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse-glow" />
                 Trusted by 500+ parents across J&K
               </div>
@@ -53,13 +53,13 @@ export default function HomePage() {
 
             <FadeInUp delay={0.1}>
               <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-gray-900 leading-tight tracking-tight drop-shadow-sm">
-                Find <span className="text-primary">Home Tutors / Students</span> Near You
+                Find <span className="text-primary">Tutors, Students & Skill Experts</span> Near You
               </h1>
             </FadeInUp>
 
             <FadeInUp delay={0.2}>
               <p className="mt-8 text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed font-light">
-                Personalized Home Tuition from Class 1st to 12th | CBSE, JKBOSE, ICSE | Competitive Exams. Search by area and connect on WhatsApp.
+                Personalized Home Tuition & Skill Learning for all age groups. From Class 1st to 12th to Hobbies like Baking, Yoga & more. Search by area and connect instantly.
               </p>
             </FadeInUp>
 
@@ -115,6 +115,63 @@ export default function HomePage() {
                   icon={area.icon}
                   description={area.description}
                 />
+              </StaggerItem>
+            ))}
+          </StaggerChildren>
+        </div>
+      </section>
+
+      {/* ─── LEARN NEW SKILLS ─────────────────────────────── */}
+      <section className="py-24 bg-gray-50 overflow-hidden relative">
+        {/* Decorative background elements */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-100/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-100/50 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
+            <FadeInUp className="max-w-2xl text-center md:text-left">
+              <h2 className="text-3xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">
+                Learn New <span className="text-purple-600">Skills</span>
+              </h2>
+              <p className="mt-4 text-gray-500 text-lg">
+                Beyond academics — find experts for baking, knitting, numerology, and more. 
+                Learn online or offline from the best in J&K.
+              </p>
+            </FadeInUp>
+            <FadeInUp delay={0.2}>
+              <Link href="/tutors?category=skill" className="group flex items-center gap-2 text-purple-600 font-bold hover:text-purple-700 transition-colors">
+                View All Skills
+                <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </Link>
+            </FadeInUp>
+          </div>
+
+          <StaggerChildren className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            {[
+              { name: "Baking", icon: "🍰", color: "bg-orange-50 text-orange-600" },
+              { name: "Knitting", icon: "🧶", color: "bg-blue-50 text-blue-600" },
+              { name: "Numerology", icon: "🔮", color: "bg-purple-50 text-purple-600" },
+              { name: "Cooking", icon: "👨‍🍳", color: "bg-red-50 text-red-600" },
+              { name: "Photography", icon: "📷", color: "bg-indigo-50 text-indigo-600" },
+              { name: "Yoga", icon: "🧘", color: "bg-green-50 text-green-600" },
+              { name: "Guitar", icon: "🎸", color: "bg-yellow-50 text-yellow-600" },
+              { name: "Digital Marketing", icon: "📱", color: "bg-pink-50 text-pink-600" },
+            ].map((skill) => (
+              <StaggerItem key={skill.name}>
+                <Link 
+                  href={`/tutors?category=skill&subject=${skill.name}`}
+                  className="group bg-white rounded-[2rem] p-8 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 block text-center"
+                >
+                  <div className={`w-20 h-20 ${skill.color} rounded-2xl flex items-center justify-center text-4xl mb-6 mx-auto group-hover:scale-110 transition-transform duration-300 shadow-inner`}>
+                    {skill.icon}
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">
+                    {skill.name}
+                  </h3>
+                  <p className="mt-2 text-sm text-gray-400 font-medium">Find Experts</p>
+                </Link>
               </StaggerItem>
             ))}
           </StaggerChildren>

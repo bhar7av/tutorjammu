@@ -162,29 +162,48 @@ export default function TutorCard({ tutor }) {
             </div>
           )}
 
-          {/* Subjects */}
+          {/* Subjects / Skills */}
           <div className="mb-4">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Subjects</p>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+              {tutor.category === "skill" ? "Skills" : "Subjects"}
+            </p>
             <div className="flex flex-wrap gap-1.5">
-              {tutor.subjects?.map((subject) => (
-                <span key={subject} className="px-2.5 py-1 text-xs font-medium bg-indigo-50 text-primary-dark rounded-full">
-                  {subject}
+              {(tutor.category === "skill" ? tutor.skills : tutor.subjects)?.map((item) => (
+                <span key={item} className={`px-2.5 py-1 text-xs font-medium rounded-full ${
+                  tutor.category === "skill" ? "bg-purple-50 text-purple-700" : "bg-indigo-50 text-primary-dark"
+                }`}>
+                  {item}
                 </span>
               ))}
             </div>
           </div>
 
-          {/* Classes */}
-          <div className="mb-4">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Classes</p>
-            <div className="flex flex-wrap gap-1.5">
-              {tutor.classes?.map((cls) => (
-                <span key={cls} className="px-2.5 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-full">
-                  {cls.includes("Pre") ? cls : `Class ${cls}`}
-                </span>
-              ))}
+          {/* Classes (Academic Only) */}
+          {tutor.category !== "skill" && (
+            <div className="mb-4">
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Classes</p>
+              <div className="flex flex-wrap gap-1.5">
+                {tutor.classes?.map((cls) => (
+                  <span key={cls} className="px-2.5 py-1 text-xs font-medium bg-orange-50 text-orange-700 rounded-full">
+                    {cls.includes("Pre") ? cls : `Class ${cls}`}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
+
+          {/* Mode Badge */}
+          {tutor.mode && (
+            <div className="mb-4 flex items-center gap-1.5">
+              <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
+                tutor.mode === "Online" ? "bg-blue-50 text-blue-600 border-blue-100" :
+                tutor.mode === "Offline" ? "bg-green-50 text-green-600 border-green-100" :
+                "bg-purple-50 text-purple-600 border-purple-100"
+              }`}>
+                {tutor.mode === "Both" ? "Available Online & Offline" : `${tutor.mode} Only`}
+              </span>
+            </div>
+          )}
 
           {/* Experience */}
           {tutor.experience && (

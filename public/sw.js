@@ -113,7 +113,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Everything else: Network-first with cache fallback
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -126,5 +125,50 @@ self.addEventListener("fetch", (event) => {
         return response;
       })
       .catch(() => caches.match(request))
+  );
+});
+
+// ─── Push Notifications ──────────────────────────────────────
+self.addEventListener("push", (event) => {
+  if (!event.data) return;
+
+  try {
+    const data = event.data.json();
+    const options = {
+      body: data.body || "You have a new message from Tutor Nest",
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      vibrate: [100, 50, 100],
+      data: {
+        url: data.url || "/"
+      }
+    };
+
+    event.waitUntil(
+      self.registration.showNotification(data.title || "Tutor Nest", options)
+    );
+  } catch (err) {
+    console.error("Push event error:", err);
+  }
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const urlToOpen = event.notification.data?.url || "/";
+
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+      // Check if there is already a window open and focus it
+      for (let i = 0; i < windowClients.length; i++) {
+        const client = windowClients[i];
+        if (client.url === urlToOpen && "focus" in client) {
+          return client.focus();
+        }
+      }
+      // If no window is open, open a new one
+      if (clients.openWindow) {
+        return clients.openWindow(urlToOpen);
+      }
+    })
   );
 });

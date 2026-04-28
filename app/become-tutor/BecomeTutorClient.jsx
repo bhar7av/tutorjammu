@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { AREAS, SUBJECTS, CLASSES, EXPERIENCE_OPTIONS } from "@/lib/constants";
+import { AREAS, SUBJECTS, CLASSES, SKILLS, EXPERIENCE_OPTIONS } from "@/lib/constants";
 import { addTutor } from "@/lib/firebase";
 import SuccessModal from "@/components/SuccessModal";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -10,9 +10,11 @@ import { useAuth } from "@/components/AuthContext";
 function BecomeTutorForm() {
   const { user, userProfile, refreshProfile } = useAuth();
   const [form, setForm] = useState({
-    name: "", subjects: [], classes: [], area: "",
+    name: "", subjects: [], classes: [], skills: [], area: "",
     phone: "", whatsapp: "", experience: "",
     qualification: "", gender: "", bio: "",
+    category: "academic", // 'academic' or 'skill'
+    mode: "Offline", // 'Offline', 'Online', 'Both'
   });
   const [isEditing, setIsEditing] = useState(false);
   const [sameAsPhone, setSameAsPhone] = useState(true);
@@ -49,6 +51,7 @@ function BecomeTutorForm() {
             name: existingTutor.name || "",
             subjects: existingTutor.subjects || [],
             classes: existingTutor.classes || [],
+            skills: existingTutor.skills || [],
             area: existingTutor.area || "",
             phone: existingTutor.phone || "",
             whatsapp: existingTutor.whatsapp || "",
@@ -56,6 +59,8 @@ function BecomeTutorForm() {
             qualification: existingTutor.qualification || "",
             gender: existingTutor.gender || "",
             bio: existingTutor.bio || "",
+            category: existingTutor.category || "academic",
+            mode: existingTutor.mode || "Offline",
           });
           setSameAsPhone(existingTutor.whatsapp === existingTutor.phone);
           setIsEditing(true);
@@ -79,6 +84,14 @@ function BecomeTutorForm() {
     setErrors({ ...errors, subjects: "" });
   };
 
+  const toggleSkill = (skill) => {
+    const updated = form.skills.includes(skill)
+      ? form.skills.filter((s) => s !== skill)
+      : [...form.skills, skill];
+    setForm({ ...form, skills: updated });
+    setErrors({ ...errors, skills: "" });
+  };
+
   const toggleClass = (cls) => {
     const updated = form.classes.includes(cls)
       ? form.classes.filter((c) => c !== cls)
@@ -90,8 +103,12 @@ function BecomeTutorForm() {
   const validate = () => {
     const errs = {};
     if (!form.name.trim()) errs.name = "Name is required";
-    if (form.subjects.length === 0) errs.subjects = "Select at least one subject";
-    if (form.classes.length === 0) errs.classes = "Select at least one class";
+    if (form.category === "academic") {
+      if (form.subjects.length === 0) errs.subjects = "Select at least one subject";
+      if (form.classes.length === 0) errs.classes = "Select at least one class";
+    } else {
+      if (form.skills.length === 0) errs.skills = "Select at least one skill";
+    }
     if (!form.area) errs.area = "Select your area";
     if (!form.phone.trim()) errs.phone = "Phone number is required";
     else if (!/^\d{10}$/.test(form.phone.trim())) errs.phone = "Enter a valid 10-digit number";
@@ -116,9 +133,10 @@ function BecomeTutorForm() {
       setShowSuccess(true);
       if (!isEditing) {
         setForm({ 
-          name: "", subjects: [], classes: [], area: "", 
+          name: "", subjects: [], classes: [], skills: [], area: "", 
           phone: "", whatsapp: "", experience: "", 
-          qualification: "", gender: "", bio: ""
+          qualification: "", gender: "", bio: "",
+          category: "academic", mode: "Offline"
         });
       }
     } catch {
@@ -185,75 +203,167 @@ function BecomeTutorForm() {
             {errors.gender && <p className="mt-1 text-xs text-red-500">{errors.gender}</p>}
           </div>
 
-          {/* Subjects */}
+          {/* Category */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Subjects You Teach *</label>
-            <div className="flex flex-wrap gap-2 mb-4">
-              {SUBJECTS.map((s) => (
-                <button key={s} type="button" onClick={() => toggleSubject(s)}
-                  className={`px-3.5 py-2 text-sm rounded-full border transition-all ${
-                    form.subjects.includes(s)
-                      ? "bg-primary text-white border-primary shadow-sm"
-                      : "bg-white text-gray-600 border-gray-200 hover:border-primary-light"
-                  }`}>
-                  {s}
-                </button>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">What do you want to teach? *</label>
+            <div className="flex gap-4">
+              {[
+                { id: "academic", label: "Academic Subjects", icon: "📚" },
+                { id: "skill", label: "Skills / Hobbies", icon: "🎨" }
+              ].map((cat) => (
+                <label key={cat.id} className={`flex-1 flex flex-col items-center justify-center py-4 border rounded-xl cursor-pointer transition-all ${
+                  form.category === cat.id ? "bg-primary/5 border-primary text-primary font-bold shadow-sm" : "border-gray-200 text-gray-500 hover:border-primary-light"
+                }`}>
+                  <input type="radio" name="category" value={cat.id} checked={form.category === cat.id} onChange={handleChange} className="hidden" />
+                  <span className="text-2xl mb-1">{cat.icon}</span>
+                  <span className="text-xs sm:text-sm">{cat.label}</span>
+                </label>
               ))}
             </div>
-            
-            {/* Custom Subject Input */}
-            <div className="flex gap-2">
-              <input 
-                type="text" 
-                id="custom-subject"
-                placeholder="Other subject (e.g. French, Yoga)"
-                className="flex-1 px-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    const val = e.target.value.trim();
-                    if (val && !form.subjects.includes(val)) {
-                      toggleSubject(val);
-                      e.target.value = "";
-                    }
-                  }
-                }}
-              />
-              <button 
-                type="button"
-                onClick={() => {
-                  const input = document.getElementById("custom-subject");
-                  const val = input.value.trim();
-                  if (val && !form.subjects.includes(val)) {
-                    toggleSubject(val);
-                    input.value = "";
-                  }
-                }}
-                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-200 transition-colors"
-              >
-                Add
-              </button>
-            </div>
-            {errors.subjects && <p className="mt-1 text-xs text-red-500">{errors.subjects}</p>}
           </div>
 
-          {/* Classes */}
+          {/* Mode */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Classes *</label>
-            <div className="flex flex-wrap gap-2">
-              {CLASSES.map((c) => (
-                <button key={c} type="button" onClick={() => toggleClass(c)}
-                  className={`px-4 py-2 text-sm rounded-full border transition-all ${
-                    form.classes.includes(c)
-                      ? "bg-orange-500 text-white border-orange-500 shadow-sm"
-                      : "bg-white text-gray-600 border-gray-200 hover:border-orange-300"
-                  }`}>
-                  {c.includes("Pre") ? c : `Class ${c}`}
-                </button>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Teaching Mode *</label>
+            <div className="flex gap-3">
+              {["Offline", "Online", "Both"].map((m) => (
+                <label key={m} className={`flex-1 flex items-center justify-center py-3 border rounded-xl cursor-pointer transition-all ${
+                  form.mode === m ? "bg-primary/5 border-primary text-primary font-bold shadow-sm" : "border-gray-200 text-gray-500 hover:border-primary-light"
+                }`}>
+                  <input type="radio" name="mode" value={m} checked={form.mode === m} onChange={handleChange} className="hidden" />
+                  <span className="text-sm">{m}</span>
+                </label>
               ))}
             </div>
-            {errors.classes && <p className="mt-1 text-xs text-red-500">{errors.classes}</p>}
+            <p className="mt-1.5 text-xs text-gray-400 italic">
+              {form.mode === "Both" ? "You are available for both home and online classes." : `You prefer ${form.mode.toLowerCase()} teaching.`}
+            </p>
           </div>
+
+          {/* Subjects (Academic Only) */}
+          {form.category === "academic" && (
+            <>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Subjects You Teach *</label>
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {SUBJECTS.map((s) => (
+                    <button key={s} type="button" onClick={() => toggleSubject(s)}
+                      className={`px-3.5 py-2 text-sm rounded-full border transition-all ${
+                        form.subjects.includes(s)
+                          ? "bg-primary text-white border-primary shadow-sm"
+                          : "bg-white text-gray-600 border-gray-200 hover:border-primary-light"
+                      }`}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+                
+                <div className="flex gap-2">
+                  <input 
+                    type="text" 
+                    id="custom-subject"
+                    placeholder="Other subject (e.g. French, German)"
+                    className="flex-1 px-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        const val = e.target.value.trim();
+                        if (val && !form.subjects.includes(val)) {
+                          toggleSubject(val);
+                          e.target.value = "";
+                        }
+                      }
+                    }}
+                  />
+                  <button 
+                    type="button"
+                    onClick={() => {
+                      const input = document.getElementById("custom-subject");
+                      const val = input.value.trim();
+                      if (val && !form.subjects.includes(val)) {
+                        toggleSubject(val);
+                        input.value = "";
+                      }
+                    }}
+                    className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-200 transition-colors"
+                  >
+                    Add
+                  </button>
+                </div>
+                {errors.subjects && <p className="mt-1 text-xs text-red-500">{errors.subjects}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Classes *</label>
+                <div className="flex flex-wrap gap-2">
+                  {CLASSES.map((c) => (
+                    <button key={c} type="button" onClick={() => toggleClass(c)}
+                      className={`px-4 py-2 text-sm rounded-full border transition-all ${
+                        form.classes.includes(c)
+                          ? "bg-orange-500 text-white border-orange-500 shadow-sm"
+                          : "bg-white text-gray-600 border-gray-200 hover:border-orange-300"
+                      }`}>
+                      {c.includes("Pre") ? c : `Class ${c}`}
+                    </button>
+                  ))}
+                </div>
+                {errors.classes && <p className="mt-1 text-xs text-red-500">{errors.classes}</p>}
+              </div>
+            </>
+          )}
+
+          {/* Skills (Skills Category Only) */}
+          {form.category === "skill" && (
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Skills You Teach *</label>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {SKILLS.map((s) => (
+                  <button key={s} type="button" onClick={() => toggleSkill(s)}
+                    className={`px-3.5 py-2 text-sm rounded-full border transition-all ${
+                      form.skills.includes(s)
+                        ? "bg-purple-600 text-white border-purple-600 shadow-sm"
+                        : "bg-white text-gray-600 border-gray-200 hover:border-purple-300"
+                    }`}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+              
+              <div className="flex gap-2">
+                <input 
+                  type="text" 
+                  id="custom-skill"
+                  placeholder="Other skill (e.g. Calligraphy, Magic)"
+                  className="flex-1 px-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      const val = e.target.value.trim();
+                      if (val && !form.skills.includes(val)) {
+                        toggleSkill(val);
+                        e.target.value = "";
+                      }
+                    }
+                  }}
+                />
+                <button 
+                  type="button"
+                  onClick={() => {
+                    const input = document.getElementById("custom-skill");
+                    const val = input.value.trim();
+                    if (val && !form.skills.includes(val)) {
+                      toggleSkill(val);
+                      input.value = "";
+                    }
+                  }}
+                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-200 transition-colors"
+                >
+                  Add
+                </button>
+              </div>
+              {errors.skills && <p className="mt-1 text-xs text-red-500">{errors.skills}</p>}
+            </div>
+          )}
 
           {/* Area */}
           <div>

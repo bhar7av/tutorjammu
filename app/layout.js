@@ -8,6 +8,8 @@ import InstallPrompt from "@/components/InstallPrompt";
 import { SITE_URL, SITE_NAME } from "@/lib/seo-constants";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import InitialScreen from "@/components/InitialScreen";
+import ProfileUpdatePrompt from "@/components/ProfileUpdatePrompt";
+import NotificationManager from "@/components/NotificationManager";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -58,7 +60,9 @@ export default function RootLayout({ children }) {
         <AuthProvider>
           <InitialScreen />
           <InstallPrompt />
+          <NotificationManager />
           <Navbar />
+          <ProfileUpdatePrompt />
           <main className="flex-1">{children}</main>
           <Footer />
           <ServiceWorkerRegistration />

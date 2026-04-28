@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { addRequirement, updateRequirement, getRequirementById } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthContext";
-import { AREAS, SUBJECTS, CLASSES } from "@/lib/constants";
+import { AREAS, SUBJECTS, CLASSES, SKILLS } from "@/lib/constants";
 import SuccessModal from "@/components/SuccessModal";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
@@ -16,6 +16,8 @@ function PostRequirementForm() {
   
   const [form, setForm] = useState({
     name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "",
+    category: "academic", // 'academic' or 'skill'
+    mode: "Offline",
   });
   const [isEditing, setIsEditing] = useState(false);
 
@@ -35,6 +37,8 @@ function PostRequirementForm() {
             area: existing.area || "",
             budget: existing.budget || "",
             phone: existing.phone || "",
+            category: existing.category || "academic",
+            mode: existing.mode || "Offline",
           });
           setIsEditing(true);
         } else if (existing) {
@@ -62,8 +66,10 @@ function PostRequirementForm() {
     const errs = {};
     if (!form.name.trim()) errs.name = "Name is required";
     if (!form.gender) errs.gender = "Select student gender";
-    if (!form.class) errs.class = "Select a class";
-    if (!form.subject) errs.subject = "Select a subject";
+    if (form.category === "academic") {
+      if (!form.class) errs.class = "Select a class";
+    }
+    if (!form.subject) errs.subject = "Select a " + (form.category === "academic" ? "subject" : "skill");
     if (!form.area) errs.area = "Select your area";
     if (!form.phone.trim()) errs.phone = "Phone number is required";
     else if (!/^\d{10}$/.test(form.phone.trim())) errs.phone = "Enter a valid 10-digit number";
@@ -90,7 +96,7 @@ function PostRequirementForm() {
       
       setShowSuccess(true);
       if (!isEditing) {
-        setForm({ name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "" });
+        setForm({ name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "", category: "academic", mode: "Offline" });
       }
     } catch (e) {
       console.error("Submission error:", e);
@@ -143,31 +149,71 @@ function PostRequirementForm() {
             {errors.gender && <p className="mt-1 text-xs text-red-500">{errors.gender}</p>}
           </div>
 
-          {/* Class */}
+          {/* Category */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Class *</label>
-            <select name="class" value={form.class} onChange={handleChange}
-              className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${errors.class ? "border-red-300" : "border-gray-200"}`}>
-              <option value="">Select class</option>
-              {CLASSES.map((c) => (<option key={c} value={c}>{c.includes("Pre") ? c : `Class ${c}`}</option>))}
-            </select>
-            {errors.class && <p className="mt-1 text-xs text-red-500">{errors.class}</p>}
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Category *</label>
+            <div className="flex gap-4">
+              {[
+                { id: "academic", label: "Academic", icon: "📚" },
+                { id: "skill", label: "Skill / Hobby", icon: "🎨" }
+              ].map((cat) => (
+                <label key={cat.id} className={`flex-1 flex flex-col items-center justify-center py-4 border rounded-xl cursor-pointer transition-all ${
+                  form.category === cat.id ? "bg-orange-50 border-orange-500 text-orange-700 font-bold shadow-sm" : "border-gray-200 text-gray-500 hover:border-orange-200"
+                }`}>
+                  <input type="radio" name="category" value={cat.id} checked={form.category === cat.id} onChange={handleChange} className="hidden" />
+                  <span className="text-2xl mb-1">{cat.icon}</span>
+                  <span className="text-xs sm:text-sm">{cat.label}</span>
+                </label>
+              ))}
+            </div>
           </div>
 
-          {/* Subject */}
+          {/* Mode */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Subject *</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Learning Mode *</label>
+            <div className="flex gap-3">
+              {["Offline", "Online", "Both"].map((m) => (
+                <label key={m} className={`flex-1 flex items-center justify-center py-3 border rounded-xl cursor-pointer transition-all ${
+                  form.mode === m ? "bg-orange-50 border-orange-500 text-orange-700 font-bold shadow-sm" : "border-gray-200 text-gray-500 hover:border-orange-200"
+                }`}>
+                  <input type="radio" name="mode" value={m} checked={form.mode === m} onChange={handleChange} className="hidden" />
+                  <span className="text-sm">{m}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Class (Academic Only) */}
+          {form.category === "academic" && (
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Class *</label>
+              <select name="class" value={form.class} onChange={handleChange}
+                className={`w-full px-4 py-3 border rounded-xl text-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${errors.class ? "border-red-300" : "border-gray-200"}`}>
+                <option value="">Select class</option>
+                {CLASSES.map((c) => (<option key={c} value={c}>{c.includes("Pre") ? c : `Class ${c}`}</option>))}
+              </select>
+              {errors.class && <p className="mt-1 text-xs text-red-500">{errors.class}</p>}
+            </div>
+          )}
+
+          {/* Subject / Skill */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+              {form.category === "academic" ? "Subject" : "Skill"} *
+            </label>
             <input 
               type="text" 
               name="subject" 
-              list="subjects-list"
+              list="options-list"
               value={form.subject} 
               onChange={handleChange} 
-              placeholder="e.g. Mathematics, French, Chess"
+              placeholder={form.category === "academic" ? "e.g. Mathematics, French" : "e.g. Baking, Guitar"}
               className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.subject ? "border-red-300" : "border-gray-200"}`} 
             />
-            <datalist id="subjects-list">
-              {SUBJECTS.map((s) => (<option key={s} value={s} />))}
+            <datalist id="options-list">
+              {(form.category === "academic" ? SUBJECTS : SKILLS).map((s) => (
+                <option key={s} value={s} />
+              ))}
             </datalist>
             {errors.subject && <p className="mt-1 text-xs text-red-500">{errors.subject}</p>}
           </div>
