@@ -18,16 +18,18 @@ export default function InitialScreen() {
     // Check if user has already seen this or is logged in
     const hasSeen = localStorage.getItem("hasSeenInitialScreen");
     if (user || hasSeen) {
-      setStage("hidden");
+      if (stage !== "hidden") {
+        setTimeout(() => setStage("hidden"), 0);
+      }
     } else {
-      setIsVisible(true);
+      setTimeout(() => setIsVisible(true), 0);
       // Wait for loading animation
       const timer = setTimeout(() => {
         setStage("role-selection");
       }, 3000);
       return () => clearTimeout(timer);
     }
-  }, [user, authLoading]);
+  }, [user, authLoading, stage]);
 
   const handleSkip = () => {
     localStorage.setItem("hasSeenInitialScreen", "true");

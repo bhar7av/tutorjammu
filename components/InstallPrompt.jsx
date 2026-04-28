@@ -10,13 +10,14 @@ export default function InstallPrompt() {
   const [isStandalone, setIsStandalone] = useState(false);
 
   useEffect(() => {
-    // Detect iOS
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-    setIsIOS(ios);
+    // Detect environment on mount
+    setTimeout(() => {
+      const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      setIsIOS(ios);
 
-    // Detect if already installed
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator && window.navigator.standalone);
-    setIsStandalone(standalone);
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator && window.navigator.standalone);
+      setIsStandalone(standalone);
+    }, 0);
 
     const handleBeforeInstallPrompt = (e) => {
       console.log("Tutor Nest: beforeinstallprompt event fired");

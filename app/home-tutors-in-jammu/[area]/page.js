@@ -102,6 +102,9 @@ export default async function AreaPage(props) {
     console.error(`Failed to fetch tutors for ${areaName}:`, error);
   }
 
+  const otherAreas = Object.entries(AREA_SEO_DATA)
+    .filter(([name, data]) => data.city === "Jammu" && name !== areaName);
+
 
   return (
     <div className="min-h-screen bg-gray-50">

@@ -52,7 +52,7 @@ function LeadsContent() {
       setLoading(false);
     }
     fetchLeads();
-  }, []);
+  }, [user]);
 
   const handleFilterChange = (e) => {
     setFilters({ ...filters, [e.target.name]: e.target.value });

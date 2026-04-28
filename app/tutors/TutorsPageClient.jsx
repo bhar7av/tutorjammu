@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import TutorCard from "@/components/TutorCard";
 import { AREAS, SUBJECTS, CLASSES } from "@/lib/constants";
@@ -14,11 +14,14 @@ function TutorListingContent() {
   const [area, setArea] = useState(searchParams.get("area") || "");
   const [subject, setSubject] = useState(searchParams.get("subject") || "");
   const [studentClass, setStudentClass] = useState(searchParams.get("class") || "");
+  const isInitialMount = useRef(true);
 
   useEffect(() => {
     async function fetchTutors() {
       // Quick Win: Cache on Client
       const cachedData = localStorage.getItem("tutors_cache");
+      let dataLoadedFromCache = false;
+      
       if (cachedData) {
         try {
           const { data, timestamp } = JSON.parse(cachedData);
@@ -26,26 +29,25 @@ function TutorListingContent() {
           if (Date.now() - timestamp < 600000) {
             setTutors(data);
             setLoading(false);
-            // Optionally still fetch in background to keep it fresh (SWR pattern)
+            dataLoadedFromCache = true;
           }
         } catch (e) {
           console.error("Cache parse error", e);
         }
       }
 
-      if (!cachedData || loading) {
+      if (!dataLoadedFromCache || isInitialMount.current) {
         setLoading(true);
       }
 
       try {
         const data = await getTutors({ area: area || "all", subject: subject || "all" });
-        const tutorsData = data;
-        setTutors(tutorsData);
+        setTutors(data);
         
         // Cache the result if no filters are applied (for maximum reuse)
         if (!area && !subject) {
           localStorage.setItem("tutors_cache", JSON.stringify({
-            data: tutorsData,
+            data: data,
             timestamp: Date.now()
           }));
         }
@@ -53,6 +55,7 @@ function TutorListingContent() {
         setTutors([]);
       }
       setLoading(false);
+      isInitialMount.current = false;
     }
     fetchTutors();
   }, [area, subject, studentClass]);

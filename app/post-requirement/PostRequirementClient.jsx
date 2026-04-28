@@ -47,7 +47,7 @@ function PostRequirementForm() {
       }
     };
     fetchRequirement();
-  }, [editId, user, userProfile, router]);
+  }, [editId, user, userProfile, router, form.name]);
 
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);

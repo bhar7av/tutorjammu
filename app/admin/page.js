@@ -21,16 +21,6 @@ export default function AdminDashboard() {
   const [leads, setLeads] = useState([]);
   const [dataLoading, setDataLoading] = useState(true);
 
-  useEffect(() => {
-    if (!authLoading) {
-      if (!user || !ADMIN_EMAILS.includes(user.email)) {
-        router.push("/");
-      } else {
-        fetchData();
-      }
-    }
-  }, [user, authLoading, router]);
-
   const fetchData = async () => {
     setDataLoading(true);
     try {
@@ -43,8 +33,18 @@ export default function AdminDashboard() {
     } catch (error) {
       console.error("Error fetching admin data:", error);
     }
-    setDataLoading(false);
+    setTimeout(() => setDataLoading(false), 0);
   };
+
+  useEffect(() => {
+    if (!authLoading) {
+      if (!user || !ADMIN_EMAILS.includes(user.email)) {
+        router.push("/");
+      } else {
+        setTimeout(() => fetchData(), 0);
+      }
+    }
+  }, [user, authLoading, router]);
 
   const handleVerify = async (id, currentStatus) => {
     if (confirm(`Are you sure you want to ${currentStatus ? "unverify" : "verify"} this tutor?`)) {

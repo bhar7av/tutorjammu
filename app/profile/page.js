@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthContext";
 import { saveUserProfile } from "@/lib/firebase";
@@ -20,20 +20,7 @@ function ProfileForm() {
   const [interestedCount, setInterestedCount] = useState(0);
   const [tutorData, setTutorData] = useState(null);
 
-  useEffect(() => {
-    if (userProfile) {
-      setForm({
-        name: userProfile.name || "",
-        role: userProfile.role || "student",
-      });
-
-      if (user?.uid) {
-        fetchRequirements();
-      }
-    }
-  }, [userProfile, user]);
-
-  const fetchRequirements = async () => {
+  const fetchRequirements = useCallback(async () => {
     setReqLoading(true);
     try {
       const { getUserRequirements, getTutorByUserId, getRequirements } = await import("@/lib/firebase");
@@ -54,7 +41,22 @@ function ProfileForm() {
       console.error("Failed to fetch profile data:", err);
     }
     setReqLoading(false);
-  };
+  }, [user, userProfile]);
+
+  useEffect(() => {
+    if (userProfile) {
+      setTimeout(() => {
+        setForm({
+          name: userProfile.name || "",
+          role: userProfile.role || "student",
+        });
+
+        if (user?.uid) {
+          fetchRequirements();
+        }
+      }, 0);
+    }
+  }, [userProfile, user, fetchRequirements]);
 
   const handleDeleteRequirement = async (reqId) => {
     if (!confirm("Are you sure you want to delete this requirement?")) return;
@@ -281,7 +283,7 @@ function ProfileForm() {
                 ) : (
                   <div className="bg-white rounded-3xl p-12 text-center border-2 border-dashed border-gray-100">
                     <div className="text-4xl mb-4">📝</div>
-                    <p className="text-gray-500 font-medium mb-6">You haven't posted any requirements yet.</p>
+                    <p className="text-gray-500 font-medium mb-6">You haven&apos;t posted any requirements yet.</p>
                     <button
                       onClick={() => router.push("/post-requirement")}
                       className="px-8 py-3 bg-primary text-white font-bold rounded-2xl hover:shadow-lg transition-all"

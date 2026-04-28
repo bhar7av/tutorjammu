@@ -15,11 +15,15 @@ function BecomeTutorForm() {
     qualification: "", gender: "", bio: "",
   });
   const [isEditing, setIsEditing] = useState(false);
+  const [sameAsPhone, setSameAsPhone] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [errors, setErrors] = useState({});
 
   // Pre-fill name from auth profile and fetch existing tutor data
   useEffect(() => {
     if (userProfile?.name && !form.name && !isEditing) {
-      setForm((prev) => ({ ...prev, name: userProfile.name }));
+      setTimeout(() => setForm((prev) => ({ ...prev, name: userProfile.name })), 0);
     }
 
     const fetchTutorData = async () => {
@@ -59,12 +63,8 @@ function BecomeTutorForm() {
       }
     };
     fetchTutorData();
-  }, [userProfile, user]);
+  }, [userProfile, user, refreshProfile, isEditing, form.name]);
 
-  const [sameAsPhone, setSameAsPhone] = useState(true);
-  const [loading, setLoading] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });

@@ -16,10 +16,10 @@ function SearchableSelect({ label, value, onChange, options, icon, placeholder }
 
   // Sync search text with selected value when dropdown is closed
   useEffect(() => {
-    if (!isOpen) {
-      setSearch(value || "");
+    if (!isOpen && search !== (value || "")) {
+      setTimeout(() => setSearch(value || ""), 0);
     }
-  }, [value, isOpen]);
+  }, [value, isOpen, search]);
 
   // Handle click outside to close
   useEffect(() => {
