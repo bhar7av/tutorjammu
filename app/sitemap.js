@@ -51,7 +51,7 @@ export default function sitemap() {
 
   // Area-specific landing pages
   const areaPages = Object.values(AREA_SEO_DATA).map((area) => ({
-    url: `${SITE_URL}/home-tutors-in-jammu/${area.slug}`,
+    url: `${SITE_URL}/home-tutors-in-${area.city.toLowerCase().replace(/ /g, '-')}/${area.slug}`,
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.8,

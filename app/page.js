@@ -12,20 +12,6 @@ import {
 import { FadeInUp, StaggerChildren, StaggerItem } from "@/components/AnimatedSection";
 import Image from "next/image";
 
-export const metadata = {
-  title: "Tutor Nest — Find Home Tutors Near You in Jammu",
-  description:
-    "Find the best home tutors in Jammu on Tutor Nest. Search by area — Gandhi Nagar, Trikuta Nagar, Janipur & more. Connect instantly via WhatsApp. 100% free.",
-  alternates: {
-    canonical: SITE_URL,
-  },
-  openGraph: {
-    title: "Tutor Nest — Find Home Tutors Near You",
-    description:
-      "Hyperlocal platform connecting students with home tutors in Jammu on Tutor Nest. Search by area, pick a subject, and chat on WhatsApp — it's that simple.",
-    url: SITE_URL,
-  },
-};
 
 export default function HomePage() {
   return (
@@ -61,7 +47,7 @@ export default function HomePage() {
             <FadeInUp>
               <div className="inline-flex items-center gap-2 px-5 py-2 bg-white/60 backdrop-blur-md text-primary-dark rounded-full text-sm font-semibold mb-8 border border-white/50 shadow-sm">
                 <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse-glow" />
-                Trusted by 500+ parents across Jammu
+                Trusted by 500+ parents across J&K
               </div>
             </FadeInUp>
 
@@ -114,7 +100,7 @@ export default function HomePage() {
           <FadeInUp>
             <div className="text-center mb-16">
               <h2 className="text-3xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">
-                Popular Areas in Jammu
+                Popular Areas
               </h2>
               <p className="mt-4 text-gray-500 text-lg max-w-2xl mx-auto">
                 Find tutors near you — select your area to get started
@@ -206,7 +192,7 @@ export default function HomePage() {
                 Frequently Asked Questions
               </h2>
               <p className="mt-4 text-gray-500 text-lg max-w-2xl mx-auto">
-                Everything you need to know about finding tutors in Jammu
+                Everything you need to know about finding tutors in J&K
               </p>
             </div>
           </FadeInUp>
@@ -249,7 +235,7 @@ export default function HomePage() {
                   Looking for a Tutor?
                 </h2>
                 <p className="text-xl text-gray-600 mb-10 max-w-xl mx-auto leading-relaxed">
-                  Post your requirement and let top-rated tutors from Jammu reach out to you.
+                  Post your requirement and let top-rated tutors from your area reach out to you.
                   It&apos;s free, fast, and completely hassle-free.
                 </p>
                 <Link

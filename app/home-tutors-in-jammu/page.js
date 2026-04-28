@@ -44,7 +44,6 @@ export default async function HomeTutorsJammuPage() {
     console.error("Failed to fetch tutors for SEO page:", error);
   }
 
-  const allAreas = Object.entries(AREA_SEO_DATA);
 
   return (
     <div className="min-h-screen bg-gray-50">

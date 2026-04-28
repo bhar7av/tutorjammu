@@ -21,7 +21,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-sm text-gray-400 leading-relaxed">
-              Connecting students with the best home tutors in Jammu. Find
+              Connecting students with the best home tutors across J&K. Find
               verified tutors in your area, instantly.
             </p>
           </div>
@@ -37,6 +37,7 @@ export default function Footer() {
                 { href: "/become-tutor", label: "Become a Tutor" },
                 { href: "/post-requirement", label: "Post Requirement" },
                 { href: "/home-tutors-in-jammu", label: "Home Tutors in Jammu" },
+                { href: "/home-tutors-in-srinagar", label: "Home Tutors in Srinagar" },
               ].map((link) => (
                 <li key={link.href}>
                   <Link
@@ -58,14 +59,14 @@ export default function Footer() {
             <ul className="space-y-3">
               {[
                 "Gandhi Nagar",
-                "Trikuta Nagar",
+                "Rajbagh",
                 "Janipur",
-                "Bakshi Nagar",
-                "Talab Tillo",
+                "Hyderpora",
+                "Sanat Nagar",
               ].map((area) => (
                 <li key={area}>
                   <Link
-                    href={`/home-tutors-in-jammu/${AREA_SEO_DATA[area]?.slug || encodeURIComponent(area)}`}
+                    href={`/home-tutors-in-${AREA_SEO_DATA[area]?.city.toLowerCase() || "jammu"}/${AREA_SEO_DATA[area]?.slug || encodeURIComponent(area)}`}
                     className="text-sm text-gray-400 hover:text-primary-light transition-colors"
                   >
                     {area}
@@ -86,7 +87,7 @@ export default function Footer() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                Jammu, J&K, India
+                J&K, India
               </li>
               <li className="flex items-center gap-2">
                 <svg className="w-4 h-4 text-green-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
@@ -136,7 +137,7 @@ export default function Footer() {
             Install App
           </button>
           <p className="text-xs text-gray-600">
-            Connecting students & tutors across Jammu
+            Connecting students & tutors across J&K
           </p>
         </div>
       </div>

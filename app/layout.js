@@ -18,63 +18,6 @@ const poppins = Poppins({
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Tutor Nest — Find Home Tutors Near You in Jammu",
-    template: "%s | Tutor Nest",
-  },
-  description:
-    "Connect with trusted home tutors in Jammu. Search by area and subject, chat on WhatsApp instantly. Gandhi Nagar, Trikuta Nagar, Janipur & more.",
-  keywords: [
-    "tutor Jammu",
-    "home tutor Jammu",
-    "tuition Jammu",
-    "private tutor Jammu",
-    "home tuition in Jammu",
-    "Gandhi Nagar tutor",
-    "Trikuta Nagar tutor",
-    "Janipur tutor",
-    "Bakshi Nagar tutor",
-    "math tutor Jammu",
-    "physics tutor Jammu",
-    "science tutor Jammu",
-    "tuition centre Jammu",
-    "private tuition near me",
-    "best tutor in Jammu",
-  ],
-  authors: [{ name: "Tutor Nest", url: SITE_URL }],
-  creator: "Tutor Nest",
-  publisher: "Tutor Nest",
-  formatDetection: {
-    telephone: true,
-    email: false,
-  },
-  alternates: {
-    canonical: SITE_URL,
-  },
-  openGraph: {
-    title: "Tutor Nest — Find Home Tutors Near You in Jammu",
-    description:
-      "Hyperlocal platform connecting students with home tutors in Jammu. Search by area, pick a subject, and chat on WhatsApp — it's that simple.",
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    type: "website",
-    locale: "en_IN",
-    images: [
-      {
-        url: "/hero_bg.png",
-        width: 1200,
-        height: 630,
-        alt: "Tutor Nest — Find Home Tutors in Jammu",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Tutor Nest — Find Home Tutors Near You in Jammu",
-    description:
-      "Connect with trusted home tutors in Jammu. Search by area and subject, chat on WhatsApp instantly.",
-    images: ["/hero_bg.png"],
-  },
   robots: {
     index: true,
     follow: true,

@@ -22,7 +22,7 @@ export function localBusinessSchema() {
     "@type": ["LocalBusiness", "EducationalOrganization"],
     name: SITE_NAME,
     description:
-      "Hyperlocal platform connecting students with home tutors in Jammu. Search by area, pick a subject, and chat on WhatsApp.",
+      "Hyperlocal platform connecting students with home tutors in Jammu and Srinagar. Search by area, pick a subject, and chat on WhatsApp.",
     url: SITE_URL,
     logo: `${SITE_URL}/favicon.ico`,
     image: `${SITE_URL}/hero_bg.png`,
@@ -39,9 +39,9 @@ export function localBusinessSchema() {
       longitude: 74.857,
     },
     areaServed: {
-      "@type": "City",
-      name: "Jammu",
-      "@id": "https://en.wikipedia.org/wiki/Jammu",
+      "@type": "AdministrativeArea",
+      name: "Jammu and Kashmir",
+      "@id": "https://en.wikipedia.org/wiki/Jammu_and_Kashmir",
     },
     priceRange: "Free",
     openingHoursSpecification: {
@@ -72,7 +72,7 @@ export function websiteSchema() {
     name: SITE_NAME,
     url: SITE_URL,
     description:
-      "Find home tutors in Jammu. Search by area and subject, connect on WhatsApp instantly.",
+      "Find home tutors in Jammu and Srinagar. Search by area and subject, connect on WhatsApp instantly.",
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -126,23 +126,7 @@ export function areaTutoringSchema(areaName, areaData) {
   return {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
-    name: `Home Tutors in ${areaName}, Jammu`,
+    name: `Home Tutors in ${areaName}`,
     description: areaData.description,
-    url: `${SITE_URL}/home-tutors-in-jammu/${areaData.slug}`,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: areaName,
-      addressRegion: "Jammu",
-      addressCountry: "IN",
-    },
-    areaServed: {
-      "@type": "Place",
-      name: `${areaName}, Jammu`,
-    },
-    parentOrganization: {
-      "@type": "Organization",
-      name: SITE_NAME,
-      url: SITE_URL,
-    },
   };
 }

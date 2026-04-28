@@ -1,0 +1,281 @@
+export const dynamic = "force-dynamic";
+
+import Link from "next/link";
+import TutorCard from "@/components/TutorCard";
+import { getTutors } from "@/lib/firebase";
+import {
+  SITE_URL,
+  AREA_SEO_DATA,
+  areaNameFromSlug,
+} from "@/lib/seo-constants";
+import {
+  JsonLd,
+  breadcrumbSchema,
+  areaTutoringSchema,
+} from "@/components/JsonLd";
+
+// Pre-render all area pages at build time
+export function generateStaticParams() {
+  // Only include Srinagar areas here
+  return Object.values(AREA_SEO_DATA)
+    .filter(area => area.city === "Srinagar")
+    .map((area) => ({
+      area: area.slug,
+    }));
+}
+
+// Dynamic metadata per area
+export async function generateMetadata(props) {
+  const params = await props.params;
+  const slug = params.area;
+  const areaName = areaNameFromSlug(slug);
+
+  if (!areaName) {
+    return {
+      title: "Area Not Found",
+      description: "The area page you're looking for doesn't exist.",
+    };
+  }
+
+  const areaData = AREA_SEO_DATA[areaName];
+
+  return {
+    title: `Home Tutors in ${areaName}, Srinagar — Best Private Tutors`,
+    description: `Find experienced home tutors in ${areaName}, Srinagar. ${areaData.description.slice(0, 120)}... Connect on WhatsApp instantly. 100% free.`,
+    keywords: [
+      `home tutor ${areaName}`,
+      `tuition ${areaName} Srinagar`,
+      `private tutor ${areaName}`,
+      `${areaName} tutor`,
+      `best tutor in ${areaName}`,
+      ...areaData.popularSubjects.map(
+        (s) => `${s} tutor ${areaName} Srinagar`
+      ),
+    ],
+    alternates: {
+      canonical: `${SITE_URL}/home-tutors-in-srinagar/${slug}`,
+    },
+    openGraph: {
+      title: `Home Tutors in ${areaName}, Srinagar — Best Private Tutors`,
+      description: `Find experienced home tutors in ${areaName}, Srinagar. Connect on WhatsApp instantly. 100% free.`,
+      url: `${SITE_URL}/home-tutors-in-srinagar/${slug}`,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `Home Tutors in ${areaName}, Srinagar`,
+      description: `Find experienced home tutors in ${areaName}, Srinagar. Connect on WhatsApp instantly.`,
+    },
+  };
+}
+
+export default async function AreaPage(props) {
+  const params = await props.params;
+  const slug = params.area;
+  const areaName = areaNameFromSlug(slug);
+
+  if (!areaName) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-4xl font-extrabold text-gray-900 mb-4">
+            Area Not Found
+          </h1>
+          <p className="text-gray-500 mb-8">
+            We couldn&apos;t find this area. Browse all areas below.
+          </p>
+          <Link
+            href="/home-tutors-in-srinagar"
+            className="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-colors"
+          >
+            View All Srinagar Areas
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const areaData = AREA_SEO_DATA[areaName];
+
+  // Fetch tutors for this area
+  let tutors = [];
+  try {
+    tutors = await getTutors({ area: areaName });
+  } catch (error) {
+    console.error(`Failed to fetch tutors for ${areaName}:`, error);
+  }
+
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* JSON-LD Structured Data */}
+      <JsonLd data={areaTutoringSchema(areaName, areaData)} />
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", url: SITE_URL },
+          {
+            name: "Home Tutors in Srinagar",
+            url: `${SITE_URL}/home-tutors-in-srinagar`,
+          },
+          {
+            name: `Tutors in ${areaName}`,
+            url: `${SITE_URL}/home-tutors-in-srinagar/${slug}`,
+          },
+        ])}
+      />
+
+      {/* Hero */}
+      <section className="bg-gradient-to-r from-primary to-indigo-950 text-white py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Breadcrumb */}
+          <nav className="mb-6 text-indigo-200 text-sm" aria-label="Breadcrumb">
+            <ol className="flex items-center gap-2 flex-wrap">
+              <li>
+                <Link href="/" className="hover:text-white transition-colors">
+                  Home
+                </Link>
+              </li>
+              <li>/</li>
+              <li>
+                <Link
+                  href="/home-tutors-in-srinagar"
+                  className="hover:text-white transition-colors"
+                >
+                  Home Tutors in Srinagar
+                </Link>
+              </li>
+              <li>/</li>
+              <li className="text-white font-medium">{areaName}</li>
+            </ol>
+          </nav>
+
+          <h1 className="text-4xl sm:text-5xl font-extrabold mb-6 drop-shadow-md">
+            Home Tutors in {areaName}, Srinagar
+          </h1>
+          <p className="text-lg text-indigo-100 max-w-3xl leading-relaxed">
+            {areaData.description}
+          </p>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+          {/* Left: Tutors */}
+          <div className="lg:col-span-2">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6 border-b pb-4">
+              Available Tutors in {areaName}
+            </h2>
+
+            {tutors.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {tutors.map((tutor) => (
+                  <TutorCard key={tutor.id} tutor={tutor} />
+                ))}
+              </div>
+            ) : (
+              <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 text-center">
+                <div className="text-5xl mb-4">📚</div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">
+                  No tutors listed in {areaName} yet
+                </h3>
+                <p className="text-gray-500 mb-6">
+                  Be the first tutor to register in {areaName}, or post a
+                  requirement and let tutors find you.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Link
+                    href="/become-tutor"
+                    className="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-colors"
+                  >
+                    Register as Tutor
+                  </Link>
+                  <Link
+                    href="/post-requirement"
+                    className="px-6 py-3 bg-orange-100 text-orange-700 font-bold rounded-xl hover:bg-orange-200 transition-colors"
+                  >
+                    Post Requirement
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-10 text-center">
+              <Link
+                href="/tutors"
+                className="inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white bg-primary rounded-full hover:bg-primary-dark transition-colors shadow-md"
+              >
+                Browse All Tutors
+              </Link>
+            </div>
+
+            {/* SEO Content Block */}
+            <article className="mt-12 bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                About Home Tutoring in {areaName}
+              </h2>
+              <div className="prose prose-gray max-w-none text-gray-600 leading-relaxed space-y-4">
+                <p>{areaData.description}</p>
+                <p>
+                  Finding a reliable home tutor in {areaName} is now easier than
+                  ever with Tutor Nest. Our platform connects you directly with
+                  qualified educators who teach in and around {areaName}. Whether
+                  your child needs help with board exam preparation, competitive
+                  exam coaching, or regular academic support, you&apos;ll find
+                  the right tutor here.
+                </p>
+                {areaData.nearbyLandmarks.length > 0 && (
+                  <p>
+                    <strong>Nearby landmarks:</strong>{" "}
+                    {areaData.nearbyLandmarks.join(", ")}. Tutors near these
+                    locations are readily available on Tutor Nest.
+                  </p>
+                )}
+              </div>
+            </article>
+          </div>
+
+          {/* Right Sidebar */}
+          <div className="space-y-8">
+            {/* Popular Subjects */}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+              <h3 className="text-lg font-bold text-gray-900 mb-4">
+                Popular Subjects in {areaName}
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {areaData.popularSubjects.map((subject) => (
+                  <Link
+                    key={subject}
+                    href={`/tutors?area=${encodeURIComponent(areaName)}&subject=${encodeURIComponent(subject)}`}
+                    className="px-3 py-1.5 bg-indigo-50 text-primary-dark text-sm rounded-full hover:bg-indigo-100 transition-colors font-medium"
+                  >
+                    {subject}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Other Areas */}
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+              <h3 className="text-lg font-bold text-gray-900 mb-4">
+                Tutors in Other Srinagar Areas
+              </h3>
+              <ul className="space-y-2">
+                {otherAreas.map(([name, data]) => (
+                  <li key={name}>
+                    <Link
+                      href={`/home-tutors-in-srinagar/${data.slug}`}
+                      className="text-sm text-gray-600 hover:text-primary hover:underline transition-colors"
+                    >
+                      Home Tutors in {name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

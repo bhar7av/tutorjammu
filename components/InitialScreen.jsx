@@ -237,7 +237,6 @@ export default function InitialScreen() {
                 <div className="absolute -right-4 -top-4 w-24 h-24 bg-white/10 rounded-full group-hover:scale-150 transition-transform duration-500" />
                 <div className="text-4xl mb-4">🔍</div>
                 <h3 className="text-xl font-bold mb-2">Find Tutors</h3>
-                <p className="text-sm text-primary-light">Browse our list of verified home tutors in Jammu.</p>
               </motion.button>
 
               <motion.button

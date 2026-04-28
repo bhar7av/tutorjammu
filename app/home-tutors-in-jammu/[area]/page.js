@@ -102,10 +102,6 @@ export default async function AreaPage(props) {
     console.error(`Failed to fetch tutors for ${areaName}:`, error);
   }
 
-  // Other areas for internal linking
-  const otherAreas = Object.entries(AREA_SEO_DATA).filter(
-    ([name]) => name !== areaName
-  );
 
   return (
     <div className="min-h-screen bg-gray-50">
