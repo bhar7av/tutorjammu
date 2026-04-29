@@ -333,7 +333,7 @@ export default function HomePage() {
                   Looking for a Tutor?
                 </h2>
                 <p className="text-xl text-gray-600 mb-10 max-w-xl mx-auto leading-relaxed">
-                  Post your requirement and let top-rated tutors from your area reach out to you.
+                  Post your requirement and our team will find the perfect tutor for you.
                   It&apos;s free, fast, and completely hassle-free.
                 </p>
                 <Link

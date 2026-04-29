@@ -9,27 +9,50 @@ import {
   verifyTutor,
   deleteTutor,
   deleteRequirement,
+  getDemoRequests,
+  updateDemoRequestStatus,
+  deleteDemoRequest,
+  assignTutorToLead,
+  assignTutorToDemoRequest,
+  getInterestedTutorDetails,
+  getAdminNotifications,
+  markNotificationRead,
   ADMIN_EMAILS,
 } from "@/lib/firebase";
+import { DEMO_STATUSES } from "@/lib/constants";
+
+function formatDate(dateStr) {
+  if (!dateStr) return "N/A";
+  return new Date(dateStr).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
 
 export default function AdminDashboard() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   
-  const [activeTab, setActiveTab] = useState("analytics");
+  const [activeTab, setActiveTab] = useState("demos");
   const [tutors, setTutors] = useState([]);
   const [leads, setLeads] = useState([]);
+  const [demoRequests, setDemoRequests] = useState([]);
+  const [adminAlerts, setAdminAlerts] = useState([]);
   const [dataLoading, setDataLoading] = useState(true);
+  const [expandedLead, setExpandedLead] = useState(null);
+  const [interestedDetails, setInterestedDetails] = useState({});
+  const [manualAssignState, setManualAssignState] = useState({});
 
   const fetchData = async () => {
     setDataLoading(true);
     try {
-      const [fetchedTutors, fetchedLeads] = await Promise.all([
+      const [fetchedTutors, fetchedLeads, fetchedDemos, fetchedAlerts] = await Promise.all([
         getTutors(),
         getRequirements(true),
+        getDemoRequests(),
+        getAdminNotifications(),
       ]);
       setTutors(fetchedTutors);
       setLeads(fetchedLeads);
+      setDemoRequests(fetchedDemos);
+      setAdminAlerts(fetchedAlerts);
     } catch (error) {
       console.error("Error fetching admin data:", error);
     }
@@ -49,7 +72,7 @@ export default function AdminDashboard() {
   const handleVerify = async (id, currentStatus) => {
     if (confirm(`Are you sure you want to ${currentStatus ? "unverify" : "verify"} this tutor?`)) {
       await verifyTutor(id, !currentStatus);
-      fetchData(); // Refresh list
+      fetchData();
     }
   };
 
@@ -67,6 +90,47 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleDeleteDemo = async (id) => {
+    if (confirm("Delete this demo request?")) {
+      await deleteDemoRequest(id);
+      fetchData();
+    }
+  };
+
+  const handleDemoStatusChange = async (id, newStatus) => {
+    await updateDemoRequestStatus(id, newStatus);
+    setDemoRequests(prev => prev.map(d => d.id === id ? { ...d, status: newStatus } : d));
+  };
+
+  const handleAssignTutorToLead = async (leadId, tutorId) => {
+    if (confirm("Assign this tutor to the lead?")) {
+      await assignTutorToLead(leadId, tutorId);
+      fetchData();
+    }
+  };
+
+  const handleAssignTutorToDemo = async (demoId, tutorId) => {
+    if (confirm("Assign this tutor to the demo request?")) {
+      await assignTutorToDemoRequest(demoId, tutorId);
+      fetchData();
+    }
+  };
+
+  const loadInterestedTutors = async (leadId, tutorIds) => {
+    if (interestedDetails[leadId]) {
+      setExpandedLead(expandedLead === leadId ? null : leadId);
+      return;
+    }
+    const details = await getInterestedTutorDetails(tutorIds);
+    setInterestedDetails(prev => ({ ...prev, [leadId]: details }));
+    setExpandedLead(leadId);
+  };
+
+  const handleMarkAlertRead = async (id) => {
+    await markNotificationRead(id);
+    setAdminAlerts(prev => prev.map(a => a.id === id ? { ...a, isRead: true } : a));
+  };
+
   if (authLoading || (user && !ADMIN_EMAILS.includes(user.email))) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -75,29 +139,52 @@ export default function AdminDashboard() {
     );
   }
 
+  const pendingDemos = demoRequests.filter(d => d.status === "pending").length;
+  const unreadAlerts = adminAlerts.filter(a => !a.isRead).length;
+
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
           <div>
             <h1 className="text-3xl font-extrabold text-gray-900">Admin Dashboard</h1>
-            <p className="text-gray-500 mt-1">Super Admin Access: {ADMIN_EMAILS.join(", ")}</p>
+            <p className="text-gray-500 mt-1">Mediator Panel — Manage demo requests, leads & tutors</p>
           </div>
           
-          <div className="flex gap-2 bg-white p-1 rounded-xl shadow-sm border border-gray-100">
+          <div className="flex gap-2 bg-white p-1 rounded-xl shadow-sm border border-gray-100 overflow-x-auto whitespace-nowrap no-scrollbar w-full md:w-auto">
             <button
-              onClick={() => setActiveTab("tutors")}
-              className={`px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${
-                activeTab === "tutors"
+              onClick={() => setActiveTab("demos")}
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all relative ${
+                activeTab === "demos"
                   ? "bg-primary text-white shadow-md shadow-primary/20"
                   : "text-gray-600 hover:bg-gray-50"
               }`}
             >
-              Tutors ({tutors.length})
+              Demo Requests
+              {pendingDemos > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
+                  {pendingDemos}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab("alerts")}
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all relative ${
+                activeTab === "alerts"
+                  ? "bg-primary text-white shadow-md shadow-primary/20"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              🔔 Alerts
+              {unreadAlerts > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
+                  {unreadAlerts}
+                </span>
+              )}
             </button>
             <button
               onClick={() => setActiveTab("leads")}
-              className={`px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${
                 activeTab === "leads"
                   ? "bg-primary text-white shadow-md shadow-primary/20"
                   : "text-gray-600 hover:bg-gray-50"
@@ -106,8 +193,18 @@ export default function AdminDashboard() {
               Leads ({leads.length})
             </button>
             <button
+              onClick={() => setActiveTab("tutors")}
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${
+                activeTab === "tutors"
+                  ? "bg-primary text-white shadow-md shadow-primary/20"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              Tutors ({tutors.length})
+            </button>
+            <button
               onClick={() => setActiveTab("analytics")}
-              className={`px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${
                 activeTab === "analytics"
                   ? "bg-primary text-white shadow-md shadow-primary/20"
                   : "text-gray-600 hover:bg-gray-50"
@@ -115,18 +212,29 @@ export default function AdminDashboard() {
             >
               Analytics
             </button>
+            <button
+              onClick={() => setActiveTab("assignments")}
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${
+                activeTab === "assignments"
+                  ? "bg-gradient-to-r from-green-500 to-green-600 text-white shadow-md shadow-green-200"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              🗺️ Assignments Map
+            </button>
           </div>
         </div>
 
         {/* Stats Summary Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           {[
-            { label: "Total Tutors", value: tutors.length, icon: "👨‍🏫", color: "blue" },
-            { label: "Total Leads", value: leads.length, icon: "📢", color: "purple" },
-            { label: "Verified Tutors", value: tutors.filter(t => t.isVerified).length, icon: "✅", color: "green" },
-            { label: "Active Leads", value: leads.filter(l => l.status !== "closed").length, icon: "⚡", color: "orange" },
+            { label: "Demo Requests", value: demoRequests.length, icon: "📝", color: "purple" },
+            { label: "Pending Demos", value: pendingDemos, icon: "⏳", color: "yellow" },
+            { label: "Total Leads", value: leads.length, icon: "📢", color: "blue" },
+            { label: "Total Tutors", value: tutors.length, icon: "👨‍🏫", color: "green" },
+            { label: "Verified Tutors", value: tutors.filter(t => t.isVerified).length, icon: "✅", color: "emerald" },
           ].map((stat) => (
-            <div key={stat.label} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+            <div key={stat.label} className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
               <div className="text-2xl mb-1">{stat.icon}</div>
               <div className="text-2xl font-black text-gray-900">{stat.value}</div>
               <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">{stat.label}</div>
@@ -134,54 +242,33 @@ export default function AdminDashboard() {
           ))}
         </div>
 
+        {/* Analytics Tab */}
         {activeTab === "analytics" && !dataLoading && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300 mb-10">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Demand by Area */}
               <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
-                <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                  📍 Demand Distribution (By Area)
-                </h3>
+                <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">📍 Demand Distribution</h3>
                 <div className="space-y-4">
-                  {Object.entries(
-                    leads.reduce((acc, l) => {
-                      acc[l.area] = (acc[l.area] || 0) + 1;
-                      return acc;
-                    }, {})
-                  )
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, 5)
+                  {Object.entries(leads.reduce((acc, l) => { acc[l.area] = (acc[l.area] || 0) + 1; return acc; }, {}))
+                    .sort((a, b) => b[1] - a[1]).slice(0, 5)
                     .map(([area, count]) => (
-                      <div key={area} className="group">
+                      <div key={area}>
                         <div className="flex justify-between items-center mb-1.5">
                           <span className="text-sm font-bold text-gray-700">{area}</span>
                           <span className="text-xs font-black text-primary bg-primary/10 px-2 py-0.5 rounded">{count} leads</span>
                         </div>
                         <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-primary rounded-full transition-all duration-1000" 
-                            style={{ width: `${(count / (leads.length || 1)) * 100}%` }}
-                          />
+                          <div className="h-full bg-primary rounded-full transition-all duration-1000" style={{ width: `${(count / (leads.length || 1)) * 100}%` }} />
                         </div>
                       </div>
                     ))}
                 </div>
               </div>
-
-              {/* Popular Subjects */}
               <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
-                <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                  📚 Most Requested Subjects
-                </h3>
+                <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">📚 Most Requested Subjects</h3>
                 <div className="flex flex-wrap gap-3">
-                  {Object.entries(
-                    leads.reduce((acc, l) => {
-                      acc[l.subject] = (acc[l.subject] || 0) + 1;
-                      return acc;
-                    }, {})
-                  )
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, 10)
+                  {Object.entries(leads.reduce((acc, l) => { acc[l.subject] = (acc[l.subject] || 0) + 1; return acc; }, {}))
+                    .sort((a, b) => b[1] - a[1]).slice(0, 10)
                     .map(([subject, count], index) => (
                       <div key={subject} className="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-xl border border-gray-100">
                         <span className="text-lg font-bold text-primary-light">#{index + 1}</span>
@@ -204,13 +291,195 @@ export default function AdminDashboard() {
         ) : (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="overflow-x-auto">
-              {activeTab === "tutors" ? (
+
+              {/* ─── DEMO REQUESTS TAB ─── */}
+              {activeTab === "demos" && (
+                <div>
+                  {demoRequests.length === 0 ? (
+                    <div className="p-12 text-center text-gray-500">No demo requests yet.</div>
+                  ) : (
+                    <div className="divide-y divide-gray-100">
+                      {demoRequests.map((demo) => {
+                        const statusInfo = DEMO_STATUSES[demo.status] || DEMO_STATUSES.pending;
+                        return (
+                          <div key={demo.id} className="p-6 hover:bg-gray-50/50 transition-colors">
+                            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-3 mb-2 flex-wrap">
+                                  <span className={`px-2.5 py-1 text-xs font-bold rounded-lg border ${statusInfo.color}`}>
+                                    {statusInfo.label}
+                                  </span>
+                                  <span className="text-xs text-gray-400">{formatDate(demo.createdAt)}</span>
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 text-sm">
+                                  <div><span className="text-gray-400">Student:</span> <span className="font-semibold text-gray-900">{demo.studentName}</span></div>
+                                  <div><span className="text-gray-400">Email:</span> <span className="text-gray-700">{demo.studentEmail}</span></div>
+                                  <div><span className="text-gray-400">Tutor:</span> <span className="font-semibold text-primary-dark">{demo.tutorName}</span></div>
+                                  <div><span className="text-gray-400">Subject:</span> <span className="text-gray-700">{demo.subject}</span></div>
+                                  {demo.area && <div><span className="text-gray-400">Area:</span> <span className="text-gray-700">{demo.area}</span></div>}
+                                </div>
+                                {demo.message && (
+                                  <div className="mt-2 p-3 bg-gray-50 rounded-xl text-sm text-gray-600 italic">
+                                    &quot;{demo.message}&quot;
+                                  </div>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                                <div className="flex flex-col gap-2">
+                                  <select
+                                    value={demo.status}
+                                    onChange={(e) => handleDemoStatusChange(demo.id, e.target.value)}
+                                    className="px-3 py-2 text-xs font-bold border border-gray-200 rounded-lg bg-white focus:ring-2 focus:ring-primary"
+                                  >
+                                    {Object.entries(DEMO_STATUSES).map(([key, val]) => (
+                                      <option key={key} value={key}>{val.label}</option>
+                                    ))}
+                                  </select>
+                                  {demo.status !== "assigned" && (
+                                    <button 
+                                      onClick={() => handleAssignTutorToDemo(demo.id, demo.tutorUserId)}
+                                      className="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-colors text-center"
+                                    >
+                                      Confirm Assignment
+                                    </button>
+                                  )}
+                                  <button onClick={() => handleDeleteDemo(demo.id)} className="text-xs font-bold text-red-600 hover:text-red-700 px-3 py-2 text-center">
+                                    Delete
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ─── LEADS TAB ─── */}
+              {activeTab === "leads" && (
+                <div>
+                  {leads.length === 0 ? (
+                    <div className="p-12 text-center text-gray-500">No leads found.</div>
+                  ) : (
+                    <div className="divide-y divide-gray-100">
+                      {leads.map((lead) => (
+                        <div key={lead.id} className="p-6 hover:bg-gray-50/50 transition-colors">
+                          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                                <span className={`px-2.5 py-1 text-xs font-bold rounded-lg border ${
+                                  lead.status === "assigned" ? "bg-green-100 text-green-700 border-green-200" :
+                                  lead.status === "closed" ? "bg-gray-100 text-gray-500 border-gray-200" :
+                                  "bg-yellow-100 text-yellow-700 border-yellow-200"
+                                }`}>
+                                  {lead.status === "assigned" ? "Assigned" : lead.status === "closed" ? "Closed" : "Open"}
+                                </span>
+                                <span className="text-xs text-gray-400">{formatDate(lead.createdAt)}</span>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 text-sm">
+                                <div><span className="text-gray-400">Name:</span> <span className="font-semibold text-gray-900">{lead.name}</span></div>
+                                <div><span className="text-gray-400">Phone:</span> <span className="font-mono text-gray-700">{lead.phone}</span></div>
+                                <div><span className="text-gray-400">Subject:</span> <span className="font-semibold text-primary-dark">{lead.subject}</span></div>
+                                <div><span className="text-gray-400">Area:</span> <span className="text-gray-700">{lead.area}</span></div>
+                                <div><span className="text-gray-400">Class:</span> <span className="text-gray-700">{lead.class}</span></div>
+                                {lead.budget && <div><span className="text-gray-400">Budget:</span> <span className="text-green-700">{lead.budget}</span></div>}
+                              </div>
+
+                              {/* Interested Tutors or Assigned Tutor */}
+                              {lead.status === "assigned" && lead.assignedTutorId ? (
+                                <div className="mt-3 p-3 bg-green-50 rounded-xl border border-green-100 flex items-center gap-3">
+                                  <div className="w-8 h-8 bg-green-100 text-green-600 rounded-full flex items-center justify-center font-bold">
+                                    ✓
+                                  </div>
+                                  <div>
+                                    <div className="text-xs text-green-600 font-bold uppercase tracking-widest">Assigned Tutor</div>
+                                    <div className="text-sm font-bold text-gray-900">
+                                      {tutors.find(t => t.userId === lead.assignedTutorId)?.name || "Unknown Tutor"}
+                                    </div>
+                                  </div>
+                                </div>
+                              ) : lead.interestedTutors?.length > 0 ? (
+                                <div className="mt-3">
+                                  <button
+                                    onClick={() => loadInterestedTutors(lead.id, lead.interestedTutors)}
+                                    className="text-xs font-bold text-primary hover:text-primary-dark flex items-center gap-1"
+                                  >
+                                    <span>🙋 {lead.interestedTutors.length} Interested Tutor{lead.interestedTutors.length !== 1 ? "s" : ""}</span>
+                                    <svg className={`w-3 h-3 transition-transform ${expandedLead === lead.id ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                  </button>
+                                  {expandedLead === lead.id && interestedDetails[lead.id] && (
+                                    <div className="mt-2 space-y-2">
+                                      {interestedDetails[lead.id].map(t => (
+                                        <div key={t.userId} className="flex items-center justify-between gap-3 p-3 bg-indigo-50 rounded-xl">
+                                          <div>
+                                            <span className="text-sm font-bold text-gray-900">{t.name}</span>
+                                            <span className="text-xs text-gray-500 ml-2">{t.area}</span>
+                                            <div className="text-xs text-gray-400 mt-0.5">{t.subjects?.join(", ")}</div>
+                                          </div>
+                                          {lead.status !== "assigned" && (
+                                            <button
+                                              onClick={() => handleAssignTutorToLead(lead.id, t.userId)}
+                                              className="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-colors shrink-0"
+                                            >
+                                              Assign
+                                            </button>
+                                          )}
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              ) : null}
+
+                              {/* Manual Assignment */}
+                              {lead.status !== "assigned" && (
+                                <div className="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3">
+                                  <select
+                                    value={manualAssignState[lead.id] || ""}
+                                    onChange={(e) => setManualAssignState({ ...manualAssignState, [lead.id]: e.target.value })}
+                                    className="px-3 py-1.5 text-xs font-semibold border border-gray-200 rounded-lg bg-gray-50 focus:ring-2 focus:ring-primary max-w-[200px] truncate"
+                                  >
+                                    <option value="">-- Assign Any Tutor --</option>
+                                    {tutors.filter(t => t.isVerified).map(t => (
+                                      <option key={t.userId} value={t.userId}>{t.name} ({t.area})</option>
+                                    ))}
+                                  </select>
+                                  {manualAssignState[lead.id] && (
+                                    <button
+                                      onClick={() => handleAssignTutorToLead(lead.id, manualAssignState[lead.id])}
+                                      className="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-colors shrink-0"
+                                    >
+                                      Assign
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button onClick={() => handleDeleteLead(lead.id)} className="text-xs font-bold text-red-600 hover:text-red-700 px-3 py-2">
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ─── TUTORS TAB ─── */}
+              {activeTab === "tutors" && (
                 <table className="w-full text-left text-sm text-gray-600">
                   <thead className="bg-gray-50 text-gray-900 font-semibold border-b border-gray-100">
                     <tr>
                       <th className="px-6 py-4">Name</th>
                       <th className="px-6 py-4">Phone</th>
-                      <th className="px-6 py-4">Area & Subjects</th>
+                      <th className="px-6 py-4">Area &amp; Subjects</th>
                       <th className="px-6 py-4 text-center">Verified</th>
                       <th className="px-6 py-4 text-right">Actions</th>
                     </tr>
@@ -218,9 +487,7 @@ export default function AdminDashboard() {
                   <tbody className="divide-y divide-gray-100">
                     {tutors.map((tutor) => (
                       <tr key={tutor.id} className="hover:bg-gray-50/50">
-                        <td className="px-6 py-4 font-medium text-gray-900">
-                          {tutor.name}
-                        </td>
+                        <td className="px-6 py-4 font-medium text-gray-900">{tutor.name}</td>
                         <td className="px-6 py-4">{tutor.phone}</td>
                         <td className="px-6 py-4">
                           <div><span className="font-medium text-primary-dark">{tutor.area}</span></div>
@@ -228,80 +495,157 @@ export default function AdminDashboard() {
                         </td>
                         <td className="px-6 py-4 text-center">
                           {tutor.isVerified ? (
-                            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-100 text-green-600">
-                              ✓
-                            </span>
+                            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-100 text-green-600">✓</span>
                           ) : (
-                            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-gray-400">
-                              -
-                            </span>
+                            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-gray-400">-</span>
                           )}
                         </td>
                         <td className="px-6 py-4 text-right space-x-3">
-                          <button
-                            onClick={() => handleVerify(tutor.id, tutor.isVerified)}
-                            className={`text-xs font-bold ${
-                              tutor.isVerified ? "text-orange-600 hover:text-orange-700" : "text-primary hover:text-primary-dark"
-                            }`}
-                          >
+                          <button onClick={() => handleVerify(tutor.id, tutor.isVerified)}
+                            className={`text-xs font-bold ${tutor.isVerified ? "text-orange-600 hover:text-orange-700" : "text-primary hover:text-primary-dark"}`}>
                             {tutor.isVerified ? "Unverify" : "Verify"}
                           </button>
-                          <button
-                            onClick={() => handleDeleteTutor(tutor.id)}
-                            className="text-xs font-bold text-red-600 hover:text-red-700"
-                          >
+                          <button onClick={() => handleDeleteTutor(tutor.id)} className="text-xs font-bold text-red-600 hover:text-red-700">
                             Delete
                           </button>
                         </td>
                       </tr>
                     ))}
                     {tutors.length === 0 && (
-                      <tr>
-                        <td colSpan="5" className="px-6 py-8 text-center text-gray-500">No tutors found.</td>
-                      </tr>
+                      <tr><td colSpan="5" className="px-6 py-8 text-center text-gray-500">No tutors found.</td></tr>
                     )}
                   </tbody>
                 </table>
-              ) : (
-                <table className="w-full text-left text-sm text-gray-600">
-                  <thead className="bg-gray-50 text-gray-900 font-semibold border-b border-gray-100">
-                    <tr>
-                      <th className="px-6 py-4">Student Name</th>
-                      <th className="px-6 py-4">Phone</th>
-                      <th className="px-6 py-4">Requirement</th>
-                      <th className="px-6 py-4">Date</th>
-                      <th className="px-6 py-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {leads.map((lead) => (
-                      <tr key={lead.id} className="hover:bg-gray-50/50">
-                        <td className="px-6 py-4 font-medium text-gray-900">{lead.name}</td>
-                        <td className="px-6 py-4">{lead.phone}</td>
-                        <td className="px-6 py-4">
-                          <div><span className="font-medium text-primary-dark">{lead.subject}</span> in <span className="font-medium">{lead.area}</span></div>
-                          <div className="text-xs mt-1 text-gray-500">Class: {lead.class}</div>
-                        </td>
-                        <td className="px-6 py-4 text-xs text-gray-500">
-                          {lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : "N/A"}
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <button
-                            onClick={() => handleDeleteLead(lead.id)}
-                            className="text-xs font-bold text-red-600 hover:text-red-700"
-                          >
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                    {leads.length === 0 && (
-                      <tr>
-                        <td colSpan="5" className="px-6 py-8 text-center text-gray-500">No leads found.</td>
-                      </tr>
+              )}
+
+              {/* ─── ASSIGNMENTS MAP TAB ─── */}
+              {activeTab === "assignments" && (
+                <div className="p-6">
+                  <div className="mb-6 flex items-center gap-3">
+                    <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center text-green-600 text-xl">
+                      🗺️
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-gray-900">Student-Tutor Mappings</h3>
+                      <p className="text-sm text-gray-500">All successful connections between students and tutors.</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    {/* Map assigned leads */}
+                    {leads.filter(l => l.status === "assigned" && l.assignedTutorId).map(lead => {
+                      const tutor = tutors.find(t => t.userId === lead.assignedTutorId);
+                      return (
+                        <div key={`lead-${lead.id}`} className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 bg-gray-50 border border-gray-100 rounded-2xl">
+                          <div className="flex-1 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                            <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Student</div>
+                            <div className="font-bold text-gray-900">{lead.name}</div>
+                            <div className="text-xs text-gray-500">{lead.phone} • {lead.area}</div>
+                          </div>
+                          
+                          <div className="flex flex-col items-center shrink-0">
+                            <span className="text-xs font-bold text-primary-dark bg-indigo-50 px-3 py-1 rounded-full mb-1">{lead.subject}</span>
+                            <svg className="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
+                          </div>
+
+                          <div className="flex-1 bg-green-50 p-4 rounded-xl border border-green-100 shadow-sm">
+                            <div className="text-[10px] font-black text-green-600 uppercase tracking-widest mb-1">Assigned Tutor</div>
+                            <div className="font-bold text-gray-900">{tutor?.name || "Unknown"}</div>
+                            <div className="text-xs text-gray-500">{tutor?.phone || "No phone"} • {tutor?.area || ""}</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {/* Map assigned demo requests */}
+                    {demoRequests.filter(d => d.status === "assigned" && d.assignedTutorId).map(demo => {
+                      const tutor = tutors.find(t => t.userId === demo.assignedTutorId);
+                      return (
+                        <div key={`demo-${demo.id}`} className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 bg-gray-50 border border-gray-100 rounded-2xl">
+                          <div className="flex-1 bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                            <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Student (Demo)</div>
+                            <div className="font-bold text-gray-900">{demo.studentName}</div>
+                            <div className="text-xs text-gray-500">{demo.studentEmail} {demo.area ? `• ${demo.area}` : ""}</div>
+                          </div>
+                          
+                          <div className="flex flex-col items-center shrink-0">
+                            <span className="text-xs font-bold text-purple-700 bg-purple-100 px-3 py-1 rounded-full mb-1">{demo.subject}</span>
+                            <svg className="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
+                          </div>
+
+                          <div className="flex-1 bg-green-50 p-4 rounded-xl border border-green-100 shadow-sm">
+                            <div className="text-[10px] font-black text-green-600 uppercase tracking-widest mb-1">Assigned Tutor</div>
+                            <div className="font-bold text-gray-900">{tutor?.name || demo.tutorName}</div>
+                            <div className="text-xs text-gray-500">{tutor?.phone || "No phone"} • {tutor?.area || ""}</div>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {leads.filter(l => l.status === "assigned").length === 0 && 
+                     demoRequests.filter(d => d.status === "assigned").length === 0 && (
+                      <div className="text-center py-12 text-gray-500">
+                        No tutors have been assigned to students yet.
+                      </div>
                     )}
-                  </tbody>
-                </table>
+                  </div>
+                </div>
+              )}
+
+              {/* ─── ALERTS TAB ─── */}
+              {activeTab === "alerts" && (
+                <div className="p-6">
+                  <div className="mb-6 flex items-center gap-3">
+                    <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center text-red-600 text-xl">
+                      🔔
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-gray-900">Admin Alerts</h3>
+                      <p className="text-sm text-gray-500">In-app notifications for new demo requests and tutor interests.</p>
+                    </div>
+                  </div>
+
+                  {adminAlerts.length === 0 ? (
+                    <div className="text-center py-12 text-gray-500">
+                      No alerts yet.
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {adminAlerts.map(alert => (
+                        <div key={alert.id} className={`flex items-start justify-between gap-4 p-4 rounded-2xl border transition-colors ${
+                          alert.isRead ? "bg-white border-gray-100 opacity-60" : "bg-indigo-50 border-indigo-100 shadow-sm"
+                        }`}>
+                          <div className="flex items-start gap-3 flex-1">
+                            <div className={`mt-1 w-2 h-2 rounded-full shrink-0 ${alert.isRead ? "bg-transparent" : "bg-primary"}`} />
+                            <div>
+                              <p className={`text-sm ${alert.isRead ? "text-gray-600 font-medium" : "text-gray-900 font-bold"}`}>
+                                {alert.message}
+                              </p>
+                              <div className="flex items-center gap-2 mt-1.5">
+                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                  {alert.type === "demo_request" ? "Demo Request" : "Tutor Interest"}
+                                </span>
+                                <span className="text-xs text-gray-400">• {formatDate(alert.createdAt)}</span>
+                              </div>
+                            </div>
+                          </div>
+                          {!alert.isRead && (
+                            <button
+                              onClick={() => handleMarkAlertRead(alert.id)}
+                              className="px-3 py-1.5 text-xs font-bold text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors shrink-0"
+                            >
+                              Mark Read
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           </div>

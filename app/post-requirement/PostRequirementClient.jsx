@@ -15,7 +15,7 @@ function PostRequirementForm() {
   const editId = searchParams.get("edit");
   
   const [form, setForm] = useState({
-    name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "",
+    name: "", gender: "", class: "", subject: "", area: "", budget: "",
     category: "academic", // 'academic' or 'skill'
     mode: "Offline",
   });
@@ -36,7 +36,6 @@ function PostRequirementForm() {
             subject: existing.subject || "",
             area: existing.area || "",
             budget: existing.budget || "",
-            phone: existing.phone || "",
             category: existing.category || "academic",
             mode: existing.mode || "Offline",
           });
@@ -71,8 +70,6 @@ function PostRequirementForm() {
     }
     if (!form.subject) errs.subject = "Select a " + (form.category === "academic" ? "subject" : "skill");
     if (!form.area) errs.area = "Select your area";
-    if (!form.phone.trim()) errs.phone = "Phone number is required";
-    else if (!/^\d{10}$/.test(form.phone.trim())) errs.phone = "Enter a valid 10-digit number";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -96,7 +93,7 @@ function PostRequirementForm() {
       
       setShowSuccess(true);
       if (!isEditing) {
-        setForm({ name: "", gender: "", class: "", subject: "", area: "", budget: "", phone: "", category: "academic", mode: "Offline" });
+        setForm({ name: "", gender: "", class: "", subject: "", area: "", budget: "", category: "academic", mode: "Offline" });
       }
     } catch (e) {
       console.error("Submission error:", e);
@@ -243,13 +240,6 @@ function PostRequirementForm() {
               className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
           </div>
 
-          {/* Phone */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Phone Number *</label>
-            <input type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder="10-digit number"
-              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.phone ? "border-red-300" : "border-gray-200"}`} />
-            {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone}</p>}
-          </div>
 
           {/* Submit */}
           <button type="submit" disabled={loading}
@@ -267,7 +257,7 @@ function PostRequirementForm() {
 
           {/* Privacy note */}
           <p className="text-xs text-gray-400 text-center">
-            Your information is shared only with relevant tutors in your area.
+            Your information is handled by our team. We&apos;ll contact you to set up a demo class.
           </p>
         </form>
       </div>

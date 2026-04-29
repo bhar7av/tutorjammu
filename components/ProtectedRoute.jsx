@@ -46,6 +46,18 @@ export default function ProtectedRoute({ children, requiredRole }) {
     );
   }
 
+  // Still loading profile — wait before rendering
+  if (requiredRole && !userProfile?.role) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 border-4 border-indigo-200 border-t-primary rounded-full animate-spin" />
+          <p className="text-sm text-gray-500">Verifying access...</p>
+        </div>
+      </div>
+    );
+  }
+
   // Wrong role
   if (requiredRole && userProfile?.role && userProfile.role !== requiredRole) {
     const roleLabel = requiredRole === "tutor" ? "Tutor" : "Student / Parent";

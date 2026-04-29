@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { formatWhatsAppLink, getInitials } from "@/lib/utils";
-import { rateTutor, getUserRatingForTutor, getDoc, doc, db } from "@/lib/firebase";
+import { useState, useEffect } from "react";
+import { getInitials } from "@/lib/utils";
+import { rateTutor, getUserRatingForTutor, getDoc, doc, db, hasRequestedDemo } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthContext";
-import { useEffect } from "react";
 import LoginModal from "@/components/LoginModal";
+import DemoRequestModal from "@/components/DemoRequestModal";
 
 export default function TutorCard({ tutor }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
+  const [demoRequested, setDemoRequested] = useState(false);
   const { user } = useAuth();
   const [rating, setRating] = useState(tutor.rating || 5.0);
   const [isRating, setIsRating] = useState(false);
@@ -33,6 +35,17 @@ export default function TutorCard({ tutor }) {
     checkRating();
   }, [user, tutor.id]);
 
+  // Check if user already requested a demo with this tutor
+  useEffect(() => {
+    async function checkDemo() {
+      if (user?.uid && tutor.id) {
+        const requested = await hasRequestedDemo(user.uid, tutor.id);
+        setDemoRequested(requested);
+      }
+    }
+    checkDemo();
+  }, [user, tutor.id]);
+
   const handleRate = async (stars) => {
     if (!user) {
       alert("Please login to rate tutors!");
@@ -49,11 +62,6 @@ export default function TutorCard({ tutor }) {
       console.error("Rating failed", e);
     }
   };
-
-  const whatsappLink = formatWhatsAppLink(
-    tutor.whatsapp || tutor.phone,
-    `Hi ${tutor.name}, I found you on Tutor Nest and would like to inquire about tuition.`
-  );
 
   return (
     <div className="group relative bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-primary/20 hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col h-full">
@@ -216,28 +224,52 @@ export default function TutorCard({ tutor }) {
           )}
         </div>
 
-        {/* WhatsApp Button */}
+        {/* Request a Demo Button */}
         <button
           onClick={(e) => {
             if (!user) {
               e.preventDefault();
               setIsLoginModalOpen(true);
             } else {
-              window.open(whatsappLink, "_blank", "noopener,noreferrer");
+              setIsDemoModalOpen(true);
             }
           }}
-          className="mt-auto flex items-center justify-center gap-2 w-full py-3 px-4 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl shadow-sm hover:shadow-lg hover:shadow-green-200 transition-all duration-200"
+          disabled={demoRequested}
+          className={`mt-auto flex items-center justify-center gap-2 w-full py-3 px-4 font-semibold rounded-xl shadow-sm transition-all duration-200 ${
+            demoRequested
+              ? "bg-green-50 text-green-700 border border-green-200 cursor-default"
+              : "bg-gradient-to-r from-primary to-primary-dark text-white hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-0.5"
+          }`}
         >
-          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
-          </svg>
-          Chat on WhatsApp
+          {demoRequested ? (
+            <>
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+              Demo Requested
+            </>
+          ) : (
+            <>
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Request a Demo
+            </>
+          )}
         </button>
       </div>
 
       <LoginModal 
         isOpen={isLoginModalOpen} 
         onClose={() => setIsLoginModalOpen(false)} 
+      />
+      <DemoRequestModal
+        isOpen={isDemoModalOpen}
+        onClose={() => {
+          setIsDemoModalOpen(false);
+          setDemoRequested(true);
+        }}
+        tutor={tutor}
       />
     </div>
   );

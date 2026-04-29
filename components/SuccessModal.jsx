@@ -1,6 +1,6 @@
 "use client";
 
-export default function SuccessModal({ isOpen, onClose, title, message }) {
+export default function SuccessModal({ isOpen, onClose, title, message, actionButton }) {
   if (!isOpen) return null;
 
   return (
@@ -15,6 +15,11 @@ export default function SuccessModal({ isOpen, onClose, title, message }) {
           </div>
           <h3 className="text-xl font-bold text-gray-900 mb-2">{title || "Success!"}</h3>
           <p className="text-gray-500 mb-6">{message || "Your submission has been received."}</p>
+          {actionButton && (
+            <div className="mb-3">
+              {actionButton}
+            </div>
+          )}
           <button onClick={onClose}
             className="px-8 py-3 bg-gradient-to-r from-primary to-primary-dark text-white font-semibold rounded-xl hover:shadow-lg transition-all">
             Got it!
