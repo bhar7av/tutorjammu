@@ -39,6 +39,7 @@ export default function AdminDashboard() {
   const [expandedLead, setExpandedLead] = useState(null);
   const [interestedDetails, setInterestedDetails] = useState({});
   const [manualAssignState, setManualAssignState] = useState({});
+  const [mapSearch, setMapSearch] = useState("");
 
   const fetchData = async () => {
     setDataLoading(true);
@@ -145,13 +146,13 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+        <div className="flex flex-col mb-8 gap-6">
           <div>
             <h1 className="text-3xl font-extrabold text-gray-900">Admin Dashboard</h1>
             <p className="text-gray-500 mt-1">Mediator Panel — Manage demo requests, leads & tutors</p>
           </div>
           
-          <div className="flex gap-2 bg-white p-1 rounded-xl shadow-sm border border-gray-100 overflow-x-auto whitespace-nowrap no-scrollbar w-full md:w-auto">
+          <div className="flex gap-2 bg-white p-1 rounded-xl shadow-sm border border-gray-100 overflow-x-auto whitespace-nowrap no-scrollbar w-full">
             <button
               onClick={() => setActiveTab("demos")}
               className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all relative ${
@@ -521,19 +522,36 @@ export default function AdminDashboard() {
               {/* ─── ASSIGNMENTS MAP TAB ─── */}
               {activeTab === "assignments" && (
                 <div className="p-6">
-                  <div className="mb-6 flex items-center gap-3">
-                    <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center text-green-600 text-xl">
-                      🗺️
+                  <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center text-green-600 text-xl">
+                        🗺️
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-bold text-gray-900">Student-Tutor Mappings</h3>
+                        <p className="text-sm text-gray-500">All successful connections between students and tutors.</p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-gray-900">Student-Tutor Mappings</h3>
-                      <p className="text-sm text-gray-500">All successful connections between students and tutors.</p>
+                    <div className="w-full sm:w-72">
+                      <input 
+                        type="text" 
+                        value={mapSearch} 
+                        onChange={(e) => setMapSearch(e.target.value)} 
+                        placeholder="Search student or tutor..." 
+                        className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none"
+                      />
                     </div>
                   </div>
 
                   <div className="space-y-4">
                     {/* Map assigned leads */}
-                    {leads.filter(l => l.status === "assigned" && l.assignedTutorId).map(lead => {
+                    {leads.filter(l => l.status === "assigned" && l.assignedTutorId).filter(l => {
+                      if (!mapSearch) return true;
+                      const searchStr = mapSearch.toLowerCase();
+                      const tutor = tutors.find(t => t.userId === l.assignedTutorId);
+                      return l.name?.toLowerCase().includes(searchStr) || 
+                             tutor?.name?.toLowerCase().includes(searchStr);
+                    }).map(lead => {
                       const tutor = tutors.find(t => t.userId === lead.assignedTutorId);
                       return (
                         <div key={`lead-${lead.id}`} className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 bg-gray-50 border border-gray-100 rounded-2xl">
@@ -560,7 +578,13 @@ export default function AdminDashboard() {
                     })}
 
                     {/* Map assigned demo requests */}
-                    {demoRequests.filter(d => d.status === "assigned" && d.assignedTutorId).map(demo => {
+                    {demoRequests.filter(d => d.status === "assigned" && d.assignedTutorId).filter(d => {
+                      if (!mapSearch) return true;
+                      const searchStr = mapSearch.toLowerCase();
+                      const tutor = tutors.find(t => t.userId === d.assignedTutorId);
+                      return d.studentName?.toLowerCase().includes(searchStr) || 
+                             (tutor?.name || d.tutorName)?.toLowerCase().includes(searchStr);
+                    }).map(demo => {
                       const tutor = tutors.find(t => t.userId === demo.assignedTutorId);
                       return (
                         <div key={`demo-${demo.id}`} className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 bg-gray-50 border border-gray-100 rounded-2xl">
