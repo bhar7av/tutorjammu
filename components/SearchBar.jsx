@@ -54,28 +54,24 @@ function SearchableSelect({ label, value, onChange, options, icon, placeholder }
         className="w-full pl-12 pr-4 py-4 bg-white/90 border border-transparent rounded-2xl text-sm font-bold text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary shadow-sm hover:shadow-md transition-all placeholder:text-gray-400 placeholder:font-medium"
       />
       
-      {isOpen && (
+      {isOpen && filteredOptions.length > 0 && (
         <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-gray-100 max-h-60 overflow-y-auto z-50 py-2 animate-in fade-in slide-in-from-top-2 duration-200">
-          {filteredOptions.length > 0 ? (
-            filteredOptions.map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => {
-                  onChange(option);
-                  setSearch(option);
-                  setIsOpen(false);
-                }}
-                className={`w-full text-left px-5 py-3 text-sm font-bold transition-colors hover:bg-indigo-50 hover:text-primary ${
-                  value === option ? "text-primary bg-indigo-50/50" : "text-gray-600"
-                }`}
-              >
-                {label === "Class" ? (option.includes("Pre") ? option : `Class ${option}`) : option}
-              </button>
-            ))
-          ) : (
-            label !== "Subject" && <div className="px-5 py-3 text-sm text-gray-400 italic">No results found</div>
-          )}
+          {filteredOptions.map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => {
+                onChange(option);
+                setSearch(option);
+                setIsOpen(false);
+              }}
+              className={`w-full text-left px-5 py-3 text-sm font-bold transition-colors hover:bg-indigo-50 hover:text-primary ${
+                value === option ? "text-primary bg-indigo-50/50" : "text-gray-600"
+              }`}
+            >
+              {label === "Class" ? (option.includes("Pre") ? option : `Class ${option}`) : option}
+            </button>
+          ))}
         </div>
       )}
     </div>
@@ -131,7 +127,7 @@ export default function SearchBar({ initialArea = "", initialSubject = "", initi
           value={area}
           onChange={setArea}
           options={AREAS}
-          placeholder="Select Area"
+          placeholder="Search Area"
           icon={
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />

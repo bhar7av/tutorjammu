@@ -22,23 +22,26 @@ export default function HomePage() {
       <JsonLd data={faqSchema(FAQ_DATA)} />
 
       {/* ─── HERO ─────────────────────────────────────────── */}
-      <section className="relative overflow-hidden min-h-[85vh] flex items-center hero-gradient pt-8 md:pt-12">
+      <section className="relative min-h-[85vh] flex items-center hero-gradient pt-8 md:pt-12">
         
-        {/* Floating Books Background Assets */}
-        <div className="absolute top-[15%] left-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-slow z-0 hidden lg:block pointer-events-none mix-blend-multiply">
-          <Image src="/book-stack.png" alt="Books" fill sizes="(max-width: 768px) 256px, 320px" className="object-contain" priority />
-        </div>
-        <div className="absolute bottom-[20%] right-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-reverse z-0 hidden lg:block pointer-events-none mix-blend-multiply">
-          <Image src="/open-book.png" alt="Open Book" fill sizes="(max-width: 768px) 256px, 320px" className="object-contain" priority />
-        </div>
+        {/* Background container to clip decorative elements but allow dropdowns to overflow */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {/* Floating Books Background Assets */}
+          <div className="absolute top-[15%] left-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-slow z-0 hidden lg:block pointer-events-none mix-blend-multiply">
+            <Image src="/book-stack.png" alt="Books" fill sizes="(max-width: 768px) 256px, 320px" className="object-contain" priority />
+          </div>
+          <div className="absolute bottom-[20%] right-[-2%] w-64 h-64 md:w-80 md:h-80 opacity-90 animate-float-reverse z-0 hidden lg:block pointer-events-none mix-blend-multiply">
+            <Image src="/open-book.png" alt="Open Book" fill sizes="(max-width: 768px) 256px, 320px" className="object-contain" priority />
+          </div>
 
-        {/* Decorative Blur Circles */}
-        <div className="absolute top-20 right-[20%] w-64 h-64 rounded-full bg-blue-400/20 blur-3xl animate-pulse-glow z-0" />
-        <div className="absolute bottom-20 left-[20%] w-72 h-72 rounded-full bg-purple-400/20 blur-3xl animate-float z-0" />
+          {/* Decorative Blur Circles */}
+          <div className="absolute top-20 right-[20%] w-64 h-64 rounded-full bg-blue-400/20 blur-3xl animate-pulse-glow z-0" />
+          <div className="absolute bottom-20 left-[20%] w-72 h-72 rounded-full bg-purple-400/20 blur-3xl animate-float z-0" />
 
-        {/* Large Background Logo Watermark */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] opacity-[0.15] pointer-events-none z-0 hidden md:block">
-          <Image src="/logo.png" alt="" fill sizes="600px" className="object-contain" priority />
+          {/* Large Background Logo Watermark */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] opacity-[0.15] pointer-events-none z-0 hidden md:block">
+            <Image src="/logo.png" alt="" fill sizes="600px" className="object-contain" priority />
+          </div>
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 relative z-10 w-full">

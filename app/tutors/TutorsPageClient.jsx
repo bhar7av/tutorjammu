@@ -41,7 +41,7 @@ function TutorListingContent() {
 
   // Client-side filtering for sample data
   const filtered = tutors.filter((t) => {
-    if (area && t.area !== area) return false;
+    if (area && !t.area?.toLowerCase().includes(area.toLowerCase())) return false;
     if (category === "academic") {
       if (t.category && t.category !== "academic") return false; // Hide skill tutors
       if (subject && !t.subjects?.some((s) => s.toLowerCase().includes(subject.toLowerCase()))) return false;
@@ -112,11 +112,17 @@ function TutorListingContent() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
             </span>
-            <select value={area} onChange={(e) => setArea(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-gray-50 border-none rounded-xl text-sm font-bold text-gray-700 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary transition-all">
-              <option value="">All Areas</option>
-              {AREAS.map((a) => (<option key={a} value={a}>{a}</option>))}
-            </select>
+            <input 
+              type="text" 
+              value={area} 
+              onChange={(e) => setArea(e.target.value)}
+              placeholder="Search Area..."
+              list="areas-datalist"
+              className="w-full pl-10 pr-4 py-3 bg-gray-50 border-none rounded-xl text-sm font-bold text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary transition-all placeholder:text-gray-400 placeholder:font-normal"
+            />
+            <datalist id="areas-datalist">
+              {AREAS.map((a) => (<option key={a} value={a} />))}
+            </datalist>
           </div>
         </div>
 
@@ -208,10 +214,12 @@ function TutorListingContent() {
           </div>
           {filtered.length === 0 ? (
             /* Empty State */
-            <div className="text-center py-20 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
+            <div className="text-center py-20 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200 px-4">
               <div className="text-6xl mb-4">🔍</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">No tutors found</h3>
-              <p className="text-gray-500 mb-6">Try adjusting your filters or check back later.</p>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">No tutors found for your search</h3>
+              <p className="text-gray-500 mb-6 max-w-md mx-auto">
+                {area ? `We couldn't find any tutors matching "${area}". Try clearing your Area filter to search everywhere!` : "Try adjusting your filters or check back later."}
+              </p>
               <button onClick={() => { setArea(""); setSubject(""); setStudentClass(""); }}
                 className="px-6 py-3 bg-primary text-white font-semibold rounded-xl hover:bg-primary-dark shadow-lg shadow-primary/30 transition-all hover:-translate-y-0.5">
                 Clear All Filters

@@ -47,11 +47,19 @@ export default function InstallPrompt() {
 
   const handleInstallClick = async () => {
     if (isIOS) return;
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    setDeferredPrompt(null);
-    setIsVisible(false);
+    if (!deferredPrompt) {
+      alert("To install, please tap the menu icon (⋮) in your browser and select 'Install App' or 'Add to Home Screen'.");
+      return;
+    }
+    
+    try {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      setDeferredPrompt(null);
+      setIsVisible(false);
+    } catch (err) {
+      console.error("Installation failed or was dismissed:", err);
+    }
   };
 
   const handleDismiss = () => {

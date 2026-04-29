@@ -40,18 +40,21 @@ function LeadsContent() {
     class: "",
   });
   const [tutorData, setTutorData] = useState(null);
+  const [assignments, setAssignments] = useState([]);
 
   useEffect(() => {
     async function fetchLeads() {
       setLoading(true);
       try {
-        const { getTutorByUserId } = await import("@/lib/firebase");
+        const { getTutorByUserId, getTutorAssignments } = await import("@/lib/firebase");
         const [data, tutor] = await Promise.all([
           getRequirements(),
           user ? getTutorByUserId(user.uid) : null
         ]);
+        const tutorAssignments = user ? await getTutorAssignments(user.uid) : [];
         setLeads(data);
         setTutorData(tutor);
+        setAssignments(tutorAssignments);
       } catch (err) {
         setLeads([]);
       }
@@ -166,6 +169,60 @@ function LeadsContent() {
           </div>
         ) : (
           <>
+            {/* ASSIGNMENTS SECTION */}
+            {assignments.length > 0 && (
+              <div className="mb-12">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                  </div>
+                  <h2 className="text-2xl font-extrabold text-gray-900">Your Assignments</h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {assignments.map((assignment) => (
+                    <div key={assignment.id} className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 shadow-sm border border-green-200 relative overflow-hidden ring-1 ring-green-500/20">
+                      <div className="absolute top-0 right-0 px-3 py-1 bg-green-600 text-white text-[10px] font-black uppercase tracking-widest rounded-bl-xl shadow-md">
+                        {assignment.type === "demo" ? "DEMO REQUEST" : "LEAD ASSIGNED"}
+                      </div>
+                      <div className="flex justify-between items-start mb-4">
+                        <div>
+                          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white text-green-700 rounded-full text-xs font-bold mb-2 shadow-sm border border-green-100">
+                            {assignment.class ? `Class ${assignment.class}` : "Student"}
+                          </div>
+                          <h3 className="text-xl font-bold text-gray-900 leading-tight">
+                            {assignment.subject || "General Inquiry"}
+                          </h3>
+                        </div>
+                      </div>
+                      <div className="space-y-2 mb-6">
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <span className="text-gray-400">👤</span>
+                          <span className="font-semibold text-gray-900">{assignment.name}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <span className="text-gray-400">📞</span>
+                          <span className="font-mono font-bold text-gray-900">{assignment.phone}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <span className="text-gray-400">📍</span>
+                          <span>{assignment.area}</span>
+                        </div>
+                        {assignment.budget && (
+                          <div className="flex items-center gap-2 text-sm text-gray-600">
+                            <span className="text-gray-400">💰</span>
+                            <span className="font-medium text-green-700">Budget: {assignment.budget}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center gap-3 mb-6">
+              <h2 className="text-2xl font-extrabold text-gray-900">Available Leads</h2>
+            </div>
             <p className="text-sm text-gray-500 mb-6 font-medium">
               Showing {filteredLeads.length} available lead{filteredLeads.length !== 1 ? "s" : ""}
             </p>
