@@ -10,6 +10,7 @@ import GoogleAnalytics from "@/components/GoogleAnalytics";
 import InitialScreen from "@/components/InitialScreen";
 import ProfileUpdatePrompt from "@/components/ProfileUpdatePrompt";
 import NotificationManager from "@/components/NotificationManager";
+import TutorAnnouncements from "@/components/TutorAnnouncements";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -61,6 +62,7 @@ export default function RootLayout({ children }) {
           <InitialScreen />
           <InstallPrompt />
           <NotificationManager />
+          <TutorAnnouncements />
           <Navbar />
           <ProfileUpdatePrompt />
           <main className="flex-1">{children}</main>

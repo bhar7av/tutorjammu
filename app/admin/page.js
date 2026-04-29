@@ -17,6 +17,9 @@ import {
   getInterestedTutorDetails,
   getAdminNotifications,
   markNotificationRead,
+  getAnnouncements,
+  createAnnouncement,
+  deleteAnnouncement,
   ADMIN_EMAILS,
 } from "@/lib/firebase";
 import { DEMO_STATUSES } from "@/lib/constants";
@@ -40,20 +43,25 @@ export default function AdminDashboard() {
   const [interestedDetails, setInterestedDetails] = useState({});
   const [manualAssignState, setManualAssignState] = useState({});
   const [mapSearch, setMapSearch] = useState("");
+  const [announcements, setAnnouncements] = useState([]);
+  const [newAnnouncement, setNewAnnouncement] = useState({ title: "", message: "" });
+  const [isCreatingAnnouncement, setIsCreatingAnnouncement] = useState(false);
 
   const fetchData = async () => {
     setDataLoading(true);
     try {
-      const [fetchedTutors, fetchedLeads, fetchedDemos, fetchedAlerts] = await Promise.all([
+      const [fetchedTutors, fetchedLeads, fetchedDemos, fetchedAlerts, fetchedAnnouncements] = await Promise.all([
         getTutors(),
         getRequirements(true),
         getDemoRequests(),
         getAdminNotifications(),
+        getAnnouncements(),
       ]);
       setTutors(fetchedTutors);
       setLeads(fetchedLeads);
       setDemoRequests(fetchedDemos);
       setAdminAlerts(fetchedAlerts);
+      setAnnouncements(fetchedAnnouncements);
     } catch (error) {
       console.error("Error fetching admin data:", error);
     }
@@ -132,6 +140,32 @@ export default function AdminDashboard() {
     setAdminAlerts(prev => prev.map(a => a.id === id ? { ...a, isRead: true } : a));
   };
 
+  const handleCreateAnnouncement = async (e) => {
+    e.preventDefault();
+    if (!newAnnouncement.title || !newAnnouncement.message) return;
+    setIsCreatingAnnouncement(true);
+    try {
+      await createAnnouncement(newAnnouncement.title, newAnnouncement.message);
+      setNewAnnouncement({ title: "", message: "" });
+      const updated = await getAnnouncements();
+      setAnnouncements(updated);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to create announcement");
+    }
+    setIsCreatingAnnouncement(false);
+  };
+
+  const handleDeleteAnnouncement = async (id) => {
+    if (!window.confirm("Delete this announcement?")) return;
+    try {
+      await deleteAnnouncement(id);
+      setAnnouncements(prev => prev.filter(a => a.id !== id));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   if (authLoading || (user && !ADMIN_EMAILS.includes(user.email))) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -182,6 +216,16 @@ export default function AdminDashboard() {
                   {unreadAlerts}
                 </span>
               )}
+            </button>
+            <button
+              onClick={() => setActiveTab("announcements")}
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${
+                activeTab === "announcements"
+                  ? "bg-primary text-white shadow-md shadow-primary/20"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              📢 Announcements
             </button>
             <button
               onClick={() => setActiveTab("leads")}
@@ -665,6 +709,83 @@ export default function AdminDashboard() {
                               Mark Read
                             </button>
                           )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ─── ANNOUNCEMENTS TAB ─── */}
+              {activeTab === "announcements" && (
+                <div className="p-6">
+                  <div className="mb-6 flex items-center gap-3">
+                    <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 text-xl">
+                      📢
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-gray-900">Broadcast Announcements</h3>
+                      <p className="text-sm text-gray-500">Send pop-up notifications to all registered tutors.</p>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleCreateAnnouncement} className="bg-blue-50 border border-blue-100 p-6 rounded-2xl mb-8">
+                    <h4 className="font-bold text-gray-900 mb-4">Create New Announcement</h4>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">Title</label>
+                        <input 
+                          type="text" 
+                          value={newAnnouncement.title}
+                          onChange={(e) => setNewAnnouncement({...newAnnouncement, title: e.target.value})}
+                          placeholder="e.g., Important Platform Update"
+                          className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">Message</label>
+                        <textarea 
+                          value={newAnnouncement.message}
+                          onChange={(e) => setNewAnnouncement({...newAnnouncement, message: e.target.value})}
+                          placeholder="Write your announcement details here..."
+                          rows={3}
+                          className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none resize-none"
+                          required
+                        />
+                      </div>
+                      <button 
+                        type="submit" 
+                        disabled={isCreatingAnnouncement}
+                        className="px-6 py-2.5 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-all disabled:opacity-50"
+                      >
+                        {isCreatingAnnouncement ? "Sending..." : "Send Announcement"}
+                      </button>
+                    </div>
+                  </form>
+
+                  <h4 className="font-bold text-gray-900 mb-4">Past Announcements</h4>
+                  {announcements.length === 0 ? (
+                    <div className="text-center py-12 text-gray-500">
+                      No announcements sent yet.
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {announcements.map(announcement => (
+                        <div key={announcement.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white border border-gray-100 shadow-sm rounded-2xl">
+                          <div>
+                            <h5 className="font-bold text-gray-900">{announcement.title}</h5>
+                            <p className="text-sm text-gray-600 mt-1">{announcement.message}</p>
+                            <div className="text-xs text-gray-400 mt-2 font-medium">
+                              Sent on: {new Date(announcement.createdAt).toLocaleString()}
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => handleDeleteAnnouncement(announcement.id)}
+                            className="px-4 py-2 text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors shrink-0"
+                          >
+                            Delete
+                          </button>
                         </div>
                       ))}
                     </div>
