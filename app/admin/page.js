@@ -20,6 +20,9 @@ import {
   getAnnouncements,
   createAnnouncement,
   deleteAnnouncement,
+  getRoleChangeRequests,
+  approveRoleChange,
+  rejectRoleChange,
   ADMIN_EMAILS,
 } from "@/lib/firebase";
 import { DEMO_STATUSES } from "@/lib/constants";
@@ -38,6 +41,7 @@ export default function AdminDashboard() {
   const [leads, setLeads] = useState([]);
   const [demoRequests, setDemoRequests] = useState([]);
   const [adminAlerts, setAdminAlerts] = useState([]);
+  const [roleRequests, setRoleRequests] = useState([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [expandedLead, setExpandedLead] = useState(null);
   const [interestedDetails, setInterestedDetails] = useState({});
@@ -50,18 +54,20 @@ export default function AdminDashboard() {
   const fetchData = async () => {
     setDataLoading(true);
     try {
-      const [fetchedTutors, fetchedLeads, fetchedDemos, fetchedAlerts, fetchedAnnouncements] = await Promise.all([
+      const [fetchedTutors, fetchedLeads, fetchedDemos, fetchedAlerts, fetchedAnnouncements, fetchedRoleRequests] = await Promise.all([
         getTutors(),
         getRequirements(true),
         getDemoRequests(),
         getAdminNotifications(),
         getAnnouncements(),
+        getRoleChangeRequests(),
       ]);
       setTutors(fetchedTutors);
       setLeads(fetchedLeads);
       setDemoRequests(fetchedDemos);
       setAdminAlerts(fetchedAlerts);
       setAnnouncements(fetchedAnnouncements);
+      setRoleRequests(fetchedRoleRequests);
     } catch (error) {
       console.error("Error fetching admin data:", error);
     }
@@ -166,6 +172,26 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleApproveRole = async (id) => {
+    if (!confirm("Approve this role change?")) return;
+    try {
+      await approveRoleChange(id);
+      fetchData();
+    } catch (err) {
+      alert("Failed to approve");
+    }
+  };
+
+  const handleRejectRole = async (id) => {
+    if (!confirm("Reject this role change?")) return;
+    try {
+      await rejectRoleChange(id);
+      fetchData();
+    } catch (err) {
+      alert("Failed to reject");
+    }
+  };
+
   if (authLoading || (user && !ADMIN_EMAILS.includes(user.email))) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -226,6 +252,21 @@ export default function AdminDashboard() {
               }`}
             >
               📢 Announcements
+            </button>
+            <button
+              onClick={() => setActiveTab("role-requests")}
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all relative ${
+                activeTab === "role-requests"
+                  ? "bg-primary text-white shadow-md shadow-primary/20"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              👤 Role Requests
+              {roleRequests.filter(r => r.status === "pending").length > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-orange-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
+                  {roleRequests.filter(r => r.status === "pending").length}
+                </span>
+              )}
             </button>
             <button
               onClick={() => setActiveTab("leads")}
@@ -788,6 +829,79 @@ export default function AdminDashboard() {
                           </button>
                         </div>
                       ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ─── ROLE REQUESTS TAB ─── */}
+              {activeTab === "role-requests" && (
+                <div className="p-6">
+                  <div className="mb-6 flex items-center gap-3">
+                    <div className="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 text-xl">
+                      👤
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-gray-900">Role Change Requests</h3>
+                      <p className="text-sm text-gray-500">Manage user requests to change their account type.</p>
+                    </div>
+                  </div>
+
+                  {roleRequests.length === 0 ? (
+                    <div className="text-center py-12 text-gray-500">
+                      No role change requests found.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-sm text-gray-600">
+                        <thead className="bg-gray-50 text-gray-900 font-semibold border-b border-gray-100">
+                          <tr>
+                            <th className="px-6 py-4">User Name</th>
+                            <th className="px-6 py-4">From</th>
+                            <th className="px-6 py-4">To</th>
+                            <th className="px-6 py-4">Status</th>
+                            <th className="px-6 py-4">Date</th>
+                            <th className="px-6 py-4 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {roleRequests.map((req) => (
+                            <tr key={req.id} className="hover:bg-gray-50/50">
+                              <td className="px-6 py-4 font-medium text-gray-900">{req.name}</td>
+                              <td className="px-6 py-4 capitalize">{req.currentRole}</td>
+                              <td className="px-6 py-4 font-bold text-primary capitalize">{req.requestedRole}</td>
+                              <td className="px-6 py-4">
+                                <span className={`px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                                  req.status === "approved" ? "bg-green-100 text-green-700" :
+                                  req.status === "rejected" ? "bg-red-100 text-red-700" :
+                                  "bg-yellow-100 text-yellow-700"
+                                }`}>
+                                  {req.status}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 text-gray-400 text-xs">{formatDate(req.createdAt)}</td>
+                              <td className="px-6 py-4 text-right space-x-2">
+                                {req.status === "pending" && (
+                                  <>
+                                    <button
+                                      onClick={() => handleApproveRole(req.id)}
+                                      className="px-3 py-1.5 bg-green-500 text-white text-xs font-bold rounded-lg hover:bg-green-600 transition-colors"
+                                    >
+                                      Approve
+                                    </button>
+                                    <button
+                                      onClick={() => handleRejectRole(req.id)}
+                                      className="px-3 py-1.5 bg-red-100 text-red-600 text-xs font-bold rounded-lg hover:bg-red-200 transition-colors"
+                                    >
+                                      Reject
+                                    </button>
+                                  </>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   )}
                 </div>

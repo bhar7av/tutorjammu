@@ -25,6 +25,11 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
       return;
     }
 
+    if (userProfile?.role === "tutor") {
+      alert("As a tutor, you cannot request a demo. Demos are for students and parents.");
+      return;
+    }
+
     if (!subject) return;
 
     setLoading(true);

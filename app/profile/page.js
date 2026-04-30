@@ -98,14 +98,37 @@ function ProfileForm() {
     setLoading(true);
     setError("");
     try {
-      await saveUserProfile(user.uid, {
-        name: form.name.trim(),
-        email: user.email,
-        role: form.role,
-      });
-      await refreshProfile(); // Refresh context
-      setShowSuccess(true);
+      const isRoleChanging = userProfile?.role && userProfile.role !== form.role;
+
+      if (isRoleChanging) {
+        const { requestRoleChange } = await import("@/lib/firebase");
+        await requestRoleChange(
+          user.uid,
+          userProfile.role,
+          form.role,
+          form.name.trim()
+        );
+        
+        // Update name anyway, but don't change role yet
+        await saveUserProfile(user.uid, {
+          name: form.name.trim(),
+          email: user.email,
+        });
+        
+        await refreshProfile();
+        alert("Your request to change role to " + (form.role === 'tutor' ? 'Tutor' : 'Student') + " has been sent to admin for approval.");
+        setShowSuccess(true);
+      } else {
+        await saveUserProfile(user.uid, {
+          name: form.name.trim(),
+          email: user.email,
+          role: form.role,
+        });
+        await refreshProfile(); // Refresh context
+        setShowSuccess(true);
+      }
     } catch (err) {
+      console.error(err);
       setError("Failed to update profile. Please try again.");
     }
     setLoading(false);

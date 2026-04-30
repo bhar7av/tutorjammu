@@ -32,18 +32,8 @@ function BecomeTutorForm() {
       if (user?.uid) {
         const { getTutorByUserId, saveUserProfile } = await import("@/lib/firebase");
         
-        // Auto-upgrade role to tutor if they are currently a student
-        if (userProfile && userProfile.role === "student") {
-          try {
-            await saveUserProfile(user.uid, {
-              ...userProfile,
-              role: "tutor"
-            });
-            await refreshProfile();
-          } catch (err) {
-            console.error("Failed to auto-upgrade role:", err);
-          }
-        }
+        // Roles are now handled via admin approval in the profile page.
+        // We just let them fill out the tutor details here.
 
         const existingTutor = await getTutorByUserId(user.uid);
         if (existingTutor) {
