@@ -48,7 +48,7 @@ export default function AdminDashboard() {
   const [manualAssignState, setManualAssignState] = useState({});
   const [mapSearch, setMapSearch] = useState("");
   const [announcements, setAnnouncements] = useState([]);
-  const [newAnnouncement, setNewAnnouncement] = useState({ title: "", message: "" });
+  const [newAnnouncement, setNewAnnouncement] = useState({ title: "", message: "", target: "tutors" });
   const [isCreatingAnnouncement, setIsCreatingAnnouncement] = useState(false);
 
   const fetchData = async () => {
@@ -151,8 +151,8 @@ export default function AdminDashboard() {
     if (!newAnnouncement.title || !newAnnouncement.message) return;
     setIsCreatingAnnouncement(true);
     try {
-      await createAnnouncement(newAnnouncement.title, newAnnouncement.message);
-      setNewAnnouncement({ title: "", message: "" });
+      await createAnnouncement(newAnnouncement.title, newAnnouncement.message, newAnnouncement.target);
+      setNewAnnouncement({ title: "", message: "", target: "tutors" });
       const updated = await getAnnouncements();
       setAnnouncements(updated);
     } catch (err) {
@@ -795,6 +795,18 @@ export default function AdminDashboard() {
                           required
                         />
                       </div>
+                      <div>
+                        <label className="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">Target Audience</label>
+                        <select
+                          value={newAnnouncement.target}
+                          onChange={(e) => setNewAnnouncement({...newAnnouncement, target: e.target.value})}
+                          className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none"
+                        >
+                          <option value="tutors">Only Tutors</option>
+                          <option value="students">Only Students</option>
+                          <option value="all">Everyone</option>
+                        </select>
+                      </div>
                       <button 
                         type="submit" 
                         disabled={isCreatingAnnouncement}
@@ -817,8 +829,17 @@ export default function AdminDashboard() {
                           <div>
                             <h5 className="font-bold text-gray-900">{announcement.title}</h5>
                             <p className="text-sm text-gray-600 mt-1">{announcement.message}</p>
-                            <div className="text-xs text-gray-400 mt-2 font-medium">
-                              Sent on: {new Date(announcement.createdAt).toLocaleString()}
+                            <div className="flex items-center gap-2 mt-2">
+                              <span className={`px-2 py-0.5 text-[10px] font-black uppercase tracking-widest rounded-md ${
+                                announcement.target === "students" ? "bg-purple-100 text-purple-700" :
+                                announcement.target === "all" ? "bg-orange-100 text-orange-700" :
+                                "bg-blue-100 text-blue-700"
+                              }`}>
+                                {announcement.target || "tutors"}
+                              </span>
+                              <div className="text-xs text-gray-400 font-medium">
+                                Sent on: {new Date(announcement.createdAt).toLocaleString()}
+                              </div>
                             </div>
                           </div>
                           <button

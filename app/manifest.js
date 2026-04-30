@@ -1,9 +1,9 @@
 export default function manifest() {
   return {
-    name: "Tutor Nest — Find Home Tutors Near You",
-    short_name: "Tutor Nest",
+    name: "TutorNestJK — Find Home Tutors Easily",
+    short_name: "TutorNestJK",
     description:
-      "Connect with trusted home tutors in Jammu on Tutor Nest. Search by area and subject, chat on WhatsApp instantly.",
+      "Find trusted home tutors for all subjects and classes. TutorNestJK connects students with the best tutors near them.",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -5,13 +5,13 @@ import { useAuth } from "@/components/AuthContext";
 import { getAnnouncements } from "@/lib/firebase";
 
 export default function TutorAnnouncements() {
-  const { user } = useAuth();
+  const { user, userProfile, loading: authLoading } = useAuth();
   const [announcements, setAnnouncements] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || authLoading) return;
 
     const fetchAnnouncements = async () => {
       try {
@@ -26,10 +26,26 @@ export default function TutorAnnouncements() {
           dismissedIds = [];
         }
 
-        // Filter out dismissed or inactive ones
-        const activeAndUnseen = allAnnouncements.filter(
-          a => a.active && !dismissedIds.includes(a.id)
-        );
+        const role = userProfile?.role || "student";
+
+        // Filter out dismissed, inactive, or wrongly targeted ones
+        const activeAndUnseen = allAnnouncements.filter(a => {
+          const isUnseen = !dismissedIds.includes(a.id);
+          const isActive = a.active;
+          
+          // Determine if this announcement is for this user
+          let isForMe = false;
+          if (a.target === "all") {
+            isForMe = true;
+          } else if (a.target === "students") {
+            isForMe = role === "student";
+          } else if (a.target === "tutors" || !a.target) {
+            // Legacy announcements (no target) are treated as tutor-only
+            isForMe = role === "tutor";
+          }
+          
+          return isActive && isUnseen && isForMe;
+        });
 
         setAnnouncements(activeAndUnseen);
       } catch (err) {
@@ -40,7 +56,7 @@ export default function TutorAnnouncements() {
     };
 
     fetchAnnouncements();
-  }, [user]);
+  }, [user, userProfile, authLoading]);
 
   if (!user || !isLoaded || announcements.length === 0 || currentIndex >= announcements.length) {
     return null;

@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import { AuthProvider } from "@/components/AuthContext";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPrompt from "@/components/InstallPrompt";
-import { SITE_URL, SITE_NAME } from "@/lib/seo-constants";
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_TAGLINE } from "@/lib/seo-constants";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import InitialScreen from "@/components/InitialScreen";
 import ProfileUpdatePrompt from "@/components/ProfileUpdatePrompt";
@@ -20,6 +20,8 @@ const poppins = Poppins({
 });
 
 export const metadata = {
+  title: `${SITE_NAME} - ${SITE_TAGLINE}`,
+  description: SITE_DESCRIPTION,
   metadataBase: new URL(SITE_URL),
   robots: {
     index: true,
@@ -49,7 +51,7 @@ export default function RootLayout({ children }) {
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Tutor Nest" />
+        <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="theme-color" content="#2563eb" />
