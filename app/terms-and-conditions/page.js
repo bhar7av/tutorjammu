@@ -1,6 +1,6 @@
 export const metadata = {
-  title: "Terms and Conditions | Tutor Nest",
-  description: "Terms and Conditions for using the Tutor Nest platform.",
+  title: "Terms and Conditions | TutorNestJK",
+  description: "Terms and Conditions for using the TutorNestJK platform.",
 };
 
 export default function TermsAndConditions() {
@@ -13,7 +13,7 @@ export default function TermsAndConditions() {
 
         <div className="prose prose-blue max-w-none text-gray-600 space-y-6">
           <p>
-            Welcome to Tutor Nest. By accessing or using our platform, you agree
+            Welcome to TutorNestJK. By accessing or using our platform, you agree
             to be bound by these Terms and Conditions. Please read them
             carefully before using our services.
           </p>
@@ -23,12 +23,12 @@ export default function TermsAndConditions() {
           </h2>
           <div className="bg-green-50 border border-green-200 rounded-xl p-6 text-green-800 font-medium">
             <p>
-              Tutor Nest is currently <strong>100% free to use</strong> for all users.
+              TutorNestJK is currently <strong>100% free to use</strong> for all users.
             </p>
             <ul className="mt-4 space-y-2 list-disc list-inside text-sm">
               <li><strong>Students & Parents:</strong> Post requirements and get connected with qualified tutors at zero cost.</li>
               <li><strong>Tutors:</strong> Register, create your profile, and express interest in student leads completely free.</li>
-              <li><strong>No Commission:</strong> We do not charge any percentage from the tutor&apos;s fee or the parent&apos;s payment at this stage.</li>
+
             </ul>
           </div>
 
@@ -63,7 +63,7 @@ export default function TermsAndConditions() {
             3. Platform Role & Responsibilities
           </h2>
           <p>
-            Tutor Nest acts as a bridge between students and independent tutors in Jammu & Kashmir. While we verify tutor profiles, users are advised to:
+            TutorNestJK acts as a bridge between students and independent tutors in Jammu & Kashmir. While we verify tutor profiles, users are advised to:
           </p>
           <ul className="list-disc list-inside space-y-2 ml-2">
             <li>Independently verify credentials and identity during the demo class.</li>
