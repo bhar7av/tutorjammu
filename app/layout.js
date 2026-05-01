@@ -88,6 +88,20 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${poppins.variable} h-full antialiased`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.addEventListener('beforeinstallprompt', (e) => {
+                // Prevent Chrome 67 and earlier from automatically showing the prompt
+                e.preventDefault();
+                // Stash the event so it can be triggered later.
+                window.deferredPrompt = e;
+              });
+            `,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col font-sans">
         {/* Google Analytics - Replace G-XXXXXXXXXX with your Measurement ID */}
         <GoogleAnalytics gaId="G-5ZQFXNHWGF" />

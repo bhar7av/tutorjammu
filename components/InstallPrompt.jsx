@@ -12,18 +12,14 @@ export default function InstallPrompt() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
 
-  useEffect(() => {
-    if (!mounted) return;
-    // Detect environment on mount
-    setTimeout(() => {
-      const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-      setIsIOS(ios);
+    // Detect environment immediately
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    setIsIOS(ios);
 
-      const standalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator && window.navigator.standalone);
-      setIsStandalone(standalone);
-    }, 0);
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || 
+                      (window.navigator && window.navigator.standalone);
+    setIsStandalone(standalone);
 
     const handleBeforeInstallPrompt = (e) => {
       console.log("Tutor Nest: beforeinstallprompt event fired");
@@ -39,6 +35,12 @@ export default function InstallPrompt() {
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("pwa-trigger-install", handleManualTrigger);
 
+    // Also check if we missed the event before this effect ran
+    // Some browsers might have already fired it
+    if (window.deferredPrompt) {
+      setDeferredPrompt(window.deferredPrompt);
+    }
+
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
       window.removeEventListener("pwa-trigger-install", handleManualTrigger);
@@ -48,17 +50,20 @@ export default function InstallPrompt() {
   const handleInstallClick = async () => {
     if (isIOS) return;
     if (!deferredPrompt) {
-      alert("To install, please tap the menu icon (⋮) in your browser and select 'Install App' or 'Add to Home Screen'.");
+      console.log("Tutor Nest: No deferredPrompt available");
+      alert("Installation is currently unavailable. Please use your browser's menu to 'Install' or 'Add to Home Screen'.");
       return;
     }
     
     try {
+      console.log("Tutor Nest: Triggering install prompt");
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
+      console.log("Tutor Nest: Install outcome:", outcome);
       setDeferredPrompt(null);
       setIsVisible(false);
     } catch (err) {
-      console.error("Installation failed or was dismissed:", err);
+      console.error("Tutor Nest: Installation failed:", err);
     }
   };
 
@@ -66,7 +71,10 @@ export default function InstallPrompt() {
     setIsVisible(false);
   };
 
-  if (!mounted || isStandalone) return null;
+  if (!mounted) return null;
+  // If already standalone, we don't show the FAB or prompts, 
+  // but we still want to keep the component mounted for future triggers (if any)
+  if (isStandalone && !isVisible) return null;
 
   return (
     <>
