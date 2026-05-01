@@ -4,7 +4,7 @@ import { useState, Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { signInWithEmail, signInWithGoogle, saveUserProfile } from "@/lib/firebase";
+import { signInWithEmail, signInWithGoogle, saveUserProfile, requestPasswordReset } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthContext";
 
 function LoginForm() {
@@ -18,6 +18,13 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [pendingGoogleUser, setPendingGoogleUser] = useState(null);
+  
+  // Forgot Password State
+  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotSuccess, setForgotSuccess] = useState(false);
+  const [forgotError, setForgotError] = useState("");
 
   // Redirect if already logged in
   useEffect(() => {
@@ -97,6 +104,24 @@ function LoginForm() {
       setError("Failed to save profile. Please try again.");
     }
     setLoading(false);
+  };
+
+  const handleForgotSubmit = async (e) => {
+    e.preventDefault();
+    if (!forgotEmail) {
+      setForgotError("Please enter your email");
+      return;
+    }
+    setForgotLoading(true);
+    setForgotError("");
+    try {
+      await requestPasswordReset(forgotEmail);
+      setForgotSuccess(true);
+    } catch (err) {
+      console.error("Forgot password error:", err);
+      setForgotError("Failed to send request. Please try again.");
+    }
+    setForgotLoading(false);
   };
 
   // If Google user needs to pick a role
@@ -208,6 +233,20 @@ function LoginForm() {
                 placeholder="••••••••" autoComplete="current-password"
                 className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               />
+              <div className="flex justify-end mt-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotEmail(form.email);
+                    setShowForgotModal(true);
+                    setForgotSuccess(false);
+                    setForgotError("");
+                  }}
+                  className="text-xs font-semibold text-primary hover:text-primary-dark transition-colors"
+                >
+                  Forgot password?
+                </button>
+              </div>
             </div>
 
             {error && (
@@ -241,6 +280,71 @@ function LoginForm() {
           </Link>
         </p>
       </div>
+
+      {/* Forgot Password Modal */}
+      {showForgotModal && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300">
+          <div 
+            className="bg-white rounded-[2.5rem] shadow-2xl border border-gray-100 overflow-hidden w-full max-w-[400px] p-8 animate-in zoom-in-95 duration-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-xl font-extrabold text-gray-900">Forgot Password</h3>
+              <button onClick={() => setShowForgotModal(false)} className="text-gray-400 hover:text-gray-600">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {forgotSuccess ? (
+              <div className="text-center py-4">
+                <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <h4 className="text-lg font-bold text-gray-900 mb-2">Request Sent!</h4>
+                <p className="text-sm text-gray-500 mb-6">
+                  Your request has been sent to the admin. They will contact you shortly to reset your password.
+                </p>
+                <button
+                  onClick={() => setShowForgotModal(false)}
+                  className="w-full py-3 bg-gray-900 text-white font-bold rounded-xl"
+                >
+                  Close
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleForgotSubmit} className="space-y-4">
+                <p className="text-sm text-gray-500 mb-4">
+                  Enter your email address and we&apos;ll send a request to the admin to reset your password.
+                </p>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Email</label>
+                  <input
+                    type="email" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  />
+                </div>
+                {forgotError && <p className="text-xs text-red-600 font-medium">{forgotError}</p>}
+                <button
+                  type="submit" disabled={forgotLoading}
+                  className="w-full py-3.5 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/30 hover:shadow-xl transition-all disabled:opacity-60"
+                >
+                  {forgotLoading ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      Sending...
+                    </span>
+                  ) : "Send Request"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
