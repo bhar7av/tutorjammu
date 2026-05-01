@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { createDemoRequest, createAdminNotification } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthContext";
 import LoginModal from "@/components/LoginModal";
 
 export default function DemoRequestModal({ isOpen, onClose, tutor }) {
+  const [mounted, setMounted] = useState(false);
   const { user, userProfile } = useAuth();
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -13,9 +15,25 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
   const [success, setSuccess] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-  const subjects = tutor.category === "skill" ? tutor.skills : tutor.subjects;
+  if (!isOpen || !mounted) return null;
+
+  const subjectsList = tutor.category === "skill" ? tutor.skills : tutor.subjects;
+  const allLabel = tutor.category === "skill" ? "All Skills" : "All Subjects";
+  const subjects = subjectsList ? [allLabel, ...subjectsList] : [];
+
+  // Prevent background scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [isOpen]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -38,6 +56,7 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
         studentId: user.uid,
         studentName: userProfile?.name || user.displayName || "Student",
         studentEmail: user.email,
+        studentPhone: userProfile?.phone || user.phoneNumber || "",
         tutorId: tutor.id,
         tutorUserId: tutor.userId,
         tutorName: tutor.name,
@@ -67,12 +86,12 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
     onClose();
   };
 
-  return (
+  return createPortal(
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={handleClose}>
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 transition-all duration-300" onClick={handleClose}>
         <div
-          className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200"
+          className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-300"
           onClick={(e) => e.stopPropagation()}
         >
           {success ? (
@@ -116,7 +135,6 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
                   </button>
                 </div>
               </div>
-
               {/* Form */}
               <form onSubmit={handleSubmit} className="p-6 space-y-5">
                 {/* Subject Selection */}
@@ -193,6 +211,7 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
       </div>
 
       <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
-    </>
+    </>,
+    document.body
   );
 }

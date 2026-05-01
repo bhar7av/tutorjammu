@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import TutorCard from "@/components/TutorCard";
+import DemoRequestModal from "@/components/DemoRequestModal";
 import { AREAS, SUBJECTS, CLASSES, SKILLS, TEACHING_MODES } from "@/lib/constants";
 import { getTutors } from "@/lib/firebase";
 
@@ -16,6 +17,8 @@ function TutorListingContent() {
   const [studentClass, setStudentClass] = useState(searchParams.get("class") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "academic");
   const [mode, setMode] = useState(searchParams.get("mode") || "");
+  const [selectedTutor, setSelectedTutor] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const isInitialMount = useRef(true);
 
   useEffect(() => {
@@ -230,12 +233,26 @@ function TutorListingContent() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filtered.map((tutor) => (
                 <div key={tutor.id} className="h-full">
-                  <TutorCard tutor={tutor} />
+                  <TutorCard 
+                    tutor={tutor} 
+                    onRequestDemo={(t) => {
+                      setSelectedTutor(t);
+                      setIsModalOpen(true);
+                    }}
+                  />
                 </div>
               ))}
             </div>
           )}
         </>
+      )}
+
+      {selectedTutor && (
+        <DemoRequestModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          tutor={selectedTutor}
+        />
       )}
     </div>
   );

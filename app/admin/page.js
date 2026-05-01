@@ -25,6 +25,9 @@ import {
   rejectRoleChange,
   getAllUsers,
   ADMIN_EMAILS,
+  db,
+  collection,
+  onSnapshot,
 } from "@/lib/firebase";
 import { DEMO_STATUSES } from "@/lib/constants";
 
@@ -58,19 +61,15 @@ export default function AdminDashboard() {
   const fetchData = async () => {
     setDataLoading(true);
     try {
-      const [fetchedTutors, fetchedLeads, fetchedDemos, fetchedAlerts, fetchedAnnouncements, fetchedRoleRequests, fetchedUsers] = await Promise.all([
+      const [fetchedTutors, fetchedLeads, fetchedAnnouncements, fetchedRoleRequests, fetchedUsers] = await Promise.all([
         getTutors(),
         getRequirements(true),
-        getDemoRequests(),
-        getAdminNotifications(),
         getAnnouncements(),
         getRoleChangeRequests(),
         getAllUsers(),
       ]);
       setTutors(fetchedTutors);
       setLeads(fetchedLeads);
-      setDemoRequests(fetchedDemos);
-      setAdminAlerts(fetchedAlerts);
       setAnnouncements(fetchedAnnouncements);
       setRoleRequests(fetchedRoleRequests);
       setUsers(fetchedUsers);
@@ -86,6 +85,41 @@ export default function AdminDashboard() {
         router.push("/");
       } else {
         setTimeout(() => fetchData(), 0);
+
+        // Real-time listener for Demo Requests
+        const unsubDemos = onSnapshot(collection(db, "demoRequests"), (snapshot) => {
+          const docs = snapshot.docs.map(d => ({
+            id: d.id,
+            ...d.data(),
+            createdAt: d.data().createdAt?.toDate?.()?.toISOString() || null,
+          }));
+          docs.sort((a, b) => {
+            if (!a.createdAt) return 1;
+            if (!b.createdAt) return -1;
+            return new Date(b.createdAt) - new Date(a.createdAt);
+          });
+          setDemoRequests(docs);
+        });
+
+        // Real-time listener for Admin Notifications (Alerts)
+        const unsubAlerts = onSnapshot(collection(db, "adminNotifications"), (snapshot) => {
+          const docs = snapshot.docs.map(d => ({
+            id: d.id,
+            ...d.data(),
+            createdAt: d.data().createdAt?.toDate?.()?.toISOString() || null,
+          }));
+          docs.sort((a, b) => {
+            if (!a.createdAt) return 1;
+            if (!b.createdAt) return -1;
+            return new Date(b.createdAt) - new Date(a.createdAt);
+          });
+          setAdminAlerts(docs);
+        });
+
+        return () => {
+          unsubDemos();
+          unsubAlerts();
+        };
       }
     }
   }, [user, authLoading, router]);
@@ -416,6 +450,7 @@ export default function AdminDashboard() {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 text-sm">
                                   <div><span className="text-gray-400">Student:</span> <span className="font-semibold text-gray-900">{demo.studentName}</span></div>
                                   <div><span className="text-gray-400">Email:</span> <span className="text-gray-700">{demo.studentEmail}</span></div>
+                                  <div><span className="text-gray-400">Phone:</span> <span className="text-gray-700 font-mono">{demo.studentPhone || "N/A"}</span></div>
                                   <div><span className="text-gray-400">Tutor:</span> <span className="font-semibold text-primary-dark">{demo.tutorName}</span></div>
                                   <div><span className="text-gray-400">Subject:</span> <span className="text-gray-700">{demo.subject}</span></div>
                                   {demo.area && <div><span className="text-gray-400">Area:</span> <span className="text-gray-700">{demo.area}</span></div>}

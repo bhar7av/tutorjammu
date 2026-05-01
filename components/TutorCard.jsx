@@ -7,7 +7,7 @@ import { useAuth } from "@/components/AuthContext";
 import LoginModal from "@/components/LoginModal";
 import DemoRequestModal from "@/components/DemoRequestModal";
 
-export default function TutorCard({ tutor }) {
+export default function TutorCard({ tutor, onRequestDemo }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
@@ -230,6 +230,8 @@ export default function TutorCard({ tutor }) {
             if (!user) {
               e.preventDefault();
               setIsLoginModalOpen(true);
+            } else if (onRequestDemo) {
+              onRequestDemo(tutor);
             } else {
               setIsDemoModalOpen(true);
             }
@@ -272,14 +274,16 @@ export default function TutorCard({ tutor }) {
         isOpen={isLoginModalOpen} 
         onClose={() => setIsLoginModalOpen(false)} 
       />
-      <DemoRequestModal
-        isOpen={isDemoModalOpen}
-        onClose={() => {
-          setIsDemoModalOpen(false);
-          setDemoRequested(true);
-        }}
-        tutor={tutor}
-      />
+      {!onRequestDemo && (
+        <DemoRequestModal
+          isOpen={isDemoModalOpen}
+          onClose={() => {
+            setIsDemoModalOpen(false);
+            setDemoRequested(true);
+          }}
+          tutor={tutor}
+        />
+      )}
     </div>
   );
 }
