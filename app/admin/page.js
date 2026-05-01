@@ -23,6 +23,7 @@ import {
   getRoleChangeRequests,
   approveRoleChange,
   rejectRoleChange,
+  getAllUsers,
   ADMIN_EMAILS,
 } from "@/lib/firebase";
 import { DEMO_STATUSES } from "@/lib/constants";
@@ -50,17 +51,21 @@ export default function AdminDashboard() {
   const [announcements, setAnnouncements] = useState([]);
   const [newAnnouncement, setNewAnnouncement] = useState({ title: "", message: "", target: "tutors" });
   const [isCreatingAnnouncement, setIsCreatingAnnouncement] = useState(false);
+  const [users, setUsers] = useState([]);
+  const [userSearch, setUserSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
 
   const fetchData = async () => {
     setDataLoading(true);
     try {
-      const [fetchedTutors, fetchedLeads, fetchedDemos, fetchedAlerts, fetchedAnnouncements, fetchedRoleRequests] = await Promise.all([
+      const [fetchedTutors, fetchedLeads, fetchedDemos, fetchedAlerts, fetchedAnnouncements, fetchedRoleRequests, fetchedUsers] = await Promise.all([
         getTutors(),
         getRequirements(true),
         getDemoRequests(),
         getAdminNotifications(),
         getAnnouncements(),
         getRoleChangeRequests(),
+        getAllUsers(),
       ]);
       setTutors(fetchedTutors);
       setLeads(fetchedLeads);
@@ -68,6 +73,7 @@ export default function AdminDashboard() {
       setAdminAlerts(fetchedAlerts);
       setAnnouncements(fetchedAnnouncements);
       setRoleRequests(fetchedRoleRequests);
+      setUsers(fetchedUsers);
     } catch (error) {
       console.error("Error fetching admin data:", error);
     }
@@ -307,6 +313,16 @@ export default function AdminDashboard() {
               }`}
             >
               🗺️ Assignments Map
+            </button>
+            <button
+              onClick={() => setActiveTab("users")}
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${
+                activeTab === "users"
+                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              👥 All Users ({users.length})
             </button>
           </div>
         </div>
@@ -925,6 +941,121 @@ export default function AdminDashboard() {
                       </table>
                     </div>
                   )}
+                </div>
+              )}
+
+              {/* ─── ALL USERS TAB ─── */}
+              {activeTab === "users" && (
+                <div className="p-6">
+                  <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 text-xl">
+                        👥
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-bold text-gray-900">Registered Users</h3>
+                        <p className="text-sm text-gray-500">Every student and tutor who has signed up.</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <select 
+                        value={roleFilter}
+                        onChange={(e) => setRoleFilter(e.target.value)}
+                        className="px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none"
+                      >
+                        <option value="all">All Roles</option>
+                        <option value="student">Students</option>
+                        <option value="tutor">Tutors</option>
+                      </select>
+                      <input 
+                        type="text" 
+                        value={userSearch} 
+                        onChange={(e) => setUserSearch(e.target.value)} 
+                        placeholder="Search by name or email..." 
+                        className="w-full sm:w-64 px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm text-gray-600">
+                      <thead className="bg-gray-50 text-gray-900 font-semibold border-b border-gray-100">
+                        <tr>
+                          <th className="px-6 py-4">Name</th>
+                          <th className="px-6 py-4">Contact Info</th>
+                          <th className="px-6 py-4">Role</th>
+                          <th className="px-6 py-4">Joined On</th>
+                          <th className="px-6 py-4 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {users
+                          .filter(u => {
+                            const matchesRole = roleFilter === "all" || u.role === roleFilter;
+                            const matchesSearch = !userSearch || 
+                              u.name?.toLowerCase().includes(userSearch.toLowerCase()) ||
+                              u.email?.toLowerCase().includes(userSearch.toLowerCase()) ||
+                              u.phone?.includes(userSearch);
+                            return matchesRole && matchesSearch;
+                          })
+                          .map((u) => (
+                            <tr key={u.id} className="hover:bg-gray-50/50">
+                              <td className="px-6 py-4">
+                                <div className="font-bold text-gray-900">{u.name || "N/A"}</div>
+                              </td>
+                              <td className="px-6 py-4 space-y-1">
+                                {u.email && (
+                                  <div className="flex items-center gap-2 text-xs font-mono text-gray-600">
+                                    <span className="text-gray-400">📧</span> {u.email}
+                                  </div>
+                                )}
+                                {u.phone && (
+                                  <div className="flex items-center gap-2 text-xs font-mono text-gray-600">
+                                    <span className="text-gray-400">📞</span> {u.phone}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="px-6 py-4">
+                                <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-widest ${
+                                  u.role === "tutor" ? "bg-orange-100 text-orange-700" : "bg-purple-100 text-purple-700"
+                                }`}>
+                                  {u.role || "student"}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 text-gray-400 text-xs">
+                                {u.createdAt ? formatDate(u.createdAt) : "Legacy"}
+                              </td>
+                              <td className="px-6 py-4 text-right">
+                                <div className="flex justify-end gap-2">
+                                  {u.email && (
+                                    <a href={`mailto:${u.email}`} className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors title='Email'">
+                                      📧
+                                    </a>
+                                  )}
+                                  {u.phone && (
+                                    <a href={`tel:${u.phone}`} className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors title='Call'">
+                                      📞
+                                    </a>
+                                  )}
+                                  {u.phone && (
+                                    <a href={`https://wa.me/${u.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors title='WhatsApp'">
+                                      💬
+                                    </a>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        {users.length === 0 && (
+                          <tr>
+                            <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
+                              No users found matching your filters.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
             </div>
