@@ -20,9 +20,43 @@ const poppins = Poppins({
 });
 
 export const metadata = {
-  title: `${SITE_NAME} - ${SITE_TAGLINE}`,
+  title: {
+    default: `${SITE_NAME} - ${SITE_TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
+  },
   description: SITE_DESCRIPTION,
   metadataBase: new URL(SITE_URL),
+  keywords: ["home tutors", "Jammu", "Srinagar", "education", "tuition", "TutorNestJK"],
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  openGraph: {
+    title: `${SITE_NAME} - ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    images: [
+      {
+        url: "/logo.png",
+        width: 800,
+        height: 600,
+        alt: SITE_NAME,
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} - ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    images: ["/logo.png"],
+  },
   robots: {
     index: true,
     follow: true,
@@ -35,28 +69,25 @@ export const metadata = {
     },
   },
   verification: {
-    // PASTE YOUR GOOGLE SEARCH CONSOLE VERIFICATION CODE HERE:
-    // 1. Go to https://search.google.com/search-console
-    // 2. Add your property (URL)
-    // 3. Choose "HTML tag" verification method
-    // 4. Copy the content value (e.g., "xxxx-xxxx-xxxx-xxxx") and paste it below:
     google: "0DFBDWgvMyv3RUENQRgAEtVG_qO9m32qV0eKLxwDE7Q",
   },
   category: "education",
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport = {
+  themeColor: "#2563eb",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${poppins.variable} h-full antialiased`}>
-      <head>
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="theme-color" content="#2563eb" />
-        <link rel="manifest" href="/manifest.webmanifest" />
-      </head>
       <body className="min-h-full flex flex-col font-sans">
         {/* Google Analytics - Replace G-XXXXXXXXXX with your Measurement ID */}
         <GoogleAnalytics gaId="G-5ZQFXNHWGF" />

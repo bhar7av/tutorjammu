@@ -11,7 +11,15 @@ import {
 } from "@/components/JsonLd";
 import { FadeInUp, StaggerChildren, StaggerItem } from "@/components/AnimatedSection";
 import Image from "next/image";
+import { SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION } from "@/lib/seo-constants";
 
+export const metadata = {
+  title: `${SITE_NAME} - ${SITE_TAGLINE}`,
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: SITE_URL,
+  },
+};
 
 export default function HomePage() {
   return (
