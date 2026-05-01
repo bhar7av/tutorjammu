@@ -55,21 +55,21 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
       await createDemoRequest({
         studentId: user.uid,
         studentName: userProfile?.name || user.displayName || "Student",
-        studentEmail: user.email,
+        studentEmail: user.email || "",
         studentPhone: userProfile?.phone || user.phoneNumber || "",
         tutorId: tutor.id,
-        tutorUserId: tutor.userId,
-        tutorName: tutor.name,
-        subject,
-        message: message.trim(),
-        area: tutor.area,
+        tutorUserId: tutor.userId || null,
+        tutorName: tutor.name || "Unknown",
+        subject: subject || "",
+        message: message ? message.trim() : "",
+        area: tutor.area || "",
       });
       
       // Notify Admin
       await createAdminNotification(
         "demo_request",
-        `New Demo Request: ${userProfile?.name || user.displayName || "Student"} requested a demo with ${tutor.name} for ${subject}.`,
-        { tutorId: tutor.id, studentId: user.uid, subject }
+        `New Demo Request: ${userProfile?.name || user.displayName || "Student"} requested a demo with ${tutor.name || "Unknown"} for ${subject}.`,
+        { tutorId: tutor.id, studentId: user.uid, subject: subject || "" }
       );
       
       setSuccess(true);
