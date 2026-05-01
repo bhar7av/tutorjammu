@@ -19,12 +19,6 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
     setMounted(true);
   }, []);
 
-  if (!isOpen || !mounted) return null;
-
-  const subjectsList = tutor.category === "skill" ? tutor.skills : tutor.subjects;
-  const allLabel = tutor.category === "skill" ? "All Skills" : "All Subjects";
-  const subjects = subjectsList ? [allLabel, ...subjectsList] : [];
-
   // Prevent background scroll when modal is open
   useEffect(() => {
     if (isOpen) {
@@ -34,6 +28,12 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
       document.body.style.overflow = "unset";
     };
   }, [isOpen]);
+
+  if (!isOpen || !mounted) return null;
+
+  const subjectsList = tutor.category === "skill" ? tutor.skills : tutor.subjects;
+  const allLabel = tutor.category === "skill" ? "All Skills" : "All Subjects";
+  const subjects = subjectsList ? [allLabel, ...subjectsList] : [];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
