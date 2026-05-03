@@ -6,6 +6,7 @@ import { useAuth } from "@/components/AuthContext";
 import { saveUserProfile } from "@/lib/firebase";
 import SuccessModal from "@/components/SuccessModal";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import PaymentModal from "@/components/PaymentModal";
 
 function ProfileForm() {
   const { user, userProfile, refreshProfile } = useAuth();
@@ -19,15 +20,33 @@ function ProfileForm() {
   const [reqLoading, setReqLoading] = useState(false);
   const [interestedCount, setInterestedCount] = useState(0);
   const [tutorData, setTutorData] = useState(null);
+  const [paymentModal, setPaymentModal] = useState({
+    isOpen: false,
+    amount: 0,
+    reqId: "",
+    type: "",
+    tutorName: "",
+  });
 
   const fetchRequirements = useCallback(async () => {
     setReqLoading(true);
     try {
-      const { getUserRequirements, getTutorByUserId, getRequirements } = await import("@/lib/firebase");
+      const { getUserRequirements, getStudentDemoRequests, getTutorByUserId, getRequirements } = await import("@/lib/firebase");
       
       if (userProfile?.role === "student") {
-        const data = await getUserRequirements(user.uid);
-        setRequirements(data);
+        const reqs = await getUserRequirements(user.uid);
+        const demos = await getStudentDemoRequests(user.uid);
+        
+        const combined = [
+          ...reqs.map(r => ({ ...r, _type: "lead" })),
+          ...demos.map(d => ({ ...d, _type: "demo" }))
+        ].sort((a, b) => {
+          if (!a.createdAt) return 1;
+          if (!b.createdAt) return -1;
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+        
+        setRequirements(combined);
       } else if (userProfile?.role === "tutor") {
         const tutor = await getTutorByUserId(user.uid);
         setTutorData(tutor);
@@ -58,14 +77,19 @@ function ProfileForm() {
     }
   }, [userProfile, user, fetchRequirements]);
 
-  const handleDeleteRequirement = async (reqId) => {
-    if (!confirm("Are you sure you want to delete this requirement?")) return;
+  const handleDeleteRequirement = async (reqId, type = "lead") => {
+    if (!confirm(`Are you sure you want to delete this ${type}?`)) return;
     try {
-      const { deleteRequirement } = await import("@/lib/firebase");
-      await deleteRequirement(reqId);
+      if (type === "demo") {
+        const { deleteDemoRequest } = await import("@/lib/firebase");
+        await deleteDemoRequest(reqId);
+      } else {
+        const { deleteRequirement } = await import("@/lib/firebase");
+        await deleteRequirement(reqId);
+      }
       setRequirements(requirements.filter(r => r.id !== reqId));
     } catch (err) {
-      alert("Failed to delete requirement.");
+      alert("Failed to delete.");
     }
   };
 
@@ -238,23 +262,30 @@ function ProfileForm() {
                       <div key={req.id} className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 hover:border-primary-light transition-all group">
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
+                            <div className="flex items-center gap-3 mb-2 flex-wrap">
+                              <span className="px-3 py-1 bg-purple-50 text-purple-600 text-[10px] font-bold uppercase rounded-full">
+                                {req._type === "demo" ? "Demo Request" : "Requirement"}
+                              </span>
                               <span className="px-3 py-1 bg-indigo-50 text-primary text-[10px] font-bold uppercase rounded-full">
                                 {req.subject}
                               </span>
-                              <span className="px-3 py-1 bg-orange-50 text-orange-600 text-[10px] font-bold uppercase rounded-full">
-                                Class {req.studentClass}
-                              </span>
+                              {req.studentClass && (
+                                <span className="px-3 py-1 bg-orange-50 text-orange-600 text-[10px] font-bold uppercase rounded-full">
+                                  Class {req.studentClass}
+                                </span>
+                              )}
                               <span className={`px-3 py-1 text-[10px] font-bold uppercase rounded-full ${
-                                req.status === "closed" ? "bg-red-50 text-red-600" : "bg-green-50 text-green-600"
+                                req.status === "closed" ? "bg-red-50 text-red-600" : 
+                                req.status === "assigned" ? "bg-green-50 text-green-600" :
+                                "bg-yellow-50 text-yellow-600"
                               }`}>
-                                {req.status === "closed" ? "Closed" : "Open"}
+                                {req.status === "closed" ? "Closed" : req.status === "assigned" ? "Assigned" : "Open/Pending"}
                               </span>
                             </div>
                             <h4 className="text-lg font-bold text-gray-900 group-hover:text-primary transition-colors">
-                              {req.title || `Tutor needed for ${req.subject}`}
+                              {req._type === "demo" ? `Demo with ${req.tutorName}` : (req.title || `Tutor needed for ${req.subject}`)}
                             </h4>
-                            <p className="text-sm text-gray-500 mt-1 line-clamp-2">{req.description}</p>
+                            <p className="text-sm text-gray-500 mt-1 line-clamp-2">{req.description || req.message || "No message provided."}</p>
                             <div className="flex items-center gap-4 mt-4 text-xs text-gray-400 font-medium">
                               <span className="flex items-center gap-1.5">
                                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
@@ -269,30 +300,64 @@ function ProfileForm() {
                                 {req.interestedTutors?.length || 0} Interested
                               </span>
                             </div>
+                            
+                            {/* Payment Section */}
+                            {req.status === "assigned" && req.monthlyFee && (
+                              <div className="mt-4 p-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-100 flex items-center justify-between gap-4 flex-wrap">
+                                <div>
+                                  <div className="text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-0.5">Assigned Tutor</div>
+                                  <div className="font-bold text-gray-900">{req.tutorName || "Tutor Assigned"}</div>
+                                  {req.nextDueDate && (
+                                    <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                                      <svg className="w-3.5 h-3.5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                      Next Due: <span className="font-semibold text-gray-800">{new Date(req.nextDueDate).toLocaleDateString()}</span>
+                                    </div>
+                                  )}
+                                </div>
+                                
+                                <button
+                                  onClick={() => setPaymentModal({
+                                    isOpen: true,
+                                    amount: req.monthlyFee,
+                                    reqId: req.id,
+                                    type: req._type,
+                                    tutorName: req.tutorName || "Tutor"
+                                  })}
+                                  className="px-5 py-2.5 bg-primary text-white text-sm font-bold rounded-xl hover:bg-primary-dark transition-all flex items-center gap-2 shadow-md shadow-primary/20"
+                                >
+                                  Pay ₹{req.monthlyFee}
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                </button>
+                              </div>
+                            )}
                           </div>
                           <div className="flex flex-col gap-2">
+                            {req._type === "lead" && (
+                              <>
+                                <button
+                                  onClick={() => handleToggleStatus(req.id, req.status)}
+                                  className={`p-2 rounded-lg transition-all ${
+                                    req.status === "closed" ? "text-green-500 hover:bg-green-50" : "text-gray-400 hover:text-red-500 hover:bg-red-50"
+                                  }`}
+                                  title={req.status === "closed" ? "Open Requirement" : "Close Requirement"}
+                                >
+                                  {req.status === "closed" ? (
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                  ) : (
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                  )}
+                                </button>
+                                <button
+                                  onClick={() => router.push(`/post-requirement?edit=${req.id}`)}
+                                  className="p-2 text-gray-400 hover:text-primary hover:bg-indigo-50 rounded-lg transition-all"
+                                  title="Edit Requirement"
+                                >
+                                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                </button>
+                              </>
+                            )}
                             <button
-                              onClick={() => handleToggleStatus(req.id, req.status)}
-                              className={`p-2 rounded-lg transition-all ${
-                                req.status === "closed" ? "text-green-500 hover:bg-green-50" : "text-gray-400 hover:text-red-500 hover:bg-red-50"
-                              }`}
-                              title={req.status === "closed" ? "Open Requirement" : "Close Requirement"}
-                            >
-                              {req.status === "closed" ? (
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                              ) : (
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                              )}
-                            </button>
-                            <button
-                              onClick={() => router.push(`/post-requirement?edit=${req.id}`)}
-                              className="p-2 text-gray-400 hover:text-primary hover:bg-indigo-50 rounded-lg transition-all"
-                              title="Edit Requirement"
-                            >
-                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                            </button>
-                            <button
-                              onClick={() => handleDeleteRequirement(req.id)}
+                              onClick={() => handleDeleteRequirement(req.id, req._type)}
                               className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
                               title="Delete Requirement"
                             >
@@ -360,8 +425,22 @@ function ProfileForm() {
       <SuccessModal
         isOpen={showSuccess}
         onClose={() => setShowSuccess(false)}
-        title="Profile Updated"
-        message="Your profile details have been successfully updated!"
+        title="Success!"
+        message="Your action was completed successfully."
+      />
+      
+      <PaymentModal
+        isOpen={paymentModal.isOpen}
+        amount={paymentModal.amount}
+        reqId={paymentModal.reqId}
+        type={paymentModal.type}
+        tutorName={paymentModal.tutorName}
+        onClose={() => setPaymentModal({ ...paymentModal, isOpen: false })}
+        onSuccess={() => {
+          setPaymentModal({ ...paymentModal, isOpen: false });
+          fetchRequirements();
+          setTimeout(() => alert("Payment successful! Your class has been unlocked."), 500);
+        }}
       />
     </div>
   );

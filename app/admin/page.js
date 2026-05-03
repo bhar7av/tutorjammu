@@ -50,6 +50,7 @@ export default function AdminDashboard() {
   const [expandedLead, setExpandedLead] = useState(null);
   const [interestedDetails, setInterestedDetails] = useState({});
   const [manualAssignState, setManualAssignState] = useState({});
+  const [manualFeeState, setManualFeeState] = useState({});
   const [mapSearch, setMapSearch] = useState("");
   const [announcements, setAnnouncements] = useState([]);
   const [newAnnouncement, setNewAnnouncement] = useState({ title: "", message: "", target: "tutors" });
@@ -99,6 +100,8 @@ export default function AdminDashboard() {
             return new Date(b.createdAt) - new Date(a.createdAt);
           });
           setDemoRequests(docs);
+        }, (error) => {
+          console.error("Error fetching demo requests:", error);
         });
 
         // Real-time listener for Admin Notifications (Alerts)
@@ -114,6 +117,8 @@ export default function AdminDashboard() {
             return new Date(b.createdAt) - new Date(a.createdAt);
           });
           setAdminAlerts(docs);
+        }, (error) => {
+          console.error("Error fetching admin alerts:", error);
         });
 
         return () => {
@@ -157,16 +162,16 @@ export default function AdminDashboard() {
     setDemoRequests(prev => prev.map(d => d.id === id ? { ...d, status: newStatus } : d));
   };
 
-  const handleAssignTutorToLead = async (leadId, tutorId) => {
-    if (confirm("Assign this tutor to the lead?")) {
-      await assignTutorToLead(leadId, tutorId);
+  const handleAssignTutorToLead = async (leadId, tutorId, fee = null) => {
+    if (confirm(`Assign this tutor to the lead${fee ? ` with a monthly fee of ₹${fee}` : ""}?`)) {
+      await assignTutorToLead(leadId, tutorId, fee);
       fetchData();
     }
   };
 
-  const handleAssignTutorToDemo = async (demoId, tutorId) => {
-    if (confirm("Assign this tutor to the demo request?")) {
-      await assignTutorToDemoRequest(demoId, tutorId);
+  const handleAssignTutorToDemo = async (demoId, tutorId, fee = null) => {
+    if (confirm(`Assign this tutor to the demo request${fee ? ` with a monthly fee of ₹${fee}` : ""}?`)) {
+      await assignTutorToDemoRequest(demoId, tutorId, fee);
       fetchData();
     }
   };
@@ -473,12 +478,21 @@ export default function AdminDashboard() {
                                     ))}
                                   </select>
                                   {demo.status !== "assigned" && (
-                                    <button 
-                                      onClick={() => handleAssignTutorToDemo(demo.id, demo.tutorUserId)}
-                                      className="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-colors text-center"
-                                    >
-                                      Confirm Assignment
-                                    </button>
+                                    <div className="flex flex-col gap-1 mt-1">
+                                      <input
+                                        type="number"
+                                        placeholder="Monthly Fee (₹)"
+                                        value={manualFeeState[demo.id] || ""}
+                                        onChange={(e) => setManualFeeState({ ...manualFeeState, [demo.id]: e.target.value })}
+                                        className="px-3 py-1.5 text-xs font-semibold border border-gray-200 rounded-lg bg-gray-50 focus:ring-2 focus:ring-primary w-full text-center mb-1"
+                                      />
+                                      <button 
+                                        onClick={() => handleAssignTutorToDemo(demo.id, demo.tutorUserId, manualFeeState[demo.id] ? parseInt(manualFeeState[demo.id], 10) : null)}
+                                        className="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-colors text-center w-full"
+                                      >
+                                        Confirm Assignment
+                                      </button>
+                                    </div>
                                   )}
                                   <button onClick={() => handleDeleteDemo(demo.id)} className="text-xs font-bold text-red-600 hover:text-red-700 px-3 py-2 text-center">
                                     Delete
@@ -558,12 +572,21 @@ export default function AdminDashboard() {
                                             <div className="text-xs text-gray-400 mt-0.5">{t.subjects?.join(", ")}</div>
                                           </div>
                                           {lead.status !== "assigned" && (
-                                            <button
-                                              onClick={() => handleAssignTutorToLead(lead.id, t.userId)}
-                                              className="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-colors shrink-0"
-                                            >
-                                              Assign
-                                            </button>
+                                            <div className="flex flex-col gap-1 items-end shrink-0">
+                                              <input
+                                                type="number"
+                                                placeholder="Fee (₹)"
+                                                value={manualFeeState[`${lead.id}_${t.userId}`] || ""}
+                                                onChange={(e) => setManualFeeState({ ...manualFeeState, [`${lead.id}_${t.userId}`]: e.target.value })}
+                                                className="px-2 py-1 text-xs border border-gray-200 rounded max-w-[80px]"
+                                              />
+                                              <button
+                                                onClick={() => handleAssignTutorToLead(lead.id, t.userId, manualFeeState[`${lead.id}_${t.userId}`] ? parseInt(manualFeeState[`${lead.id}_${t.userId}`], 10) : null)}
+                                                className="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-colors"
+                                              >
+                                                Assign
+                                              </button>
+                                            </div>
                                           )}
                                         </div>
                                       ))}
@@ -586,12 +609,21 @@ export default function AdminDashboard() {
                                     ))}
                                   </select>
                                   {manualAssignState[lead.id] && (
-                                    <button
-                                      onClick={() => handleAssignTutorToLead(lead.id, manualAssignState[lead.id])}
-                                      className="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-colors shrink-0"
-                                    >
-                                      Assign
-                                    </button>
+                                    <div className="flex items-center gap-2">
+                                      <input
+                                        type="number"
+                                        placeholder="Fee (₹)"
+                                        value={manualFeeState[`manual_${lead.id}`] || ""}
+                                        onChange={(e) => setManualFeeState({ ...manualFeeState, [`manual_${lead.id}`]: e.target.value })}
+                                        className="px-3 py-1.5 text-xs font-semibold border border-gray-200 rounded-lg bg-gray-50 focus:ring-2 focus:ring-primary w-24"
+                                      />
+                                      <button
+                                        onClick={() => handleAssignTutorToLead(lead.id, manualAssignState[lead.id], manualFeeState[`manual_${lead.id}`] ? parseInt(manualFeeState[`manual_${lead.id}`], 10) : null)}
+                                        className="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary-dark transition-colors shrink-0"
+                                      >
+                                        Assign
+                                      </button>
+                                    </div>
                                   )}
                                 </div>
                               )}

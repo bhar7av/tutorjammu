@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth, getUserProfile } from "@/lib/firebase";
+import { auth, getUserProfile, saveUserProfile } from "@/lib/firebase";
 
 const AuthContext = createContext({
   user: null,
@@ -23,7 +23,20 @@ export function AuthProvider({ children }) {
       if (firebaseUser) {
         setUser(firebaseUser);
         try {
-          const profile = await getUserProfile(firebaseUser.uid);
+          let profile = await getUserProfile(firebaseUser.uid);
+          
+          // Auto-create a default student profile if the user exists in Auth but not Firestore
+          // This handles edge cases where users drop off during the Google Signup role selection
+          if (!profile) {
+            const defaultProfile = {
+              name: firebaseUser.displayName || "Student",
+              email: firebaseUser.email || "",
+              role: "student",
+            };
+            await saveUserProfile(firebaseUser.uid, defaultProfile);
+            profile = { id: firebaseUser.uid, ...defaultProfile };
+          }
+          
           setUserProfile(profile);
         } catch {
           // Firebase might not be configured — set minimal profile
