@@ -12,6 +12,7 @@ import {
 import { FadeInUp, StaggerChildren, StaggerItem } from "@/components/AnimatedSection";
 import Image from "next/image";
 import { SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION } from "@/lib/seo-constants";
+import CompleteProfileBanner from "@/components/CompleteProfileBanner";
 
 export const metadata = {
   title: `${SITE_NAME} - ${SITE_TAGLINE}`,
@@ -28,6 +29,9 @@ export default function HomePage() {
       <JsonLd data={localBusinessSchema()} />
       <JsonLd data={websiteSchema()} />
       <JsonLd data={faqSchema(FAQ_DATA)} />
+
+      {/* ─── COMPLETE PROFILE BANNER ──────────────────────── */}
+      <CompleteProfileBanner />
 
       {/* ─── HERO ─────────────────────────────────────────── */}
       <section className="relative min-h-[85vh] flex items-center hero-gradient pt-8 md:pt-12">
