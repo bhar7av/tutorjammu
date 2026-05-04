@@ -1081,6 +1081,13 @@ export default function AdminDashboard() {
                                     <span className="text-gray-400">📞</span> {u.phone}
                                   </div>
                                 )}
+                                {(u.area || u.grade || u.subjectsOfInterest) && (
+                                  <div className="text-[10px] text-gray-500 mt-1 pl-6 border-l-2 border-gray-100">
+                                    {u.area && <div><span className="font-semibold">Area:</span> {u.area}</div>}
+                                    {u.grade && <div><span className="font-semibold">Grade:</span> {u.grade}</div>}
+                                    {u.subjectsOfInterest && <div className="truncate max-w-[200px]" title={u.subjectsOfInterest}><span className="font-semibold">Subjects:</span> {u.subjectsOfInterest}</div>}
+                                  </div>
+                                )}
                               </td>
                               <td className="px-6 py-4">
                                 <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-widest ${

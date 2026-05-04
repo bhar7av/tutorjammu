@@ -57,7 +57,7 @@ function SignUpForm() {
     setError("");
     try {
       await signUpWithEmail(form.email, form.password, form.name, role);
-      router.push(role === "tutor" ? "/become-tutor" : "/");
+      router.push(role === "tutor" ? "/become-tutor" : "/complete-profile");
     } catch (err) {
       console.error("Signup error:", err);
       const code = err?.code || "";
@@ -105,7 +105,7 @@ function SignUpForm() {
         email: pendingGoogleUser.email,
         role: selectedRole,
       });
-      router.push(selectedRole === "tutor" ? "/become-tutor" : "/");
+      router.push(selectedRole === "tutor" ? "/become-tutor" : "/complete-profile");
     } catch (err) {
       console.error("Profile save error:", err);
       setError("Failed to save profile. Please try again.");
