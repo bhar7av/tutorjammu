@@ -1,19 +1,21 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth, getUserProfile, saveUserProfile } from "@/lib/firebase";
 
 const AuthContext = createContext({
   user: null,
   userProfile: null,
   loading: true,
+  isBlocked: false,
 });
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [loading, setLoading] = useState(!!auth);
+  const [isBlocked, setIsBlocked] = useState(false);
 
   useEffect(() => {
     // If Firebase isn't configured, skip auth listening
@@ -21,12 +23,10 @@ export function AuthProvider({ children }) {
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
-        setUser(firebaseUser);
         try {
           let profile = await getUserProfile(firebaseUser.uid);
           
           // Auto-create a default student profile if the user exists in Auth but not Firestore
-          // This handles edge cases where users drop off during the Google Signup role selection
           if (!profile) {
             const defaultProfile = {
               name: firebaseUser.displayName || "Student",
@@ -36,10 +36,23 @@ export function AuthProvider({ children }) {
             await saveUserProfile(firebaseUser.uid, defaultProfile);
             profile = { id: firebaseUser.uid, ...defaultProfile };
           }
-          
+
+          // ── Block check ──
+          if (profile?.blocked === true) {
+            setIsBlocked(true);
+            setUser(null);
+            setUserProfile(null);
+            await signOut(auth);
+            setLoading(false);
+            return;
+          }
+
+          setIsBlocked(false);
+          setUser(firebaseUser);
           setUserProfile(profile);
         } catch {
           // Firebase might not be configured — set minimal profile
+          setUser(firebaseUser);
           setUserProfile({
             name: firebaseUser.displayName || firebaseUser.email,
             email: firebaseUser.email,
@@ -69,8 +82,19 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, userProfile, loading, refreshProfile }}>
-      {children}
+    <AuthContext.Provider value={{ user, userProfile, loading, refreshProfile, isBlocked }}>
+      {isBlocked ? (
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+          <div className="max-w-md w-full text-center bg-white rounded-3xl shadow-xl p-10 border border-red-100">
+            <div className="text-6xl mb-4">🚫</div>
+            <h1 className="text-2xl font-black text-gray-900 mb-2">Account Blocked</h1>
+            <p className="text-gray-500 text-sm leading-relaxed">
+              Your account has been blocked by the administrator. 
+              Please contact <strong>TutorNest support</strong> if you believe this is a mistake.
+            </p>
+          </div>
+        </div>
+      ) : children}
     </AuthContext.Provider>
   );
 }

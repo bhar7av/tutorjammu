@@ -20,6 +20,7 @@ function ProfileForm() {
   const [reqLoading, setReqLoading] = useState(false);
   const [interestedCount, setInterestedCount] = useState(0);
   const [tutorData, setTutorData] = useState(null);
+  const [directAssignments, setDirectAssignments] = useState([]);
   const [paymentModal, setPaymentModal] = useState({
     isOpen: false,
     amount: 0,
@@ -31,7 +32,7 @@ function ProfileForm() {
   const fetchRequirements = useCallback(async () => {
     setReqLoading(true);
     try {
-      const { getUserRequirements, getStudentDemoRequests, getTutorByUserId, getRequirements } = await import("@/lib/firebase");
+      const { getUserRequirements, getStudentDemoRequests } = await import("@/lib/firebase");
       
       if (userProfile?.role === "student") {
         const reqs = await getUserRequirements(user.uid);
@@ -48,13 +49,18 @@ function ProfileForm() {
         
         setRequirements(combined);
       } else if (userProfile?.role === "tutor") {
+        const { getTutorByUserId, getRequirements, getTutorDirectAssignments } = await import("@/lib/firebase");
         const tutor = await getTutorByUserId(user.uid);
         setTutorData(tutor);
-        
+
         // Get count of interested leads
         const allLeads = await getRequirements(true);
         const myInterest = allLeads.filter(l => l.interestedTutors?.includes(user.uid));
         setInterestedCount(myInterest.length);
+
+        // Get direct assignments assigned to this tutor
+        const myAssignments = await getTutorDirectAssignments(user.uid);
+        setDirectAssignments(myAssignments);
       }
     } catch (err) {
       console.error("Failed to fetch profile data:", err);
@@ -454,6 +460,90 @@ function ProfileForm() {
                       <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
                     </svg>
                     Your Profile is Verified
+                  </div>
+                )}
+
+                {/* Assigned Students Section */}
+                {directAssignments.length > 0 && (
+                  <div className="mt-8 text-left">
+                    <h3 className="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
+                      <span className="w-8 h-8 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center text-base">🎓</span>
+                      My Assigned Students
+                    </h3>
+                    <div className="space-y-4">
+                      {directAssignments.map(a => (
+                        <div key={a.id} className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
+                          {/* Student Info */}
+                          <div className="p-5 border-b border-gray-50">
+                            <div className="flex items-center gap-4">
+                              <div className="w-12 h-12 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-black text-xl shrink-0">
+                                {a.studentName?.[0]?.toUpperCase() || "S"}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="font-black text-gray-900 text-lg">{a.studentName}</div>
+                                <div className="text-sm text-gray-500">{a.studentEmail}</div>
+                                {a.studentPhone && (
+                                  <div className="text-sm text-gray-500 font-mono">{a.studentPhone}</div>
+                                )}
+                              </div>
+                              <div className="shrink-0 text-right">
+                                {a.monthlyFee && (
+                                  <div className="text-lg font-black text-green-600">₹{a.monthlyFee}<span className="text-xs font-bold text-gray-400">/mo</span></div>
+                                )}
+                                <div className="text-xs text-gray-400 mt-0.5">Since {a.createdAt ? new Date(a.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "N/A"}</div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Teaching Plan */}
+                          <div className="p-5">
+                            {(a.daysPerWeek || a.timing || a.scheduleDays || a.planNotes || a.planSubjects) ? (
+                              <>
+                                <div className="text-xs font-black text-blue-600 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                                  <span>📋</span> Teaching Plan
+                                </div>
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                                  {a.daysPerWeek && (
+                                    <div className="bg-blue-50 rounded-xl p-3">
+                                      <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Days / Week</div>
+                                      <div className="text-base font-black text-gray-900">{a.daysPerWeek} <span className="text-xs font-bold text-gray-500">days</span></div>
+                                    </div>
+                                  )}
+                                  {a.scheduleDays && (
+                                    <div className="bg-blue-50 rounded-xl p-3">
+                                      <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Schedule</div>
+                                      <div className="text-sm font-bold text-gray-900">{a.scheduleDays}</div>
+                                    </div>
+                                  )}
+                                  {a.timing && (
+                                    <div className="bg-blue-50 rounded-xl p-3">
+                                      <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Timing</div>
+                                      <div className="text-sm font-bold text-gray-900">{a.timing}</div>
+                                    </div>
+                                  )}
+                                  {a.planSubjects && (
+                                    <div className="bg-blue-50 rounded-xl p-3">
+                                      <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Subjects</div>
+                                      <div className="text-sm font-bold text-gray-900">{a.planSubjects}</div>
+                                    </div>
+                                  )}
+                                </div>
+                                {a.planNotes && (
+                                  <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-3">
+                                    <div className="text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-1">📝 Notes from Admin</div>
+                                    <div className="text-sm text-gray-700">{a.planNotes}</div>
+                                  </div>
+                                )}
+                              </>
+                            ) : (
+                              <div className="text-center py-4 text-sm text-gray-400 italic">
+                                📋 No teaching plan set yet. The admin will update this soon.
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>

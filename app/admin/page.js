@@ -24,6 +24,12 @@ import {
   approveRoleChange,
   rejectRoleChange,
   getAllUsers,
+  adminCreateAssignment,
+  getAdminAssignments,
+  deleteAdminAssignment,
+  updateAdminAssignment,
+  blockUser,
+  unblockUser,
   ADMIN_EMAILS,
   db,
   collection,
@@ -59,21 +65,42 @@ export default function AdminDashboard() {
   const [userSearch, setUserSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
 
+  // Direct assignment state
+  const [adminAssignments, setAdminAssignments] = useState([]);
+  const [directStudent, setDirectStudent] = useState(null);
+  const [directTutor, setDirectTutor] = useState(null);
+  const [directForm, setDirectForm] = useState({ subject: "", monthlyFee: "", notes: "" });
+  const [directLoading, setDirectLoading] = useState(false);
+  const [directSuccess, setDirectSuccess] = useState("");
+  const [directStudentSearch, setDirectStudentSearch] = useState("");
+  const [directTutorSearch, setDirectTutorSearch] = useState("");
+
+  // Expanded row state
+  const [expandedTutorId, setExpandedTutorId] = useState(null);
+  const [expandedStudentId, setExpandedStudentId] = useState(null);
+
+  // Plan editing state
+  const [editingPlanId, setEditingPlanId] = useState(null);
+  const [planForm, setPlanForm] = useState({ daysPerWeek: "", scheduleDays: "", timing: "", planSubjects: "", planNotes: "" });
+  const [planSaving, setPlanSaving] = useState(false);
+
   const fetchData = async () => {
     setDataLoading(true);
     try {
-      const [fetchedTutors, fetchedLeads, fetchedAnnouncements, fetchedRoleRequests, fetchedUsers] = await Promise.all([
+      const [fetchedTutors, fetchedLeads, fetchedAnnouncements, fetchedRoleRequests, fetchedUsers, fetchedAdminAssignments] = await Promise.all([
         getTutors(),
         getRequirements(true),
         getAnnouncements(),
         getRoleChangeRequests(),
         getAllUsers(),
+        getAdminAssignments(),
       ]);
       setTutors(fetchedTutors);
       setLeads(fetchedLeads);
       setAnnouncements(fetchedAnnouncements);
       setRoleRequests(fetchedRoleRequests);
       setUsers(fetchedUsers);
+      setAdminAssignments(fetchedAdminAssignments);
     } catch (error) {
       console.error("Error fetching admin data:", error);
     }
@@ -237,6 +264,104 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleDirectAssign = async () => {
+    if (!directStudent || !directTutor) return;
+    if (!directForm.subject.trim()) {
+      alert("Please enter a subject.");
+      return;
+    }
+    setDirectLoading(true);
+    setDirectSuccess("");
+    try {
+      const tutor = tutors.find(t => t.id === directTutor);
+      const student = users.find(u => u.id === directStudent);
+      await adminCreateAssignment({
+        studentId: student.id,
+        studentName: student.name || "Unknown Student",
+        studentEmail: student.email || "",
+        studentPhone: student.phone || "",
+        tutorId: tutor.id,
+        tutorUserId: tutor.userId || "",
+        tutorName: tutor.name || "Unknown Tutor",
+        tutorPhone: tutor.phone || "",
+        subject: directForm.subject.trim(),
+        monthlyFee: directForm.monthlyFee ? parseInt(directForm.monthlyFee, 10) : null,
+        notes: directForm.notes.trim(),
+        source: "direct",
+      });
+      setDirectSuccess(`✅ Successfully assigned ${tutor.name} to ${student.name} for ${directForm.subject}!`);
+      setDirectForm({ subject: "", monthlyFee: "", notes: "" });
+      setDirectStudent(null);
+      setDirectTutor(null);
+      fetchData();
+    } catch (err) {
+      console.error(err);
+      alert("Failed to create assignment. Please try again.");
+    }
+    setDirectLoading(false);
+  };
+
+  const handleDeleteDirectAssignment = async (id) => {
+    if (!confirm("Delete this direct assignment?")) return;
+    try {
+      await deleteAdminAssignment(id);
+      setAdminAssignments(prev => prev.filter(a => a.id !== id));
+    } catch (err) {
+      alert("Failed to delete assignment.");
+    }
+  };
+
+  const handleEditPlan = (assignment) => {
+    if (editingPlanId === assignment.id) {
+      setEditingPlanId(null);
+      return;
+    }
+    setPlanForm({
+      daysPerWeek: assignment.daysPerWeek || "",
+      scheduleDays: assignment.scheduleDays || "",
+      timing: assignment.timing || "",
+      planSubjects: assignment.planSubjects || assignment.subject || "",
+      planNotes: assignment.planNotes || "",
+    });
+    setEditingPlanId(assignment.id);
+  };
+
+  const handleSavePlan = async (id) => {
+    setPlanSaving(true);
+    try {
+      await updateAdminAssignment(id, {
+        daysPerWeek: planForm.daysPerWeek,
+        scheduleDays: planForm.scheduleDays,
+        timing: planForm.timing,
+        planSubjects: planForm.planSubjects,
+        planNotes: planForm.planNotes,
+      });
+      setAdminAssignments(prev => prev.map(a => a.id === id ? { ...a, ...planForm } : a));
+      setEditingPlanId(null);
+    } catch (err) {
+      alert("Failed to save plan.");
+    }
+    setPlanSaving(false);
+  };
+
+  const handleBlockUser = async (userId, currentlyBlocked) => {
+    const action = currentlyBlocked ? "unblock" : "block";
+    if (!confirm(`Are you sure you want to ${action} this user?`)) return;
+    try {
+      if (currentlyBlocked) {
+        await unblockUser(userId);
+      } else {
+        await blockUser(userId);
+      }
+      // Refresh users list to reflect new block status
+      setUsers(prev => prev.map(u => u.userId === userId || u.id === userId ? { ...u, blocked: !currentlyBlocked } : u));
+      setTutors(prev => prev.map(t => t.userId === userId ? { ...t, blocked: !currentlyBlocked } : t));
+    } catch (err) {
+      alert(`Failed to ${action} user.`);
+    }
+  };
+
+
   if (authLoading || (user && !ADMIN_EMAILS.includes(user.email))) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -373,17 +498,33 @@ export default function AdminDashboard() {
             >
               🎓 Students ({users.filter(u => u.role === "student").length})
             </button>
+            <button
+              onClick={() => setActiveTab("direct-assign")}
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${
+                activeTab === "direct-assign"
+                  ? "bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md shadow-rose-200"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              🔗 Direct Assign
+              {adminAssignments.length > 0 && (
+                <span className="ml-1 px-1.5 py-0.5 bg-white/30 text-white text-[9px] font-black rounded-full">
+                  {adminAssignments.length}
+                </span>
+              )}
+            </button>
           </div>
         </div>
 
         {/* Stats Summary Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 mb-8">
           {[
             { label: "Demo Requests", value: demoRequests.length, icon: "📝", color: "purple" },
             { label: "Pending Demos", value: pendingDemos, icon: "⏳", color: "yellow" },
             { label: "Total Leads", value: leads.length, icon: "📢", color: "blue" },
             { label: "Total Tutors", value: tutors.length, icon: "👨‍🏫", color: "green" },
             { label: "Verified Tutors", value: tutors.filter(t => t.isVerified).length, icon: "✅", color: "emerald" },
+            { label: "Direct Assigned", value: adminAssignments.length, icon: "🔗", color: "rose" },
           ].map((stat) => (
             <div key={stat.label} className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
               <div className="text-2xl mb-1">{stat.icon}</div>
@@ -653,48 +794,143 @@ export default function AdminDashboard() {
 
               {/* ─── TUTORS TAB ─── */}
               {activeTab === "tutors" && (
-                <table className="w-full text-left text-sm text-gray-600">
-                  <thead className="bg-gray-50 text-gray-900 font-semibold border-b border-gray-100">
-                    <tr>
-                      <th className="px-6 py-4">Name</th>
-                      <th className="px-6 py-4">Phone</th>
-                      <th className="px-6 py-4">Area &amp; Subjects</th>
-                      <th className="px-6 py-4 text-center">Verified</th>
-                      <th className="px-6 py-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {tutors.map((tutor) => (
-                      <tr key={tutor.id} className="hover:bg-gray-50/50">
-                        <td className="px-6 py-4 font-medium text-gray-900">{tutor.name}</td>
-                        <td className="px-6 py-4">{tutor.phone}</td>
-                        <td className="px-6 py-4">
-                          <div><span className="font-medium text-primary-dark">{tutor.area}</span></div>
-                          <div className="text-xs mt-1 text-gray-500">{tutor.subjects?.join(", ")}</div>
-                        </td>
-                        <td className="px-6 py-4 text-center">
-                          {tutor.isVerified ? (
-                            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-100 text-green-600">✓</span>
-                          ) : (
-                            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-gray-400">-</span>
+                <div className="divide-y divide-gray-100">
+                  <div className="px-6 py-3 bg-gray-50 flex items-center gap-3">
+                    <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">{tutors.length} Tutors</span>
+                    <span className="text-xs text-gray-400">• Click any row to expand full profile</span>
+                  </div>
+                  {tutors.map((tutor) => (
+                    <div key={tutor.id} className="hover:bg-gray-50/50 transition-colors">
+                      {/* Collapsed Row */}
+                      <div
+                        className="px-6 py-4 flex items-center justify-between gap-4 cursor-pointer"
+                        onClick={() => setExpandedTutorId(expandedTutorId === tutor.id ? null : tutor.id)}
+                      >
+                        <div className="flex items-center gap-4 flex-1 min-w-0">
+                          <div className="w-10 h-10 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-black text-lg shrink-0">
+                            {tutor.name?.[0]?.toUpperCase() || "T"}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-bold text-gray-900 flex items-center gap-2">
+                              {tutor.name}
+                              {tutor.isVerified && <span className="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-black">✓ Verified</span>}
+                              {!tutor.isVerified && <span className="text-[10px] bg-gray-100 text-gray-400 px-2 py-0.5 rounded-full font-black">Unverified</span>}
+                            </div>
+                            <div className="text-xs text-gray-500 mt-0.5 truncate">{tutor.phone} {tutor.area ? `• ${tutor.area}` : ""}</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          {tutor.rating && (
+                            <span className="flex items-center gap-1 text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg">
+                              ⭐ {tutor.rating} ({tutor.ratingCount || 0})
+                            </span>
                           )}
-                        </td>
-                        <td className="px-6 py-4 text-right space-x-3">
-                          <button onClick={() => handleVerify(tutor.id, tutor.isVerified)}
-                            className={`text-xs font-bold ${tutor.isVerified ? "text-orange-600 hover:text-orange-700" : "text-primary hover:text-primary-dark"}`}>
-                            {tutor.isVerified ? "Unverify" : "Verify"}
-                          </button>
-                          <button onClick={() => handleDeleteTutor(tutor.id)} className="text-xs font-bold text-red-600 hover:text-red-700">
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                    {tutors.length === 0 && (
-                      <tr><td colSpan="5" className="px-6 py-8 text-center text-gray-500">No tutors found.</td></tr>
-                    )}
-                  </tbody>
-                </table>
+                          <span className="text-xs text-gray-400">{tutor.subjects?.slice(0, 2).join(", ")}{tutor.subjects?.length > 2 ? " ..." : ""}</span>
+                          <svg className={`w-4 h-4 text-gray-400 transition-transform ${expandedTutorId === tutor.id ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                      </div>
+
+                      {/* Expanded Detail Card */}
+                      {expandedTutorId === tutor.id && (
+                        <div className="mx-4 mb-4 p-5 bg-orange-50/50 border border-orange-100 rounded-2xl">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                            <div className="bg-white rounded-xl p-3 border border-orange-100">
+                              <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">📞 Phone</div>
+                              <div className="text-sm font-semibold text-gray-900 font-mono">{tutor.phone || "—"}</div>
+                            </div>
+                            <div className="bg-white rounded-xl p-3 border border-orange-100">
+                              <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">📍 Area / Address</div>
+                              <div className="text-sm font-semibold text-gray-900">{tutor.area || "—"}</div>
+                              {tutor.address && <div className="text-xs text-gray-400 mt-0.5">{tutor.address}</div>}
+                            </div>
+                            <div className="bg-white rounded-xl p-3 border border-orange-100">
+                              <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">🎓 Teaching Mode</div>
+                              <div className="text-sm font-semibold text-gray-900">{tutor.mode || "—"}</div>
+                            </div>
+                            <div className="bg-white rounded-xl p-3 border border-orange-100">
+                              <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">📚 Subjects</div>
+                              <div className="text-sm font-semibold text-gray-900">{tutor.subjects?.join(", ") || "—"}</div>
+                            </div>
+                            <div className="bg-white rounded-xl p-3 border border-orange-100">
+                              <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">🏫 Classes</div>
+                              <div className="text-sm font-semibold text-gray-900">{tutor.classes?.join(", ") || "—"}</div>
+                            </div>
+                            <div className="bg-white rounded-xl p-3 border border-orange-100">
+                              <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">🏆 Experience</div>
+                              <div className="text-sm font-semibold text-gray-900">{tutor.experience ? `${tutor.experience} years` : "—"}</div>
+                            </div>
+                            {tutor.qualification && (
+                              <div className="bg-white rounded-xl p-3 border border-orange-100">
+                                <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">🎖️ Qualification</div>
+                                <div className="text-sm font-semibold text-gray-900">{tutor.qualification}</div>
+                              </div>
+                            )}
+                            {tutor.email && (
+                              <div className="bg-white rounded-xl p-3 border border-orange-100">
+                                <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">📧 Email</div>
+                                <div className="text-sm font-semibold text-gray-900 truncate">{tutor.email}</div>
+                              </div>
+                            )}
+                            <div className="bg-white rounded-xl p-3 border border-orange-100">
+                              <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">⭐ Rating</div>
+                              <div className="text-sm font-semibold text-gray-900">
+                                {tutor.rating ? `${tutor.rating}/5 (${tutor.ratingCount || 0} reviews)` : "No ratings yet"}
+                              </div>
+                            </div>
+                          </div>
+                          {tutor.bio && (
+                            <div className="bg-white rounded-xl p-3 border border-orange-100 mb-4">
+                              <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">📝 Bio</div>
+                              <div className="text-sm text-gray-700">{tutor.bio}</div>
+                            </div>
+                          )}
+                          <div className="flex items-center gap-3 flex-wrap">
+                            <button
+                              onClick={() => { setDirectTutor(tutor.id); setActiveTab("direct-assign"); }}
+                              className="px-4 py-2 bg-rose-500 text-white text-xs font-bold rounded-lg hover:bg-rose-600 transition-colors"
+                            >
+                              🔗 Assign to Student
+                            </button>
+                            <button onClick={() => handleVerify(tutor.id, tutor.isVerified)}
+                              className={`px-4 py-2 text-xs font-bold rounded-lg transition-colors ${
+                                tutor.isVerified
+                                  ? "bg-orange-100 text-orange-700 hover:bg-orange-200"
+                                  : "bg-green-100 text-green-700 hover:bg-green-200"
+                              }`}>
+                              {tutor.isVerified ? "Unverify" : "✓ Verify"}
+                            </button>
+                            <a href={`tel:${tutor.phone}`} className="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg hover:bg-gray-200 transition-colors">
+                              📞 Call
+                            </a>
+                            {tutor.phone && (
+                              <a href={`https://wa.me/${tutor.phone?.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-green-50 text-green-700 text-xs font-bold rounded-lg hover:bg-green-100 transition-colors">
+                                💬 WhatsApp
+                              </a>
+                            )}
+                            <button onClick={() => handleDeleteTutor(tutor.id)} className="px-4 py-2 bg-red-50 text-red-600 text-xs font-bold rounded-lg hover:bg-red-100 transition-colors">
+                              🗑️ Delete
+                            </button>
+                            <button
+                              onClick={() => handleBlockUser(tutor.userId, tutor.blocked)}
+                              className={`px-4 py-2 text-xs font-bold rounded-lg transition-colors ${
+                                tutor.blocked
+                                  ? "bg-green-50 text-green-700 hover:bg-green-100"
+                                  : "bg-red-50 text-red-700 hover:bg-red-100"
+                              }`}
+                            >
+                              {tutor.blocked ? "✅ Unblock" : "🚫 Block"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  {tutors.length === 0 && (
+                    <div className="px-6 py-8 text-center text-gray-500">No tutors found.</div>
+                  )}
+                </div>
               )}
 
               {/* ─── ASSIGNMENTS MAP TAB ─── */}
@@ -750,6 +986,9 @@ export default function AdminDashboard() {
                             <div className="text-[10px] font-black text-green-600 uppercase tracking-widest mb-1">Assigned Tutor</div>
                             <div className="font-bold text-gray-900">{tutor?.name || "Unknown"}</div>
                             <div className="text-xs text-gray-500">{tutor?.phone || "No phone"} • {tutor?.area || ""}</div>
+                            <div className="text-[10px] font-bold text-green-500 mt-1.5 flex items-center gap-1">
+                              📅 Assigned on: {lead.updatedAt ? formatDate(lead.updatedAt) : lead.createdAt ? formatDate(lead.createdAt) : "N/A"}
+                            </div>
                           </div>
                         </div>
                       );
@@ -783,17 +1022,61 @@ export default function AdminDashboard() {
                             <div className="text-[10px] font-black text-green-600 uppercase tracking-widest mb-1">Assigned Tutor</div>
                             <div className="font-bold text-gray-900">{tutor?.name || demo.tutorName}</div>
                             <div className="text-xs text-gray-500">{tutor?.phone || "No phone"} • {tutor?.area || ""}</div>
+                            <div className="text-[10px] font-bold text-green-500 mt-1.5 flex items-center gap-1">
+                              📅 Assigned on: {demo.updatedAt ? formatDate(demo.updatedAt) : demo.createdAt ? formatDate(demo.createdAt) : "N/A"}
+                            </div>
                           </div>
                         </div>
                       );
                     })}
 
                     {leads.filter(l => l.status === "assigned").length === 0 && 
-                     demoRequests.filter(d => d.status === "assigned").length === 0 && (
+                     demoRequests.filter(d => d.status === "assigned").length === 0 &&
+                     adminAssignments.length === 0 && (
                       <div className="text-center py-12 text-gray-500">
                         No tutors have been assigned to students yet.
                       </div>
                     )}
+
+                    {/* Direct admin assignments */}
+                    {adminAssignments.filter(a => {
+                      if (!mapSearch) return true;
+                      const s = mapSearch.toLowerCase();
+                      return a.studentName?.toLowerCase().includes(s) || a.tutorName?.toLowerCase().includes(s);
+                    }).map(a => (
+                      <div key={`direct-${a.id}`} className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 bg-rose-50/60 border border-rose-100 rounded-2xl">
+                        <div className="shrink-0">
+                          <span className="text-[10px] font-black bg-rose-100 text-rose-600 px-2 py-1 rounded-full uppercase tracking-widest">🔗 Direct</span>
+                        </div>
+                        <div className="flex-1 bg-white p-4 rounded-xl border border-rose-100 shadow-sm">
+                          <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Student</div>
+                          <div className="font-bold text-gray-900">{a.studentName}</div>
+                          <div className="text-xs text-gray-500">{a.studentEmail} {a.studentPhone ? `• ${a.studentPhone}` : ""}</div>
+                        </div>
+                        <div className="flex flex-col items-center shrink-0">
+                          <span className="text-xs font-bold text-rose-700 bg-rose-100 px-3 py-1 rounded-full mb-1">{a.subject}</span>
+                          {a.monthlyFee && <span className="text-[10px] font-bold text-green-700 bg-green-50 px-2 py-0.5 rounded-full">₹{a.monthlyFee}/mo</span>}
+                          <svg className="w-5 h-5 text-rose-400 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                          </svg>
+                        </div>
+                        <div className="flex-1 bg-rose-50 p-4 rounded-xl border border-rose-100 shadow-sm">
+                          <div className="text-[10px] font-black text-rose-600 uppercase tracking-widest mb-1">Assigned Tutor</div>
+                          <div className="font-bold text-gray-900">{a.tutorName}</div>
+                          <div className="text-xs text-gray-500">{a.tutorPhone || "No phone"}</div>
+                          {a.notes && <div className="text-xs text-gray-400 mt-1 italic">"{a.notes}"</div>}
+                          <div className="text-[10px] font-bold text-rose-500 mt-1.5 flex items-center gap-1">
+                            📅 Assigned on: {a.createdAt ? formatDate(a.createdAt) : "N/A"}
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteDirectAssignment(a.id)}
+                          className="px-3 py-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors shrink-0"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -1142,11 +1425,9 @@ export default function AdminDashboard() {
                   </div>
                 </div>
               )}
-            </div>
-          )}
 
-          {/* Students Tab */}
-          {activeTab === "students" && (
+              {/* Students Tab */}
+              {activeTab === "students" && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
               <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
                 <div className="p-6 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50/50">
@@ -1154,100 +1435,283 @@ export default function AdminDashboard() {
                     <h3 className="text-xl font-bold text-gray-900">🎓 Student Directory</h3>
                     <p className="text-sm text-gray-500 mt-1">Manage and view all registered students</p>
                   </div>
-                  <div className="flex gap-2">
-                    <input 
-                      type="text" 
-                      placeholder="Search name, email, phone..." 
-                      value={userSearch}
-                      onChange={(e) => setUserSearch(e.target.value)}
-                      className="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none min-w-[250px]"
-                    />
-                  </div>
+                  <input 
+                    type="text" placeholder="Search name, email, phone..." 
+                    value={userSearch} onChange={(e) => setUserSearch(e.target.value)}
+                    className="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none min-w-[250px]"
+                  />
                 </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-left">
-                    <thead className="text-xs text-gray-400 uppercase bg-gray-50/50 font-bold tracking-wider">
-                      <tr>
-                        <th className="px-6 py-4">Name</th>
-                        <th className="px-6 py-4">Contact Info</th>
-                        <th className="px-6 py-4">Joined On</th>
-                        <th className="px-6 py-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {users
-                        .filter(u => u.role === "student")
-                        .filter(u => {
-                          const matchesSearch = !userSearch || 
-                            u.name?.toLowerCase().includes(userSearch.toLowerCase()) ||
-                            u.email?.toLowerCase().includes(userSearch.toLowerCase()) ||
-                            u.phone?.includes(userSearch);
-                          return matchesSearch;
-                        })
-                        .map((u) => (
-                          <tr key={u.id} className="hover:bg-gray-50/50">
-                            <td className="px-6 py-4">
+                <div className="divide-y divide-gray-100">
+                  <div className="px-6 py-2 bg-gray-50">
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Click any row to expand full profile</span>
+                  </div>
+                  {users
+                    .filter(u => u.role === "student")
+                    .filter(u => { const s = userSearch.toLowerCase(); return !userSearch || u.name?.toLowerCase().includes(s) || u.email?.toLowerCase().includes(s) || u.phone?.includes(userSearch); })
+                    .map((u) => (
+                      <div key={u.id} className="hover:bg-gray-50/50 transition-colors">
+                        <div className="px-6 py-4 flex items-center justify-between gap-4 cursor-pointer" onClick={() => setExpandedStudentId(expandedStudentId === u.id ? null : u.id)}>
+                          <div className="flex items-center gap-4 flex-1 min-w-0">
+                            <div className="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-black text-lg shrink-0">{u.name?.[0]?.toUpperCase() || "S"}</div>
+                            <div className="min-w-0">
                               <div className="font-bold text-gray-900">{u.name || "N/A"}</div>
-                            </td>
-                            <td className="px-6 py-4 space-y-1">
-                              {u.email && (
-                                <div className="flex items-center gap-2 text-xs font-mono text-gray-600">
-                                  <span className="text-gray-400">📧</span> {u.email}
-                                </div>
-                              )}
-                              {u.phone && (
-                                <div className="flex items-center gap-2 text-xs font-mono text-gray-600">
-                                  <span className="text-gray-400">📞</span> {u.phone}
-                                </div>
-                              )}
-                              {(u.area || u.grade || u.subjectsOfInterest) && (
-                                <div className="text-[10px] text-gray-500 mt-1 pl-6 border-l-2 border-gray-100">
-                                  {u.area && <div><span className="font-semibold">Area:</span> {u.area}</div>}
-                                  {u.grade && <div><span className="font-semibold">Grade:</span> {u.grade}</div>}
-                                  {u.subjectsOfInterest && <div className="truncate max-w-[200px]" title={u.subjectsOfInterest}><span className="font-semibold">Subjects:</span> {u.subjectsOfInterest}</div>}
-                                </div>
-                              )}
-                            </td>
-                            <td className="px-6 py-4 text-gray-400 text-xs">
-                              {u.createdAt ? formatDate(u.createdAt) : "Legacy"}
-                            </td>
-                            <td className="px-6 py-4 text-right">
-                              <div className="flex justify-end gap-2">
-                                {u.email && (
-                                  <a href={`mailto:${u.email}`} className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors title='Email'">
-                                    📧
-                                  </a>
-                                )}
-                                {u.phone && (
-                                  <a href={`tel:${u.phone}`} className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors title='Call'">
-                                    📞
-                                  </a>
-                                )}
-                                {u.phone && (
-                                  <a href={`https://wa.me/${u.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors title='WhatsApp'">
-                                    💬
-                                  </a>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      {users.filter(u => u.role === "student").length === 0 && (
-                        <tr>
-                          <td colSpan="4" className="px-6 py-12 text-center text-gray-500">
-                            No students found matching your filters.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+                              <div className="text-xs text-gray-500 truncate">{u.email} {u.phone ? `• ${u.phone}` : ""}</div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 shrink-0">
+                            {u.grade && <span className="text-xs bg-purple-50 text-purple-700 font-bold px-2 py-1 rounded-lg">{u.grade}</span>}
+                            {u.area && <span className="text-xs text-gray-400">{u.area}</span>}
+                            <svg className={`w-4 h-4 text-gray-400 transition-transform ${expandedStudentId === u.id ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                          </div>
+                        </div>
+                        {expandedStudentId === u.id && (
+                          <div className="mx-4 mb-4 p-5 bg-purple-50/50 border border-purple-100 rounded-2xl">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                              <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">📧 Email</div><div className="text-sm font-semibold text-gray-900 truncate">{u.email || "—"}</div></div>
+                              <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">📞 Phone</div><div className="text-sm font-semibold text-gray-900 font-mono">{u.phone || "—"}</div></div>
+                              <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">💬 WhatsApp</div><div className="text-sm font-semibold text-gray-900 font-mono">{u.whatsapp || u.phone || "—"}</div></div>
+                              <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">📍 Area / Address</div><div className="text-sm font-semibold text-gray-900">{u.area || "—"}</div></div>
+                              <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">🏫 Grade / Class</div><div className="text-sm font-semibold text-gray-900">{u.grade || "—"}</div></div>
+                              <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">📚 Subjects</div><div className="text-sm font-semibold text-gray-900">{u.subjectsOfInterest || "—"}</div></div>
+                              <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">📅 Joined</div><div className="text-sm font-semibold text-gray-900">{u.createdAt ? formatDate(u.createdAt) : "Legacy"}</div></div>
+                            </div>
+                            <div className="flex items-center gap-3 flex-wrap">
+                              <button onClick={() => { setDirectStudent(u.id); setActiveTab("direct-assign"); }} className="px-4 py-2 bg-rose-500 text-white text-xs font-bold rounded-lg hover:bg-rose-600 transition-colors">🔗 Assign a Tutor</button>
+                              {u.email && <a href={`mailto:${u.email}`} className="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg hover:bg-gray-200 transition-colors">📧 Email</a>}
+                              {u.phone && <a href={`tel:${u.phone}`} className="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg hover:bg-gray-200 transition-colors">📞 Call</a>}
+                              {u.phone && <a href={`https://wa.me/${u.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-green-50 text-green-700 text-xs font-bold rounded-lg hover:bg-green-100 transition-colors">💬 WhatsApp</a>}
+                              <button
+                                onClick={() => handleBlockUser(u.userId || u.id, u.blocked)}
+                                className={`px-4 py-2 text-xs font-bold rounded-lg transition-colors ${
+                                  u.blocked
+                                    ? "bg-green-50 text-green-700 hover:bg-green-100"
+                                    : "bg-red-50 text-red-700 hover:bg-red-100"
+                                }`}
+                              >
+                                {u.blocked ? "✅ Unblock" : "🚫 Block"}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  {users.filter(u => u.role === "student").length === 0 && (
+                    <div className="px-6 py-12 text-center text-gray-500">No students found.</div>
+                  )}
                 </div>
               </div>
             </div>
           )}
-        </div>
-      </div>
+
+              {/* ─── DIRECT ASSIGN TAB ─── */}
+              {activeTab === "direct-assign" && (
+                <div className="p-6">
+                  <div className="mb-6 flex items-center gap-3">
+                    <div className="w-10 h-10 bg-rose-100 rounded-xl flex items-center justify-center text-rose-600 text-xl">🔗</div>
+                    <div>
+                      <h3 className="text-lg font-bold text-gray-900">Direct Assignment</h3>
+                      <p className="text-sm text-gray-500">Assign any tutor to any student — no requirement needed.</p>
+                    </div>
+                  </div>
+
+                  {directSuccess && (
+                    <div className="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 font-bold rounded-xl text-sm">{directSuccess}</div>
+                  )}
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <div className="bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden">
+                      <div className="p-4 border-b border-gray-100 bg-purple-50">
+                        <h4 className="font-bold text-gray-900 mb-2">1. Select Student</h4>
+                        <input type="text" placeholder="Search students..." value={directStudentSearch} onChange={e => setDirectStudentSearch(e.target.value)} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
+                      </div>
+                      <div className="divide-y divide-gray-100 max-h-80 overflow-y-auto">
+                        {users.filter(u => u.role === "student").filter(u => { const s = directStudentSearch.toLowerCase(); return !directStudentSearch || u.name?.toLowerCase().includes(s) || u.email?.toLowerCase().includes(s) || u.phone?.includes(directStudentSearch); }).map(u => (
+                          <div key={u.id} onClick={() => setDirectStudent(directStudent === u.id ? null : u.id)}
+                            className={`px-4 py-3 cursor-pointer flex items-center gap-3 transition-colors ${directStudent === u.id ? "bg-purple-100 border-l-4 border-purple-500" : "hover:bg-gray-100"}`}>
+                            <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-black shrink-0">{u.name?.[0]?.toUpperCase() || "S"}</div>
+                            <div className="min-w-0 flex-1">
+                              <div className="font-bold text-gray-900 text-sm">{u.name || "N/A"}</div>
+                              <div className="text-xs text-gray-500 truncate">{u.email} {u.phone ? `• ${u.phone}` : ""} {u.area ? `• ${u.area}` : ""}</div>
+                              {u.grade && <div className="text-xs text-purple-600 font-semibold">{u.grade} {u.subjectsOfInterest ? `• ${u.subjectsOfInterest}` : ""}</div>}
+                            </div>
+                            {directStudent === u.id && <span className="text-purple-600 font-black text-lg">✓</span>}
+                          </div>
+                        ))}
+                        {users.filter(u => u.role === "student").length === 0 && <div className="p-6 text-center text-gray-400 text-sm">No students found</div>}
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden">
+                      <div className="p-4 border-b border-gray-100 bg-orange-50">
+                        <h4 className="font-bold text-gray-900 mb-2">2. Select Tutor</h4>
+                        <input type="text" placeholder="Search tutors..." value={directTutorSearch} onChange={e => setDirectTutorSearch(e.target.value)} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none" />
+                      </div>
+                      <div className="divide-y divide-gray-100 max-h-80 overflow-y-auto">
+                        {tutors.filter(t => { const s = directTutorSearch.toLowerCase(); return !directTutorSearch || t.name?.toLowerCase().includes(s) || t.area?.toLowerCase().includes(s) || t.subjects?.some(sub => sub.toLowerCase().includes(s)); }).map(t => (
+                          <div key={t.id} onClick={() => setDirectTutor(directTutor === t.id ? null : t.id)}
+                            className={`px-4 py-3 cursor-pointer flex items-center gap-3 transition-colors ${directTutor === t.id ? "bg-orange-100 border-l-4 border-orange-500" : "hover:bg-gray-100"}`}>
+                            <div className="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-black shrink-0">{t.name?.[0]?.toUpperCase() || "T"}</div>
+                            <div className="min-w-0 flex-1">
+                              <div className="font-bold text-gray-900 text-sm flex items-center gap-2">
+                                {t.name}
+                                {t.isVerified && <span className="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-black">✓</span>}
+                              </div>
+                              <div className="text-xs text-gray-500">{t.phone} {t.area ? `• ${t.area}` : ""}</div>
+                              <div className="text-xs text-orange-600 font-semibold truncate">{t.subjects?.slice(0, 3).join(", ")}</div>
+                            </div>
+                            {directTutor === t.id && <span className="text-orange-600 font-black text-lg">✓</span>}
+                          </div>
+                        ))}
+                        {tutors.length === 0 && <div className="p-6 text-center text-gray-400 text-sm">No tutors found</div>}
+                      </div>
+                    </div>
+                  </div>
+
+                  {directStudent && directTutor && (() => {
+                    const student = users.find(u => u.id === directStudent);
+                    const tutor = tutors.find(t => t.id === directTutor);
+                    return (
+                      <div className="bg-gradient-to-br from-rose-50 to-pink-50 border border-rose-200 rounded-2xl p-6 mb-6">
+                        <h4 className="font-bold text-gray-900 mb-4">🔗 Assigning <span className="text-purple-700">{student?.name}</span> → <span className="text-orange-700">{tutor?.name}</span></h4>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                          <div>
+                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Subject *</label>
+                            <input type="text" placeholder="e.g. Mathematics" value={directForm.subject} onChange={e => setDirectForm({...directForm, subject: e.target.value})} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-400 focus:outline-none" />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Monthly Fee (₹)</label>
+                            <input type="number" placeholder="e.g. 2000" value={directForm.monthlyFee} onChange={e => setDirectForm({...directForm, monthlyFee: e.target.value})} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-400 focus:outline-none" />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Notes</label>
+                            <input type="text" placeholder="Optional notes..." value={directForm.notes} onChange={e => setDirectForm({...directForm, notes: e.target.value})} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-rose-400 focus:outline-none" />
+                          </div>
+                        </div>
+                        <button onClick={handleDirectAssign} disabled={directLoading || !directForm.subject.trim()} className="px-6 py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white font-bold rounded-xl hover:shadow-lg transition-all disabled:opacity-50">
+                          {directLoading ? "Creating..." : "✅ Create Assignment"}
+                        </button>
+                      </div>
+                    );
+                  })()}
+
+                  {adminAssignments.length > 0 && (
+                    <div>
+                      <h4 className="font-bold text-gray-900 mb-4">Direct Assignments ({adminAssignments.length})</h4>
+                      <div className="space-y-4">
+                        {adminAssignments.map(a => (
+                          <div key={a.id} className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
+                            {/* Header row */}
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-3 flex-wrap">
+                                  <span className="font-bold text-gray-900">{a.studentName}</span>
+                                  <svg className="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                  <span className="font-bold text-orange-700">{a.tutorName}</span>
+                                  <span className="text-xs bg-rose-100 text-rose-700 font-bold px-2 py-0.5 rounded-full">{a.subject}</span>
+                                  {a.monthlyFee && <span className="text-xs bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-full">₹{a.monthlyFee}/mo</span>}
+                                  {(a.daysPerWeek || a.timing) && (
+                                    <span className="text-xs bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-full">📋 Plan set</span>
+                                  )}
+                                </div>
+                                <div className="text-xs text-gray-400 mt-1">{a.studentEmail} {a.studentPhone ? `• ${a.studentPhone}` : ""} • {formatDate(a.createdAt)}</div>
+                                {a.notes && <div className="text-xs text-gray-500 italic mt-0.5">"{a.notes}"</div>}
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  onClick={() => handleEditPlan(a)}
+                                  className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-colors ${
+                                    editingPlanId === a.id
+                                      ? "bg-blue-500 text-white"
+                                      : "bg-blue-50 text-blue-700 hover:bg-blue-100"
+                                  }`}
+                                >
+                                  {editingPlanId === a.id ? "✕ Cancel" : "📋 Edit Plan"}
+                                </button>
+                                <button onClick={() => handleDeleteDirectAssignment(a.id)} className="px-3 py-1.5 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">Delete</button>
+                              </div>
+                            </div>
+
+                            {/* Current plan summary (if set) */}
+                            {editingPlanId !== a.id && (a.daysPerWeek || a.timing || a.scheduleDays || a.planNotes) && (
+                              <div className="mx-4 mb-4 p-4 bg-blue-50/60 border border-blue-100 rounded-xl grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                {a.daysPerWeek && (
+                                  <div>
+                                    <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest">Days/Week</div>
+                                    <div className="text-sm font-bold text-gray-900">{a.daysPerWeek} days</div>
+                                  </div>
+                                )}
+                                {a.scheduleDays && (
+                                  <div>
+                                    <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest">Schedule</div>
+                                    <div className="text-sm font-bold text-gray-900">{a.scheduleDays}</div>
+                                  </div>
+                                )}
+                                {a.timing && (
+                                  <div>
+                                    <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest">Timing</div>
+                                    <div className="text-sm font-bold text-gray-900">{a.timing}</div>
+                                  </div>
+                                )}
+                                {a.planSubjects && (
+                                  <div>
+                                    <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest">Subjects</div>
+                                    <div className="text-sm font-bold text-gray-900">{a.planSubjects}</div>
+                                  </div>
+                                )}
+                                {a.planNotes && (
+                                  <div className="col-span-2 sm:col-span-4">
+                                    <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest">Plan Notes</div>
+                                    <div className="text-sm text-gray-700">{a.planNotes}</div>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            {/* Edit Plan Form */}
+                            {editingPlanId === a.id && (
+                              <div className="mx-4 mb-4 p-5 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl">
+                                <h5 className="font-bold text-blue-900 mb-4 text-sm">📋 Teaching Plan for {a.studentName}</h5>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                                  <div>
+                                    <label className="block text-xs font-black text-blue-600 uppercase tracking-widest mb-1">Days per Week</label>
+                                    <input type="number" min="1" max="7" placeholder="e.g. 6" value={planForm.daysPerWeek} onChange={e => setPlanForm({...planForm, daysPerWeek: e.target.value})} className="w-full px-3 py-2 text-sm border border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none bg-white" />
+                                  </div>
+                                  <div>
+                                    <label className="block text-xs font-black text-blue-600 uppercase tracking-widest mb-1">Schedule Days</label>
+                                    <input type="text" placeholder="e.g. Mon – Sat" value={planForm.scheduleDays} onChange={e => setPlanForm({...planForm, scheduleDays: e.target.value})} className="w-full px-3 py-2 text-sm border border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none bg-white" />
+                                  </div>
+                                  <div>
+                                    <label className="block text-xs font-black text-blue-600 uppercase tracking-widest mb-1">Timing</label>
+                                    <input type="text" placeholder="e.g. 4:00 PM – 5:30 PM" value={planForm.timing} onChange={e => setPlanForm({...planForm, timing: e.target.value})} className="w-full px-3 py-2 text-sm border border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none bg-white" />
+                                  </div>
+                                  <div>
+                                    <label className="block text-xs font-black text-blue-600 uppercase tracking-widest mb-1">Subjects</label>
+                                    <input type="text" placeholder="e.g. Mathematics, Science" value={planForm.planSubjects} onChange={e => setPlanForm({...planForm, planSubjects: e.target.value})} className="w-full px-3 py-2 text-sm border border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none bg-white" />
+                                  </div>
+                                  <div className="sm:col-span-2">
+                                    <label className="block text-xs font-black text-blue-600 uppercase tracking-widest mb-1">Plan Notes</label>
+                                    <textarea rows={2} placeholder="e.g. Focus on CBSE board preparation, complete syllabus by March" value={planForm.planNotes} onChange={e => setPlanForm({...planForm, planNotes: e.target.value})} className="w-full px-3 py-2 text-sm border border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-400 focus:outline-none bg-white resize-none" />
+                                  </div>
+                                </div>
+                                <button
+                                  onClick={() => handleSavePlan(a.id)}
+                                  disabled={planSaving}
+                                  className="px-5 py-2.5 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50"
+                                >
+                                  {planSaving ? "Saving..." : "💾 Save Plan"}
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
