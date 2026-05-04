@@ -363,6 +363,16 @@ export default function AdminDashboard() {
             >
               👥 All Users ({users.length})
             </button>
+            <button
+              onClick={() => setActiveTab("students")}
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${
+                activeTab === "students"
+                  ? "bg-purple-600 text-white shadow-md shadow-purple-200"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              🎓 Students ({users.filter(u => u.role === "student").length})
+            </button>
           </div>
         </div>
 
@@ -1133,8 +1143,111 @@ export default function AdminDashboard() {
                 </div>
               )}
             </div>
-          </div>
-        )}
+          )}
+
+          {/* Students Tab */}
+          {activeTab === "students" && (
+            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
+              <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+                <div className="p-6 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50/50">
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900">🎓 Student Directory</h3>
+                    <p className="text-sm text-gray-500 mt-1">Manage and view all registered students</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <input 
+                      type="text" 
+                      placeholder="Search name, email, phone..." 
+                      value={userSearch}
+                      onChange={(e) => setUserSearch(e.target.value)}
+                      className="px-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none min-w-[250px]"
+                    />
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left">
+                    <thead className="text-xs text-gray-400 uppercase bg-gray-50/50 font-bold tracking-wider">
+                      <tr>
+                        <th className="px-6 py-4">Name</th>
+                        <th className="px-6 py-4">Contact Info</th>
+                        <th className="px-6 py-4">Joined On</th>
+                        <th className="px-6 py-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {users
+                        .filter(u => u.role === "student")
+                        .filter(u => {
+                          const matchesSearch = !userSearch || 
+                            u.name?.toLowerCase().includes(userSearch.toLowerCase()) ||
+                            u.email?.toLowerCase().includes(userSearch.toLowerCase()) ||
+                            u.phone?.includes(userSearch);
+                          return matchesSearch;
+                        })
+                        .map((u) => (
+                          <tr key={u.id} className="hover:bg-gray-50/50">
+                            <td className="px-6 py-4">
+                              <div className="font-bold text-gray-900">{u.name || "N/A"}</div>
+                            </td>
+                            <td className="px-6 py-4 space-y-1">
+                              {u.email && (
+                                <div className="flex items-center gap-2 text-xs font-mono text-gray-600">
+                                  <span className="text-gray-400">📧</span> {u.email}
+                                </div>
+                              )}
+                              {u.phone && (
+                                <div className="flex items-center gap-2 text-xs font-mono text-gray-600">
+                                  <span className="text-gray-400">📞</span> {u.phone}
+                                </div>
+                              )}
+                              {(u.area || u.grade || u.subjectsOfInterest) && (
+                                <div className="text-[10px] text-gray-500 mt-1 pl-6 border-l-2 border-gray-100">
+                                  {u.area && <div><span className="font-semibold">Area:</span> {u.area}</div>}
+                                  {u.grade && <div><span className="font-semibold">Grade:</span> {u.grade}</div>}
+                                  {u.subjectsOfInterest && <div className="truncate max-w-[200px]" title={u.subjectsOfInterest}><span className="font-semibold">Subjects:</span> {u.subjectsOfInterest}</div>}
+                                </div>
+                              )}
+                            </td>
+                            <td className="px-6 py-4 text-gray-400 text-xs">
+                              {u.createdAt ? formatDate(u.createdAt) : "Legacy"}
+                            </td>
+                            <td className="px-6 py-4 text-right">
+                              <div className="flex justify-end gap-2">
+                                {u.email && (
+                                  <a href={`mailto:${u.email}`} className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors title='Email'">
+                                    📧
+                                  </a>
+                                )}
+                                {u.phone && (
+                                  <a href={`tel:${u.phone}`} className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors title='Call'">
+                                    📞
+                                  </a>
+                                )}
+                                {u.phone && (
+                                  <a href={`https://wa.me/${u.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors title='WhatsApp'">
+                                    💬
+                                  </a>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      {users.filter(u => u.role === "student").length === 0 && (
+                        <tr>
+                          <td colSpan="4" className="px-6 py-12 text-center text-gray-500">
+                            No students found matching your filters.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
       </div>
     </div>
   );

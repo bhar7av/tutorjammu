@@ -12,7 +12,7 @@ function ProfileForm() {
   const { user, userProfile, refreshProfile } = useAuth();
   const router = useRouter();
 
-  const [form, setForm] = useState({ name: "", role: "" });
+  const [form, setForm] = useState({ name: "", role: "", phone: "", whatsapp: "", area: "", grade: "", subjectsOfInterest: "" });
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -68,6 +68,11 @@ function ProfileForm() {
         setForm({
           name: userProfile.name || "",
           role: userProfile.role || "student",
+          phone: userProfile.phone || "",
+          whatsapp: userProfile.whatsapp || "",
+          area: userProfile.area || "",
+          grade: userProfile.grade || "",
+          subjectsOfInterest: userProfile.subjectsOfInterest || "",
         });
 
         if (user?.uid) {
@@ -137,6 +142,11 @@ function ProfileForm() {
         await saveUserProfile(user.uid, {
           name: form.name.trim(),
           email: user.email,
+          phone: form.phone,
+          whatsapp: form.whatsapp,
+          area: form.area,
+          grade: form.grade,
+          subjectsOfInterest: form.subjectsOfInterest,
         });
         
         await refreshProfile();
@@ -147,6 +157,11 @@ function ProfileForm() {
           name: form.name.trim(),
           email: user.email,
           role: form.role,
+          phone: form.phone,
+          whatsapp: form.whatsapp,
+          area: form.area,
+          grade: form.grade,
+          subjectsOfInterest: form.subjectsOfInterest,
         });
         await refreshProfile(); // Refresh context
         setShowSuccess(true);
@@ -213,6 +228,31 @@ function ProfileForm() {
                     </button>
                   </div>
                 </div>
+
+                {form.role === "student" && (
+                  <div className="space-y-4 pt-2 border-t border-gray-100">
+                    <div>
+                      <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 ml-1">Phone</label>
+                      <input type="tel" name="phone" value={form.phone} onChange={handleChange} className="w-full px-4 py-2.5 bg-gray-50 border-none rounded-xl text-sm font-semibold focus:ring-2 focus:ring-primary transition-all" />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 ml-1">WhatsApp</label>
+                      <input type="tel" name="whatsapp" value={form.whatsapp} onChange={handleChange} className="w-full px-4 py-2.5 bg-gray-50 border-none rounded-xl text-sm font-semibold focus:ring-2 focus:ring-primary transition-all" />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 ml-1">Area / Location</label>
+                      <input type="text" name="area" value={form.area} onChange={handleChange} className="w-full px-4 py-2.5 bg-gray-50 border-none rounded-xl text-sm font-semibold focus:ring-2 focus:ring-primary transition-all" />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 ml-1">Grade / Class</label>
+                      <input type="text" name="grade" value={form.grade} onChange={handleChange} placeholder="e.g. Class 10" className="w-full px-4 py-2.5 bg-gray-50 border-none rounded-xl text-sm font-semibold focus:ring-2 focus:ring-primary transition-all" />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 ml-1">Subjects</label>
+                      <input type="text" name="subjectsOfInterest" value={form.subjectsOfInterest} onChange={handleChange} placeholder="e.g. Math, Science" className="w-full px-4 py-2.5 bg-gray-50 border-none rounded-xl text-sm font-semibold focus:ring-2 focus:ring-primary transition-all" />
+                    </div>
+                  </div>
+                )}
 
                 {error && <p className="text-xs text-red-500 text-center">{error}</p>}
 
