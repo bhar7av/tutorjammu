@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { addRequirement, updateRequirement, getRequirementById } from "@/lib/firebase";
+import { addRequirement, updateRequirement, getRequirementById, createAdminNotification } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthContext";
 import { AREAS, SUBJECTS, CLASSES, SKILLS } from "@/lib/constants";
 import SuccessModal from "@/components/SuccessModal";
@@ -88,7 +88,12 @@ function PostRequirementForm() {
       if (isEditing) {
         await updateRequirement(editId, data);
       } else {
-        await addRequirement(data);
+        const docId = await addRequirement(data);
+        await createAdminNotification(
+          "lead_posted",
+          `New Requirement: ${form.name} posted a requirement for ${form.subject}.`,
+          { leadId: docId, name: form.name, subject: form.subject }
+        );
       }
       
       setShowSuccess(true);

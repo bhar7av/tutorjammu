@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { AREAS, SUBJECTS, CLASSES, SKILLS, EXPERIENCE_OPTIONS } from "@/lib/constants";
-import { addTutor } from "@/lib/firebase";
+import { addTutor, createAdminNotification } from "@/lib/firebase";
 import SuccessModal from "@/components/SuccessModal";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/components/AuthContext";
@@ -120,6 +120,13 @@ function BecomeTutorForm() {
         userId: user?.uid || null,
       };
       await addTutor(data);
+      if (!isEditing) {
+        await createAdminNotification(
+          "tutor_interest",
+          `New Tutor Registration: ${form.name} registered as a tutor.`,
+          { tutorId: user?.uid, name: form.name }
+        );
+      }
       setShowSuccess(true);
       if (!isEditing) {
         setForm({ 
