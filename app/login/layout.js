@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/seo-constants";
 export const metadata = {
   title: "Log In",
   description:
-    "Log in to your Tutor Nest account to manage your tutor profile or view student leads.",
+    "Log in to your TutorNestJK account to manage your tutor profile or view student leads.",
   alternates: {
     canonical: `${SITE_URL}/login`,
   },

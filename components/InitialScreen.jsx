@@ -103,7 +103,7 @@ export default function InitialScreen() {
             >
               <Image
                 src="/logo.png"
-                alt="Tutor Nest Logo"
+                alt="TutorNestJK Logo"
                 fill
                 sizes="(max-width: 768px) 128px, 192px"
                 className="object-contain"
@@ -127,7 +127,7 @@ export default function InitialScreen() {
               transition={{ delay: 0.5 }}
               className="text-2xl md:text-3xl font-extrabold text-primary-dark tracking-tighter"
             >
-              Tutor Nest
+              TutorNestJK
             </motion.h2>
             <motion.p
               initial={{ opacity: 0 }}
@@ -155,7 +155,7 @@ export default function InitialScreen() {
                 animate={{ opacity: 1, y: 0 }}
                 className="text-4xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight"
               >
-                Welcome to <span className="text-primary">Tutor Nest</span>
+                Welcome to <span className="text-primary">TutorNestJK</span>
               </motion.h1>
               <motion.p
                 initial={{ opacity: 0 }}

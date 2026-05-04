@@ -13,7 +13,7 @@ export default function ServiceWorkerRegistration() {
       navigator.serviceWorker
         .register("/sw.js")
         .then((registration) => {
-          console.log("Tutor Nest: Service Worker registered");
+          console.log("TutorNestJK: Service Worker registered");
 
           // Check if there is already a waiting worker
           if (registration.waiting) {
@@ -32,7 +32,7 @@ export default function ServiceWorkerRegistration() {
           });
         })
         .catch((err) => {
-          console.error("Tutor Nest: SW registration failed:", err);
+          console.error("TutorNestJK: SW registration failed:", err);
         });
 
       // Handle reload when the new service worker takes control

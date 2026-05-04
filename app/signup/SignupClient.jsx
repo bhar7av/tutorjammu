@@ -120,12 +120,12 @@ function SignUpForm() {
         <div className="w-full max-w-md text-center">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
             <div className="relative w-16 h-16 mx-auto mb-4 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
-              <Image src="/logo.png" alt="Tutor Nest" fill sizes="64px" className="object-contain" />
+              <Image src="/logo.png" alt="TutorNestJK" fill sizes="64px" className="object-contain" />
             </div>
             <h2 className="text-2xl font-extrabold text-gray-900 mb-2">
               Welcome, {pendingGoogleUser.displayName}!
             </h2>
-            <p className="text-gray-500 mb-8">How would you like to use Tutor Nest?</p>
+            <p className="text-gray-500 mb-8">How would you like to use TutorNestJK?</p>
 
             <div className="grid grid-cols-2 gap-4">
               <button
@@ -167,14 +167,14 @@ function SignUpForm() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-6 group">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-lg border border-gray-100 group-hover:scale-105 transition-transform">
-              <Image src="/logo.png" alt="Tutor Nest Logo" fill sizes="40px" className="object-contain" />
+              <Image src="/logo.png" alt="TutorNestJK Logo" fill sizes="40px" className="object-contain" />
             </div>
             <span className="text-xl font-bold text-gray-900">
               Tutor<span className="text-primary">Nest</span>
             </span>
           </Link>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Create your account</h1>
-          <p className="mt-2 text-gray-500">Join Tutor Nest — it&apos;s free</p>
+          <p className="mt-2 text-gray-500">Join TutorNestJK — it&apos;s free</p>
         </div>
 
         {/* Form Card */}

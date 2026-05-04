@@ -1,8 +1,8 @@
 import LoginClient from "./LoginClient";
 
 export const metadata = {
-  title: "Login | Tutor Nest",
-  description: "Log in to your Tutor Nest account.",
+  title: "Login | TutorNestJK",
+  description: "Log in to your TutorNestJK account.",
   robots: {
     index: false,
     follow: true,

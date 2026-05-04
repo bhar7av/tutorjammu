@@ -9,7 +9,7 @@ export const metadata = {
     canonical: `${SITE_URL}/tutors`,
   },
   openGraph: {
-    title: "Find Home Tutors in Jammu and Kashmir — Tutor Nest",
+    title: "Find Home Tutors in Jammu and Kashmir — TutorNestJK",
     description:
       "Search for the best home tutors in Jammu and Kashmir. Connect with experts for Mathematics, Science, English, and more. 100% free platform.",
     url: `${SITE_URL}/tutors`,
