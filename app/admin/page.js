@@ -861,6 +861,12 @@ export default function AdminDashboard() {
                               <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">🏆 Experience</div>
                               <div className="text-sm font-semibold text-gray-900">{tutor.experience ? `${tutor.experience} years` : "—"}</div>
                             </div>
+                            {tutor.gender && (
+                              <div className="bg-white rounded-xl p-3 border border-orange-100">
+                                <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">👤 Gender</div>
+                                <div className="text-sm font-semibold text-gray-900 capitalize">{tutor.gender}</div>
+                              </div>
+                            )}
                             {tutor.qualification && (
                               <div className="bg-white rounded-xl p-3 border border-orange-100">
                                 <div className="text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">🎖️ Qualification</div>
@@ -1374,8 +1380,9 @@ export default function AdminDashboard() {
                                     <span className="text-gray-400">📞</span> {u.phone}
                                   </div>
                                 )}
-                                {(u.area || u.grade || u.subjectsOfInterest) && (
+                                {(u.area || u.grade || u.subjectsOfInterest || u.gender) && (
                                   <div className="text-[10px] text-gray-500 mt-1 pl-6 border-l-2 border-gray-100">
+                                    {u.gender && <div><span className="font-semibold">Gender:</span> <span className="capitalize">{u.gender}</span></div>}
                                     {u.area && <div><span className="font-semibold">Area:</span> {u.area}</div>}
                                     {u.grade && <div><span className="font-semibold">Grade:</span> {u.grade}</div>}
                                     {u.subjectsOfInterest && <div className="truncate max-w-[200px]" title={u.subjectsOfInterest}><span className="font-semibold">Subjects:</span> {u.subjectsOfInterest}</div>}
@@ -1470,6 +1477,7 @@ export default function AdminDashboard() {
                               <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">📧 Email</div><div className="text-sm font-semibold text-gray-900 truncate">{u.email || "—"}</div></div>
                               <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">📞 Phone</div><div className="text-sm font-semibold text-gray-900 font-mono">{u.phone || "—"}</div></div>
                               <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">💬 WhatsApp</div><div className="text-sm font-semibold text-gray-900 font-mono">{u.whatsapp || u.phone || "—"}</div></div>
+                              <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">👤 Gender</div><div className="text-sm font-semibold text-gray-900 capitalize">{u.gender || "—"}</div></div>
                               <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">📍 Area / Address</div><div className="text-sm font-semibold text-gray-900">{u.area || "—"}</div></div>
                               <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">🏫 Grade / Class</div><div className="text-sm font-semibold text-gray-900">{u.grade || "—"}</div></div>
                               <div className="bg-white rounded-xl p-3 border border-purple-100"><div className="text-[10px] font-black text-purple-500 uppercase tracking-widest mb-1">📚 Subjects</div><div className="text-sm font-semibold text-gray-900">{u.subjectsOfInterest || "—"}</div></div>

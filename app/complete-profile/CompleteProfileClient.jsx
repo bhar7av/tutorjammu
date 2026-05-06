@@ -18,6 +18,7 @@ function CompleteProfileForm() {
     area: "",
     grade: "",
     subjectsOfInterest: "",
+    gender: "",
   });
   
   const [sameAsPhone, setSameAsPhone] = useState(true);
@@ -35,6 +36,7 @@ function CompleteProfileForm() {
         area: userProfile.area || "",
         grade: userProfile.grade || "",
         subjectsOfInterest: userProfile.subjectsOfInterest || "",
+        gender: userProfile.gender || "",
       }));
       if (userProfile.whatsapp && userProfile.phone && userProfile.whatsapp !== userProfile.phone) {
         setSameAsPhone(false);
@@ -60,6 +62,7 @@ function CompleteProfileForm() {
     if (!form.area) errs.area = "Select your area";
     if (!form.grade) errs.grade = "Select your grade/class";
     if (!form.subjectsOfInterest.trim()) errs.subjectsOfInterest = "Please enter at least one subject";
+    if (!form.gender) errs.gender = "Please select your gender";
     
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -184,6 +187,34 @@ function CompleteProfileForm() {
               className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.subjectsOfInterest ? "border-red-300" : "border-gray-200"}`}
             />
             {errors.subjectsOfInterest && <p className="mt-1 text-xs text-red-500">{errors.subjectsOfInterest}</p>}
+          </div>
+
+          {/* Gender */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Gender *</label>
+            <div className="flex gap-3">
+              {["Male", "Female", "Other"].map((g) => (
+                <label
+                  key={g}
+                  className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 cursor-pointer text-sm font-semibold transition-all ${
+                    form.gender === g
+                      ? "border-primary bg-primary/5 text-primary"
+                      : "border-gray-200 text-gray-500 hover:border-primary/40"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="gender"
+                    value={g}
+                    checked={form.gender === g}
+                    onChange={handleChange}
+                    className="hidden"
+                  />
+                  {g === "Male" ? "👦" : g === "Female" ? "👧" : "🧑"} {g}
+                </label>
+              ))}
+            </div>
+            {errors.gender && <p className="mt-1 text-xs text-red-500">{errors.gender}</p>}
           </div>
 
           {/* Submit */}
