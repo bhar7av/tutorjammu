@@ -51,9 +51,15 @@ function CompleteProfileForm() {
     const errs = {};
     if (!form.phone.trim()) errs.phone = "Phone number is required";
     else if (!/^\d{10}$/.test(form.phone.trim())) errs.phone = "Enter a valid 10-digit number";
-    
+
+    if (!sameAsPhone) {
+      if (!form.whatsapp.trim()) errs.whatsapp = "WhatsApp number is required";
+      else if (!/^\d{10}$/.test(form.whatsapp.trim())) errs.whatsapp = "Enter a valid 10-digit WhatsApp number";
+    }
+
     if (!form.area) errs.area = "Select your area";
     if (!form.grade) errs.grade = "Select your grade/class";
+    if (!form.subjectsOfInterest.trim()) errs.subjectsOfInterest = "Please enter at least one subject";
     
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -119,16 +125,19 @@ function CompleteProfileForm() {
           {/* WhatsApp */}
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <label className="text-sm font-semibold text-gray-700">WhatsApp Number</label>
+              <label className="text-sm font-semibold text-gray-700">WhatsApp Number *</label>
               <label className="flex items-center gap-1.5 text-sm text-gray-500 cursor-pointer">
-                <input type="checkbox" checked={sameAsPhone} onChange={() => setSameAsPhone(!sameAsPhone)}
+                <input type="checkbox" checked={sameAsPhone} onChange={() => { setSameAsPhone(!sameAsPhone); setErrors((e) => ({ ...e, whatsapp: "" })); }}
                   className="rounded border-gray-300 text-primary focus:ring-primary" />
                 Same as phone
               </label>
             </div>
             {!sameAsPhone && (
-              <input type="tel" name="whatsapp" value={form.whatsapp} onChange={handleChange} placeholder="WhatsApp number"
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+              <>
+                <input type="tel" name="whatsapp" value={form.whatsapp} onChange={handleChange} placeholder="10-digit WhatsApp number"
+                  className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.whatsapp ? "border-red-300" : "border-gray-200"}`} />
+                {errors.whatsapp && <p className="mt-1 text-xs text-red-500">{errors.whatsapp}</p>}
+              </>
             )}
           </div>
 
@@ -165,15 +174,16 @@ function CompleteProfileForm() {
 
           {/* Subjects of Interest */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Subjects you want to learn</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Subjects you want to learn *</label>
             <input 
               type="text" 
               name="subjectsOfInterest" 
               value={form.subjectsOfInterest} 
               onChange={handleChange} 
-              placeholder="e.g. Mathematics, Science, Guitar (Optional)"
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary" 
+              placeholder="e.g. Mathematics, Science, Guitar"
+              className={`w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary ${errors.subjectsOfInterest ? "border-red-300" : "border-gray-200"}`}
             />
+            {errors.subjectsOfInterest && <p className="mt-1 text-xs text-red-500">{errors.subjectsOfInterest}</p>}
           </div>
 
           {/* Submit */}

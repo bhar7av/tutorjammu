@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "TutorNest JK",
+    "slug": "tutornest",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1a0a3d"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1a0a3d"
+      },
+      "package": "com.tutornest.app",
+      "targetSdkVersion": 35,
+      "minSdkVersion": 24,
+      "permissions": ["INTERNET"]
+    },
+    "plugins": [],
+    "extra": {
+      "eas": {
+        "projectId": "deec6a5b-9d75-4ac3-aaae-15e861b96cd7"
+      }
+    }
+  }
+}
