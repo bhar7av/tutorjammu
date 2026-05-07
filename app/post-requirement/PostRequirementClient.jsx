@@ -20,9 +20,12 @@ function PostRequirementForm() {
     mode: "Offline",
   });
   const [isEditing, setIsEditing] = useState(false);
+  const [initialized, setInitialized] = useState(false);
 
   // Fetch requirement if editing
   useEffect(() => {
+    if (initialized || !userProfile) return;
+
     const fetchRequirement = async () => {
       if (editId && user) {
         const existing = await getRequirementById(editId);
@@ -45,12 +48,13 @@ function PostRequirementForm() {
           console.error("Unauthorized edit attempt");
           router.push("/profile");
         }
-      } else if (userProfile?.name && !form.name) {
+      } else if (userProfile?.name) {
         setForm((prev) => ({ ...prev, name: userProfile.name }));
       }
+      setInitialized(true);
     };
     fetchRequirement();
-  }, [editId, user, userProfile, router, form.name]);
+  }, [editId, user, userProfile, router, initialized]);
 
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);

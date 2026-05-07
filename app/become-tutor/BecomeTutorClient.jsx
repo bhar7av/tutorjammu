@@ -21,16 +21,15 @@ function BecomeTutorForm() {
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [errors, setErrors] = useState({});
+  const [initialized, setInitialized] = useState(false);
 
   // Pre-fill name from auth profile and fetch existing tutor data
   useEffect(() => {
-    if (userProfile?.name && !form.name && !isEditing) {
-      setTimeout(() => setForm((prev) => ({ ...prev, name: userProfile.name })), 0);
-    }
+    if (initialized || !userProfile) return;
 
     const fetchTutorData = async () => {
       if (user?.uid) {
-        const { getTutorByUserId, saveUserProfile } = await import("@/lib/firebase");
+        const { getTutorByUserId } = await import("@/lib/firebase");
         
         // Roles are now handled via admin approval in the profile page.
         // We just let them fill out the tutor details here.
@@ -54,11 +53,14 @@ function BecomeTutorForm() {
           });
           setSameAsPhone(existingTutor.whatsapp === existingTutor.phone);
           setIsEditing(true);
+        } else if (userProfile?.name) {
+          setForm((prev) => ({ ...prev, name: userProfile.name }));
         }
+        setInitialized(true);
       }
     };
     fetchTutorData();
-  }, [userProfile, user, refreshProfile, isEditing, form.name]);
+  }, [userProfile, user, initialized]);
 
 
   const handleChange = (e) => {

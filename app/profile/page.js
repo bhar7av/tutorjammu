@@ -13,6 +13,7 @@ function ProfileForm() {
   const router = useRouter();
 
   const [form, setForm] = useState({ name: "", role: "", phone: "", whatsapp: "", area: "", grade: "", subjectsOfInterest: "" });
+  const [initialized, setInitialized] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -69,7 +70,7 @@ function ProfileForm() {
   }, [user, userProfile]);
 
   useEffect(() => {
-    if (userProfile) {
+    if (userProfile && !initialized) {
       setTimeout(() => {
         setForm({
           name: userProfile.name || "",
@@ -84,9 +85,10 @@ function ProfileForm() {
         if (user?.uid) {
           fetchRequirements();
         }
+        setInitialized(true);
       }, 0);
     }
-  }, [userProfile, user, fetchRequirements]);
+  }, [userProfile, user, fetchRequirements, initialized]);
 
   const handleDeleteRequirement = async (reqId, type = "lead") => {
     if (!confirm(`Are you sure you want to delete this ${type}?`)) return;
