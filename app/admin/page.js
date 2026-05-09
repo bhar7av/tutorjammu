@@ -1424,6 +1424,11 @@ export default function AdminDashboard() {
                                       💬
                                     </a>
                                   )}
+                                  {(!u.role || u.role === "student") && (
+                                    <button onClick={() => handleDeleteStudent(u.id)} className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors" title="Delete Student">
+                                      🗑️
+                                    </button>
+                                  )}
                                 </div>
                               </td>
                             </tr>
@@ -1476,6 +1481,13 @@ export default function AdminDashboard() {
                           <div className="flex items-center gap-3 shrink-0">
                             {u.grade && <span className="text-xs bg-purple-50 text-purple-700 font-bold px-2 py-1 rounded-lg">{u.grade}</span>}
                             {u.area && <span className="text-xs text-gray-400">{u.area}</span>}
+                            <button
+                              onClick={(e) => { e.stopPropagation(); handleDeleteStudent(u.id); }}
+                              className="p-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+                              title="Delete Student"
+                            >
+                              🗑️
+                            </button>
                             <svg className={`w-4 h-4 text-gray-400 transition-transform ${expandedStudentId === u.id ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
                           </div>
                         </div>
