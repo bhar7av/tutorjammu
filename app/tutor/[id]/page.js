@@ -6,7 +6,8 @@ import { SITE_URL, SITE_NAME } from "@/lib/seo-constants";
 import { JsonLd } from "@/components/JsonLd";
 import TutorContactClient from "./TutorContactClient";
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata(props) {
+  const params = await props.params;
   const tutor = await getTutorById(params.id);
 
   if (!tutor) {
@@ -39,7 +40,8 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default async function TutorProfilePage({ params }) {
+export default async function TutorProfilePage(props) {
+  const params = await props.params;
   const tutor = await getTutorById(params.id);
 
   if (!tutor) {
