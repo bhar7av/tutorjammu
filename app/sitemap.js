@@ -1,6 +1,10 @@
 import { SITE_URL, AREA_SEO_DATA } from "@/lib/seo-constants";
+import { SUBJECTS, SKILLS } from "@/lib/constants";
+import { getTutors } from "@/lib/firebase";
 
-export default function sitemap() {
+export const revalidate = 86400; // Cache the sitemap for 24 hours (86400 seconds)
+
+export default async function sitemap() {
   const now = new Date().toISOString();
 
   // Static pages
@@ -57,5 +61,38 @@ export default function sitemap() {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...areaPages];
+  // Subject-specific landing pages
+  const allSubjects = [...SUBJECTS, ...SKILLS];
+  const subjectPages = allSubjects.map((subject) => ({
+    url: `${SITE_URL}/tutors-for-${subject.toLowerCase().replace(/ /g, '-')}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
+  // Tutor public profiles
+  const tutors = await getTutors();
+  // Only index verified tutors
+  const verifiedTutors = tutors.filter(t => t.isVerified);
+  
+  const tutorPages = verifiedTutors.map((tutor) => {
+    // Handle Firebase Timestamps safely
+    let modifiedDate = now;
+    if (tutor.updatedAt && typeof tutor.updatedAt.toDate === 'function') {
+      modifiedDate = tutor.updatedAt.toDate().toISOString();
+    } else if (tutor.createdAt && typeof tutor.createdAt.toDate === 'function') {
+      modifiedDate = tutor.createdAt.toDate().toISOString();
+    } else if (typeof tutor.updatedAt === 'string') {
+      modifiedDate = tutor.updatedAt;
+    }
+
+    return {
+      url: `${SITE_URL}/tutor/${tutor.id}`,
+      lastModified: modifiedDate,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    };
+  });
+
+  return [...staticPages, ...areaPages, ...subjectPages, ...tutorPages];
 }

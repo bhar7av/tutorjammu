@@ -11,6 +11,7 @@ import InitialScreen from "@/components/InitialScreen";
 import ProfileUpdatePrompt from "@/components/ProfileUpdatePrompt";
 import NotificationManager from "@/components/NotificationManager";
 import TutorAnnouncements from "@/components/TutorAnnouncements";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -112,7 +113,10 @@ export default function RootLayout({ children }) {
           <TutorAnnouncements />
           <Navbar />
           <ProfileUpdatePrompt />
-          <main className="flex-1">{children}</main>
+          <main className="flex-1">
+            <Breadcrumbs />
+            {children}
+          </main>
           <Footer />
           <ServiceWorkerRegistration />
         </AuthProvider>

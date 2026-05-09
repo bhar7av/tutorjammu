@@ -120,7 +120,7 @@ function SignUpForm() {
         <div className="w-full max-w-md text-center">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
             <div className="relative w-16 h-16 mx-auto mb-4 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
-              <Image src="/logo.png" alt="TutorNestJK" fill sizes="64px" className="object-contain" />
+              <Image src="/logo.png" alt="TutorNestJK" fill sizes="64px" className="object-contain" priority />
             </div>
             <h2 className="text-2xl font-extrabold text-gray-900 mb-2">
               Welcome, {pendingGoogleUser.displayName}!
@@ -167,7 +167,7 @@ function SignUpForm() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-6 group">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-lg border border-gray-100 group-hover:scale-105 transition-transform">
-              <Image src="/logo.png" alt="TutorNestJK Logo" fill sizes="40px" className="object-contain" />
+              <Image src="/logo.png" alt="TutorNestJK Logo" fill sizes="40px" className="object-contain" priority />
             </div>
             <span className="text-xl font-bold text-gray-900">
               Tutor<span className="text-primary">Nest</span>

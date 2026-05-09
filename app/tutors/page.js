@@ -1,20 +1,48 @@
 import TutorsPageClient from "./TutorsPageClient";
 import { SITE_URL } from "@/lib/seo-constants";
 
-export const metadata = {
-  title: "Find Home Tutors in Jammu and Kashmir — Search by Area & Subject",
-  description:
-    "Browse verified home tutors in Jammu and Kashmir. Filter by area (Gandhi Nagar, Rajbagh, Janipur, etc.), subject, and class. Contact tutors directly on WhatsApp for free.",
-  alternates: {
-    canonical: `${SITE_URL}/tutors`,
-  },
-  openGraph: {
-    title: "Find Home Tutors in Jammu and Kashmir — TutorNestJK",
-    description:
-      "Search for the best home tutors in Jammu and Kashmir. Connect with experts for Mathematics, Science, English, and more. 100% free platform.",
-    url: `${SITE_URL}/tutors`,
-  },
-};
+export async function generateMetadata(props) {
+  const searchParams = await props.searchParams;
+  const area = searchParams?.area || "";
+  const subject = searchParams?.subject || "";
+  const category = searchParams?.category || "";
+
+  let titleStr = "Find Home Tutors in Jammu and Kashmir";
+  let descStr = "Browse verified home tutors in Jammu and Kashmir. Filter by area, subject, and class. Contact tutors directly on WhatsApp for free.";
+
+  if (area && subject) {
+    titleStr = `${subject} Tutors in ${area} | TutorNestJK`;
+    descStr = `Find the best ${subject} tutors in ${area}, Jammu and Kashmir. Connect directly on WhatsApp.`;
+  } else if (area) {
+    titleStr = `Home Tutors in ${area} | TutorNestJK`;
+    descStr = `Find experienced home tutors in ${area}. Contact directly for a free demo class.`;
+  } else if (subject) {
+    titleStr = `${subject} Tutors in Jammu and Kashmir | TutorNestJK`;
+    descStr = `Looking for ${subject} tutors? Browse verified teachers across J&K.`;
+  } else if (category === "skill") {
+    titleStr = "Find Skill & Hobby Experts in J&K | TutorNestJK";
+    descStr = "Learn baking, yoga, guitar, and more from verified experts in Jammu and Kashmir.";
+  }
+
+  return {
+    title: titleStr,
+    description: descStr,
+    alternates: {
+      canonical: `${SITE_URL}/tutors`,
+    },
+    openGraph: {
+      title: titleStr,
+      description: descStr,
+      url: `${SITE_URL}/tutors`,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: titleStr,
+      description: descStr,
+    },
+  };
+}
 
 export default function TutorsPage() {
   return <TutorsPageClient />;

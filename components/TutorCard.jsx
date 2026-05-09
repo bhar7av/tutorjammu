@@ -6,6 +6,7 @@ import { rateTutor, getUserRatingForTutor, getDoc, doc, db, hasRequestedDemo } f
 import { useAuth } from "@/components/AuthContext";
 import LoginModal from "@/components/LoginModal";
 import DemoRequestModal from "@/components/DemoRequestModal";
+import Link from "next/link";
 
 export default function TutorCard({ tutor, onRequestDemo }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -72,14 +73,18 @@ export default function TutorCard({ tutor, onRequestDemo }) {
         <div className="flex-1">
           {/* Header: Avatar + Name */}
           <div className="flex items-start gap-4 mb-4 pr-12">
-            <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary-light to-primary-dark flex items-center justify-center shrink-0 shadow-lg shadow-primary/30">
-              <span className="text-white font-bold text-lg">
-                {getInitials(tutor.name)}
-              </span>
-            </div>
+            <Link href={`/tutor/${tutor.id}`} className="shrink-0 hover:opacity-90 transition-opacity">
+              <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary-light to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30">
+                <span className="text-white font-bold text-lg">
+                  {getInitials(tutor.name)}
+                </span>
+              </div>
+            </Link>
             <div className="min-w-0">
               <h3 className="text-lg font-bold text-gray-900 flex flex-wrap items-center gap-2">
-                {tutor.name}
+                <Link href={`/tutor/${tutor.id}`} className="hover:text-primary transition-colors">
+                  {tutor.name}
+                </Link>
                 {tutor.isVerified && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100 shrink-0" title="Verified by Admin">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
