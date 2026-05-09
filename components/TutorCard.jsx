@@ -73,7 +73,7 @@ export default function TutorCard({ tutor, onRequestDemo }) {
         <div className="flex-1">
           {/* Header: Avatar + Name */}
           <div className="flex items-start gap-4 mb-4 pr-12">
-            <Link href={`/tutor/${tutor.id}`} className="shrink-0 hover:opacity-90 transition-opacity">
+            <Link href={`/tutor/${tutor.id}`} aria-label={`View ${tutor.name}'s profile`} className="shrink-0 hover:opacity-90 transition-opacity">
               <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary-light to-primary-dark flex items-center justify-center shadow-lg shadow-primary/30">
                 <span className="text-white font-bold text-lg">
                   {getInitials(tutor.name)}
