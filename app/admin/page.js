@@ -30,6 +30,7 @@ import {
   updateAdminAssignment,
   blockUser,
   unblockUser,
+  deleteUser,
   ADMIN_EMAILS,
   db,
   collection,
@@ -166,6 +167,13 @@ export default function AdminDashboard() {
   const handleDeleteTutor = async (id) => {
     if (confirm("Are you sure you want to permanently delete this tutor?")) {
       await deleteTutor(id);
+      fetchData();
+    }
+  };
+
+  const handleDeleteStudent = async (id) => {
+    if (confirm("Are you sure you want to permanently delete this student?")) {
+      await deleteUser(id);
       fetchData();
     }
   };
@@ -1497,6 +1505,9 @@ export default function AdminDashboard() {
                                 }`}
                               >
                                 {u.blocked ? "✅ Unblock" : "🚫 Block"}
+                              </button>
+                              <button onClick={() => handleDeleteStudent(u.id)} className="px-4 py-2 bg-red-50 text-red-600 text-xs font-bold rounded-lg hover:bg-red-100 transition-colors">
+                                🗑️ Delete
                               </button>
                             </div>
                           </div>
