@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { createDemoRequest, createAdminNotification } from "@/lib/firebase";
+import { createDemoRequest, createAdminNotification, updateStudentProfile } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthContext";
 import LoginModal from "@/components/LoginModal";
 
@@ -11,6 +11,7 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
   const { user, userProfile } = useAuth();
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
@@ -50,13 +51,28 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
 
     if (!subject) return;
 
+    const finalPhone = userProfile?.phone || user.phoneNumber || phone;
+    if (!finalPhone || finalPhone.trim() === "") {
+      alert("Please provide a phone number so we can contact you.");
+      return;
+    }
+
     setLoading(true);
     try {
+      // Save phone to profile if it was missing
+      if (!userProfile?.phone && !user.phoneNumber && phone) {
+        try {
+          await updateStudentProfile(user.uid, { phone: phone.trim() });
+        } catch (e) {
+          console.error("Failed to update profile phone:", e);
+        }
+      }
+
       await createDemoRequest({
         studentId: user.uid,
         studentName: userProfile?.name || user.displayName || "Student",
         studentEmail: user.email || "",
-        studentPhone: userProfile?.phone || user.phoneNumber || "",
+        studentPhone: finalPhone,
         tutorId: tutor.id,
         tutorUserId: tutor.userId || null,
         tutorName: tutor.name || "Unknown",
@@ -83,6 +99,7 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
     setSuccess(false);
     setSubject("");
     setMessage("");
+    setPhone("");
     onClose();
   };
 
@@ -176,10 +193,27 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
                   />
                 </div>
 
+                {/* Phone Number (if missing) */}
+                {!(userProfile?.phone || user?.phoneNumber) && (
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                      Phone Number *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="Enter your phone number"
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                    />
+                  </div>
+                )}
+
                 {/* Submit */}
                 <button
                   type="submit"
-                  disabled={loading || !subject}
+                  disabled={loading || !subject || (!(userProfile?.phone || user?.phoneNumber) && !phone.trim())}
                   className="w-full py-3.5 bg-gradient-to-r from-primary to-primary-dark text-white font-bold rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
                 >
                   {loading ? (
