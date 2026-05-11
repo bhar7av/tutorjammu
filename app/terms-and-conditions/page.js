@@ -19,16 +19,15 @@ export default function TermsAndConditions() {
           </p>
 
           <h2 className="text-xl font-bold text-gray-900 mt-8 mb-4">
-            1. Pricing and Fees
+            1. Payments and Transactions
           </h2>
-          <div className="bg-green-50 border border-green-200 rounded-xl p-6 text-green-800 font-medium">
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 text-blue-800 font-medium">
             <p>
-              TutorNestJK is currently <strong>100% free to use</strong> for all users.
+              To ensure transparency and security, <strong>all payments must be processed exclusively through the TutorNestJK platform</strong>.
             </p>
             <ul className="mt-4 space-y-2 list-disc list-inside text-sm">
-              <li><strong>Students & Parents:</strong> Post requirements and get connected with qualified tutors at zero cost.</li>
-              <li><strong>Tutors:</strong> Register, create your profile, and express interest in student leads completely free.</li>
-
+              <li>Direct financial transactions between students/parents and tutors are strictly prohibited.</li>
+              <li>Processing payments through our platform allows us to guarantee service quality and provide dedicated support.</li>
             </ul>
           </div>
 
@@ -63,12 +62,12 @@ export default function TermsAndConditions() {
             3. Platform Role & Responsibilities
           </h2>
           <p>
-            TutorNestJK acts as a bridge between students and independent tutors in Jammu & Kashmir. While we verify tutor profiles, users are advised to:
+            TutorNestJK is solely responsible for the tutors selected and assigned to students. We take pride in our rigorous quality control and matching process:
           </p>
           <ul className="list-disc list-inside space-y-2 ml-2">
-            <li>Independently verify credentials and identity during the demo class.</li>
-            <li>Discuss and agree upon fee structures directly between themselves.</li>
-            <li>Ensure a safe environment for both the tutor and the student.</li>
+            <li><strong>Verified Tutors:</strong> All tutors provided by us are totally documented, thoroughly background-checked, and verified before assignment.</li>
+            <li><strong>Proximity Matching:</strong> We actively focus on helping tutors and students connect in close proximity for better convenience and reliable scheduling.</li>
+            <li><strong>Accountability:</strong> We oversee the entire assignment process to ensure students receive the best possible educational support.</li>
           </ul>
 
           <h2 className="text-xl font-bold text-gray-900 mt-8 mb-4">
