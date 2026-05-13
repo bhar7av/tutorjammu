@@ -22,6 +22,9 @@ function ProfileForm() {
   const [interestedCount, setInterestedCount] = useState(0);
   const [tutorData, setTutorData] = useState(null);
   const [directAssignments, setDirectAssignments] = useState([]);
+  const [allTutorAssignments, setAllTutorAssignments] = useState([]);
+  const [markedTodaySet, setMarkedTodaySet] = useState(new Set());
+  const [markingAttendance, setMarkingAttendance] = useState({});
   const [paymentModal, setPaymentModal] = useState({
     isOpen: false,
     amount: 0,
@@ -50,18 +53,54 @@ function ProfileForm() {
         
         setRequirements(combined);
       } else if (userProfile?.role === "tutor") {
-        const { getTutorByUserId, getRequirements, getTutorDirectAssignments } = await import("@/lib/firebase");
+        const {
+          getTutorByUserId, getRequirements,
+          getTutorDirectAssignments, getTutorAssignments,
+          getAttendanceForTutor,
+        } = await import("@/lib/firebase");
         const tutor = await getTutorByUserId(user.uid);
         setTutorData(tutor);
 
-        // Get count of interested leads
+        // Interested leads count
         const allLeads = await getRequirements(true);
         const myInterest = allLeads.filter(l => l.interestedTutors?.includes(user.uid));
         setInterestedCount(myInterest.length);
 
-        // Get direct assignments assigned to this tutor
-        const myAssignments = await getTutorDirectAssignments(user.uid);
-        setDirectAssignments(myAssignments);
+        // All assignments: direct + leads + demos
+        const [directAssigns, leadDemoAssigns] = await Promise.all([
+          getTutorDirectAssignments(user.uid),
+          getTutorAssignments(user.uid),
+        ]);
+        setDirectAssignments(directAssigns);
+
+        const today = new Date().toLocaleDateString("en-CA");
+        const normalized = [
+          ...directAssigns.map(a => ({
+            id: a.id, type: "direct",
+            studentName: a.studentName, studentId: a.studentId,
+            studentEmail: a.studentEmail, studentPhone: a.studentPhone,
+            subject: a.subject, monthlyFee: a.monthlyFee, createdAt: a.createdAt,
+            daysPerWeek: a.daysPerWeek, scheduleDays: a.scheduleDays,
+            timing: a.timing, planSubjects: a.planSubjects, planNotes: a.planNotes,
+          })),
+          ...leadDemoAssigns.map(a => ({
+            id: a.id, type: a.type,
+            studentName: a.type === "lead" ? a.name : a.studentName,
+            studentId: a.type === "lead" ? a.userId : a.studentId,
+            studentPhone: a.type === "lead" ? a.phone : a.studentPhone,
+            studentEmail: a.type === "lead" ? null : a.studentEmail,
+            subject: a.subject, monthlyFee: a.monthlyFee, area: a.area,
+            createdAt: a.createdAt?.toDate?.()?.toISOString?.() || null,
+          })),
+        ];
+        setAllTutorAssignments(normalized);
+
+        // Which assignments are already marked today?
+        const attRecords = await getAttendanceForTutor(user.uid);
+        const todaySet = new Set(
+          attRecords.filter(r => r.date === today).map(r => r.assignmentId)
+        );
+        setMarkedTodaySet(todaySet);
       }
     } catch (err) {
       console.error("Failed to fetch profile data:", err);
@@ -89,6 +128,28 @@ function ProfileForm() {
       }, 0);
     }
   }, [userProfile, user, fetchRequirements, initialized]);
+
+  const handleMarkAttendance = async (assignment) => {
+    const today = new Date().toLocaleDateString("en-CA");
+    setMarkingAttendance(prev => ({ ...prev, [assignment.id]: true }));
+    try {
+      const { markAttendance } = await import("@/lib/firebase");
+      await markAttendance({
+        tutorUserId: user.uid,
+        tutorName: tutorData?.name || userProfile?.name || "Tutor",
+        assignmentId: assignment.id,
+        assignmentType: assignment.type,
+        studentId: assignment.studentId || "",
+        studentName: assignment.studentName || "Student",
+        date: today,
+      });
+      setMarkedTodaySet(prev => new Set([...prev, assignment.id]));
+    } catch (err) {
+      console.error("Failed to mark attendance:", err);
+      alert("Failed to mark attendance. Please try again.");
+    }
+    setMarkingAttendance(prev => ({ ...prev, [assignment.id]: false }));
+  };
 
   const handleDeleteRequirement = async (reqId, type = "lead") => {
     if (!confirm(`Are you sure you want to delete this ${type}?`)) return;
@@ -465,87 +526,97 @@ function ProfileForm() {
                   </div>
                 )}
 
-                {/* Assigned Students Section */}
-                {directAssignments.length > 0 && (
+                {/* All Assigned Students Section */}
+                {allTutorAssignments.length > 0 && (
                   <div className="mt-8 text-left">
                     <h3 className="text-lg font-black text-gray-900 mb-4 flex items-center gap-2">
                       <span className="w-8 h-8 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center text-base">🎓</span>
-                      My Assigned Students
+                      My Students
+                      <span className="ml-auto text-xs font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded-full">{allTutorAssignments.length} assigned</span>
                     </h3>
                     <div className="space-y-4">
-                      {directAssignments.map(a => (
-                        <div key={a.id} className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
-                          {/* Student Info */}
-                          <div className="p-5 border-b border-gray-50">
-                            <div className="flex items-center gap-4">
-                              <div className="w-12 h-12 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-black text-xl shrink-0">
-                                {a.studentName?.[0]?.toUpperCase() || "S"}
+                      {allTutorAssignments.map(a => {
+                        const alreadyMarked = markedTodaySet.has(a.id);
+                        const isMarking = markingAttendance[a.id];
+                        const typeLabel = a.type === "direct" ? "Direct" : a.type === "lead" ? "Lead" : "Demo";
+                        const typeColor = a.type === "direct" ? "bg-rose-100 text-rose-600" : a.type === "lead" ? "bg-blue-100 text-blue-600" : "bg-purple-100 text-purple-600";
+                        return (
+                          <div key={a.id} className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
+                            {/* Student Info */}
+                            <div className="p-5 border-b border-gray-50">
+                              <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-black text-xl shrink-0">
+                                  {a.studentName?.[0]?.toUpperCase() || "S"}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                                    <span className="font-black text-gray-900 text-lg">{a.studentName}</span>
+                                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${typeColor}`}>{typeLabel}</span>
+                                  </div>
+                                  {a.studentEmail && <div className="text-sm text-gray-500">{a.studentEmail}</div>}
+                                  {a.studentPhone && <div className="text-sm text-gray-500 font-mono">{a.studentPhone}</div>}
+                                  {a.subject && <div className="text-xs text-primary font-bold mt-0.5">{a.subject}</div>}
+                                </div>
+                                <div className="shrink-0 text-right">
+                                  {a.monthlyFee && (
+                                    <div className="text-lg font-black text-green-600">₹{a.monthlyFee}<span className="text-xs font-bold text-gray-400">/mo</span></div>
+                                  )}
+                                  <div className="text-xs text-gray-400 mt-0.5">
+                                    Since {a.createdAt ? new Date(a.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "N/A"}
+                                  </div>
+                                </div>
                               </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="font-black text-gray-900 text-lg">{a.studentName}</div>
-                                <div className="text-sm text-gray-500">{a.studentEmail}</div>
-                                {a.studentPhone && (
-                                  <div className="text-sm text-gray-500 font-mono">{a.studentPhone}</div>
-                                )}
+                            </div>
+
+                            {/* Teaching Plan (direct only) */}
+                            {a.type === "direct" && (a.daysPerWeek || a.timing || a.scheduleDays || a.planNotes || a.planSubjects) && (
+                              <div className="px-5 pt-4 pb-2">
+                                <div className="text-xs font-black text-blue-600 uppercase tracking-widest mb-3 flex items-center gap-1.5"><span>📋</span> Teaching Plan</div>
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                                  {a.daysPerWeek && <div className="bg-blue-50 rounded-xl p-3"><div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Days / Week</div><div className="text-base font-black text-gray-900">{a.daysPerWeek} <span className="text-xs font-bold text-gray-500">days</span></div></div>}
+                                  {a.scheduleDays && <div className="bg-blue-50 rounded-xl p-3"><div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Schedule</div><div className="text-sm font-bold text-gray-900">{a.scheduleDays}</div></div>}
+                                  {a.timing && <div className="bg-blue-50 rounded-xl p-3"><div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Timing</div><div className="text-sm font-bold text-gray-900">{a.timing}</div></div>}
+                                  {a.planSubjects && <div className="bg-blue-50 rounded-xl p-3"><div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Subjects</div><div className="text-sm font-bold text-gray-900">{a.planSubjects}</div></div>}
+                                </div>
+                                {a.planNotes && <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-3 mb-3"><div className="text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-1">📝 Notes from Admin</div><div className="text-sm text-gray-700">{a.planNotes}</div></div>}
                               </div>
-                              <div className="shrink-0 text-right">
-                                {a.monthlyFee && (
-                                  <div className="text-lg font-black text-green-600">₹{a.monthlyFee}<span className="text-xs font-bold text-gray-400">/mo</span></div>
-                                )}
-                                <div className="text-xs text-gray-400 mt-0.5">Since {a.createdAt ? new Date(a.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "N/A"}</div>
+                            )}
+
+                            {/* Attendance Section */}
+                            <div className="px-5 py-4 bg-gray-50/60 border-t border-gray-100">
+                              <div className="flex items-center justify-between gap-3 flex-wrap">
+                                <div>
+                                  <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">📅 Attendance</div>
+                                  <div className="text-xs text-gray-500">
+                                    {alreadyMarked ? "✅ Marked present today" : "Not marked for today yet"}
+                                  </div>
+                                </div>
+                                <button
+                                  onClick={() => handleMarkAttendance(a)}
+                                  disabled={alreadyMarked || isMarking}
+                                  className={`px-4 py-2 text-xs font-black rounded-xl transition-all flex items-center gap-2 ${
+                                    alreadyMarked
+                                      ? "bg-green-100 text-green-700 cursor-default"
+                                      : isMarking
+                                      ? "bg-gray-100 text-gray-400 cursor-wait"
+                                      : "bg-primary text-white hover:bg-primary-dark shadow-sm shadow-primary/20 hover:shadow-md"
+                                  }`}
+                                >
+                                  {alreadyMarked ? "✅ Present Today" : isMarking ? "Marking..." : "Mark Present Today"}
+                                </button>
                               </div>
                             </div>
                           </div>
-
-                          {/* Teaching Plan */}
-                          <div className="p-5">
-                            {(a.daysPerWeek || a.timing || a.scheduleDays || a.planNotes || a.planSubjects) ? (
-                              <>
-                                <div className="text-xs font-black text-blue-600 uppercase tracking-widest mb-3 flex items-center gap-1.5">
-                                  <span>📋</span> Teaching Plan
-                                </div>
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
-                                  {a.daysPerWeek && (
-                                    <div className="bg-blue-50 rounded-xl p-3">
-                                      <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Days / Week</div>
-                                      <div className="text-base font-black text-gray-900">{a.daysPerWeek} <span className="text-xs font-bold text-gray-500">days</span></div>
-                                    </div>
-                                  )}
-                                  {a.scheduleDays && (
-                                    <div className="bg-blue-50 rounded-xl p-3">
-                                      <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Schedule</div>
-                                      <div className="text-sm font-bold text-gray-900">{a.scheduleDays}</div>
-                                    </div>
-                                  )}
-                                  {a.timing && (
-                                    <div className="bg-blue-50 rounded-xl p-3">
-                                      <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Timing</div>
-                                      <div className="text-sm font-bold text-gray-900">{a.timing}</div>
-                                    </div>
-                                  )}
-                                  {a.planSubjects && (
-                                    <div className="bg-blue-50 rounded-xl p-3">
-                                      <div className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">Subjects</div>
-                                      <div className="text-sm font-bold text-gray-900">{a.planSubjects}</div>
-                                    </div>
-                                  )}
-                                </div>
-                                {a.planNotes && (
-                                  <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-3">
-                                    <div className="text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-1">📝 Notes from Admin</div>
-                                    <div className="text-sm text-gray-700">{a.planNotes}</div>
-                                  </div>
-                                )}
-                              </>
-                            ) : (
-                              <div className="text-center py-4 text-sm text-gray-400 italic">
-                                📋 No teaching plan set yet. The admin will update this soon.
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
+                  </div>
+                )}
+
+                {allTutorAssignments.length === 0 && !reqLoading && (
+                  <div className="mt-8 bg-white rounded-2xl border-2 border-dashed border-gray-100 p-8 text-center text-gray-400">
+                    <div className="text-3xl mb-2">🎓</div>
+                    <p className="text-sm font-medium">No students assigned yet.</p>
                   </div>
                 )}
               </div>

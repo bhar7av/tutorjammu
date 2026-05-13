@@ -31,6 +31,7 @@ import {
   blockUser,
   unblockUser,
   deleteUser,
+  updateUserRole,
   ADMIN_EMAILS,
   db,
   collection,
@@ -80,6 +81,13 @@ export default function AdminDashboard() {
   const [expandedTutorId, setExpandedTutorId] = useState(null);
   const [expandedStudentId, setExpandedStudentId] = useState(null);
 
+  const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [attendanceSearch, setAttendanceSearch] = useState("");
+  const [attendanceLoading, setAttendanceLoading] = useState(false);
+  const [manualAttDate, setManualAttDate] = useState("");
+  const [manualAttAssignId, setManualAttAssignId] = useState("");
+  const [manualAttSaving, setManualAttSaving] = useState(false);
+
   // Plan editing state
   const [editingPlanId, setEditingPlanId] = useState(null);
   const [planForm, setPlanForm] = useState({ daysPerWeek: "", scheduleDays: "", timing: "", planSubjects: "", planNotes: "" });
@@ -106,6 +114,18 @@ export default function AdminDashboard() {
       console.error("Error fetching admin data:", error);
     }
     setTimeout(() => setDataLoading(false), 0);
+  };
+
+  const fetchAttendance = async () => {
+    setAttendanceLoading(true);
+    try {
+      const { getAttendanceForAdmin: getAtt } = await import("@/lib/firebase");
+      const records = await getAtt();
+      setAttendanceRecords(records);
+    } catch (err) {
+      console.error("Failed to load attendance:", err);
+    }
+    setAttendanceLoading(false);
   };
 
   useEffect(() => {
@@ -369,6 +389,17 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleUpdateUserRole = async (userId, currentRole) => {
+    const newRole = currentRole === "tutor" ? "student" : "tutor";
+    if (!confirm(`Are you sure you want to change this user's role to ${newRole.toUpperCase()}?`)) return;
+    try {
+      await updateUserRole(userId, newRole);
+      setUsers(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
+    } catch (err) {
+      alert("Failed to update role.");
+    }
+  };
+
 
   if (authLoading || (user && !ADMIN_EMAILS.includes(user.email))) {
     return (
@@ -507,6 +538,16 @@ export default function AdminDashboard() {
               🎓 Students ({users.filter(u => u.role === "student").length})
             </button>
             <button
+              onClick={() => { setActiveTab("attendance"); fetchAttendance(); }}
+              className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${
+                activeTab === "attendance"
+                  ? "bg-teal-600 text-white shadow-md shadow-teal-200"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              📅 Attendance
+            </button>
+            <button
               onClick={() => setActiveTab("direct-assign")}
               className={`px-4 sm:px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${
                 activeTab === "direct-assign"
@@ -592,6 +633,131 @@ export default function AdminDashboard() {
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="overflow-x-auto">
 
+              {/* ─── ATTENDANCE TAB ─── */}
+              {activeTab === "attendance" && (
+                <div className="p-6 space-y-6">
+                  <div className="flex items-center justify-between flex-wrap gap-3">
+                    <h2 className="text-xl font-black text-gray-900 flex items-center gap-2">📅 Tutor Attendance</h2>
+                    <button onClick={fetchAttendance} className="px-4 py-2 bg-teal-600 text-white text-xs font-bold rounded-lg hover:bg-teal-700 transition-colors">🔄 Refresh</button>
+                  </div>
+
+                  {/* Manual past-date entry (admin only) */}
+                  <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+                    <div className="text-sm font-black text-amber-800 mb-3 flex items-center gap-2">🖊️ Add Manual Attendance Entry (Past Date)</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <select
+                        value={manualAttAssignId}
+                        onChange={e => setManualAttAssignId(e.target.value)}
+                        className="px-3 py-2 text-xs font-semibold border border-amber-200 rounded-lg bg-white focus:ring-2 focus:ring-amber-400"
+                      >
+                        <option value="">-- Select Direct Assignment --</option>
+                        {adminAssignments.map(a => (
+                          <option key={a.id} value={a.id}>{a.tutorName} → {a.studentName} ({a.subject})</option>
+                        ))}
+                      </select>
+                      <input
+                        type="date"
+                        value={manualAttDate}
+                        max={new Date().toLocaleDateString("en-CA")}
+                        onChange={e => setManualAttDate(e.target.value)}
+                        className="px-3 py-2 text-xs font-semibold border border-amber-200 rounded-lg bg-white focus:ring-2 focus:ring-amber-400"
+                      />
+                      <button
+                        disabled={!manualAttAssignId || !manualAttDate || manualAttSaving}
+                        onClick={async () => {
+                          if (!manualAttAssignId || !manualAttDate) return;
+                          setManualAttSaving(true);
+                          try {
+                            const assignment = adminAssignments.find(a => a.id === manualAttAssignId);
+                            const { markAttendance } = await import("@/lib/firebase");
+                            await markAttendance({
+                              tutorUserId: assignment.tutorUserId,
+                              tutorName: assignment.tutorName,
+                              assignmentId: assignment.id,
+                              assignmentType: "direct",
+                              studentId: assignment.studentId,
+                              studentName: assignment.studentName,
+                              date: manualAttDate,
+                            });
+                            setManualAttDate("");
+                            setManualAttAssignId("");
+                            await fetchAttendance();
+                          } catch (err) { alert("Failed to add entry."); }
+                          setManualAttSaving(false);
+                        }}
+                        className="px-4 py-2 bg-amber-600 text-white text-xs font-bold rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50"
+                      >
+                        {manualAttSaving ? "Saving..." : "Add Entry"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Search */}
+                  <input
+                    type="text"
+                    placeholder="Search by tutor, student or date (YYYY-MM-DD)…"
+                    value={attendanceSearch}
+                    onChange={e => setAttendanceSearch(e.target.value)}
+                    className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-400"
+                  />
+
+                  {/* Records table */}
+                  {attendanceLoading ? (
+                    <div className="flex justify-center py-12">
+                      <div className="w-8 h-8 border-4 border-teal-400/30 border-t-teal-600 rounded-full animate-spin" />
+                    </div>
+                  ) : (() => {
+                    const q = attendanceSearch.toLowerCase();
+                    const filtered = attendanceRecords.filter(r =>
+                      !q ||
+                      r.tutorName?.toLowerCase().includes(q) ||
+                      r.studentName?.toLowerCase().includes(q) ||
+                      r.date?.includes(q)
+                    );
+                    return filtered.length === 0 ? (
+                      <div className="py-12 text-center text-gray-400">
+                        <div className="text-4xl mb-2">📅</div>
+                        <p className="text-sm font-medium">{attendanceSearch ? "No records match your search." : "No attendance records yet."}</p>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto rounded-2xl border border-gray-100">
+                        <table className="w-full text-sm">
+                          <thead>
+                            <tr className="bg-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                              <th className="px-4 py-3 text-left">Date</th>
+                              <th className="px-4 py-3 text-left">Tutor</th>
+                              <th className="px-4 py-3 text-left">Student</th>
+                              <th className="px-4 py-3 text-left">Type</th>
+                              <th className="px-4 py-3 text-left">Marked At</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-50">
+                            {filtered.map(r => (
+                              <tr key={r.id} className="hover:bg-gray-50/50 transition-colors">
+                                <td className="px-4 py-3 font-mono font-bold text-gray-800">{r.date}</td>
+                                <td className="px-4 py-3 font-semibold text-gray-900">{r.tutorName}</td>
+                                <td className="px-4 py-3 text-gray-700">{r.studentName}</td>
+                                <td className="px-4 py-3">
+                                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                                    r.assignmentType === "direct" ? "bg-rose-100 text-rose-600" :
+                                    r.assignmentType === "lead" ? "bg-blue-100 text-blue-600" :
+                                    "bg-purple-100 text-purple-600"
+                                  }`}>{r.assignmentType}</span>
+                                </td>
+                                <td className="px-4 py-3 text-xs text-gray-400">
+                                  {r.markedAt ? new Date(r.markedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <div className="px-4 py-2 bg-gray-50 border-t border-gray-100 text-xs text-gray-400 font-medium">{filtered.length} record{filtered.length !== 1 ? "s" : ""}</div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
               {/* ─── DEMO REQUESTS TAB ─── */}
               {activeTab === "demos" && (
                 <div>
@@ -636,8 +802,7 @@ export default function AdminDashboard() {
                                       <option key={key} value={key}>{val.label}</option>
                                     ))}
                                   </select>
-                                  {demo.status !== "assigned" && (
-                                    <div className="flex flex-col gap-1 mt-1">
+                                  <div className="flex flex-col gap-1 mt-1">
                                       <input
                                         type="number"
                                         placeholder="Monthly Fee (₹)"
@@ -652,7 +817,6 @@ export default function AdminDashboard() {
                                         Confirm Assignment
                                       </button>
                                     </div>
-                                  )}
                                   <button onClick={() => handleDeleteDemo(demo.id)} className="text-xs font-bold text-red-600 hover:text-red-700 px-3 py-2 text-center">
                                     Delete
                                   </button>
@@ -1397,12 +1561,19 @@ export default function AdminDashboard() {
                                   </div>
                                 )}
                               </td>
-                              <td className="px-6 py-4">
-                                <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-widest ${
-                                  u.role === "tutor" ? "bg-orange-100 text-orange-700" : "bg-purple-100 text-purple-700"
-                                }`}>
-                                  {u.role || "student"}
-                                </span>
+                               <td className="px-6 py-4">
+                                <div className="flex items-center gap-2">
+                                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-widest ${
+                                    u.role === "tutor" ? "bg-orange-100 text-orange-700" : "bg-purple-100 text-purple-700"
+                                  }`}>
+                                    {u.role || "student"}
+                                  </span>
+                                  {u.role === "tutor" && !u.hasTutorProfile && (
+                                    <span className="text-amber-500 cursor-help" title="No tutor profile found! User might have abandoned signup. Click 'Move to Students' to fix.">
+                                      ⚠️
+                                    </span>
+                                  )}
+                                </div>
                               </td>
                               <td className="px-6 py-4 text-gray-400 text-xs">
                                 {u.createdAt ? formatDate(u.createdAt) : "Legacy"}
@@ -1423,6 +1594,15 @@ export default function AdminDashboard() {
                                     <a href={`https://wa.me/${u.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="p-2 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors title='WhatsApp'">
                                       💬
                                     </a>
+                                  )}
+                                  {u.role === "tutor" && !u.hasTutorProfile && (
+                                    <button 
+                                      onClick={() => handleUpdateUserRole(u.id, u.role)} 
+                                      className="px-3 py-1 bg-amber-50 text-amber-700 text-[10px] font-bold rounded-lg hover:bg-amber-100 transition-colors"
+                                      title="Convert back to student"
+                                    >
+                                      Move to Students
+                                    </button>
                                   )}
                                   {(!u.role || u.role === "student") && (
                                     <button onClick={() => handleDeleteStudent(u.id)} className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors" title="Delete Student">
