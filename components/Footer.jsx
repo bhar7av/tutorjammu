@@ -23,10 +23,10 @@ export default function Footer() {
           <div className="md:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4">
               <div className="relative w-9 h-9 overflow-hidden rounded-xl">
-                <Image src="/logo.png" alt="TutorNestJK Logo" fill sizes="36px" className="object-contain" />
+                <Image src="/logo.png" alt="Tutor Nest JK Logo" fill sizes="36px" className="object-contain" />
               </div>
               <span className="text-lg font-bold text-white">
-                Tutor<span className="text-primary-light">Nest</span>
+                Tutor Nest <span className="text-primary-light">JK</span>
               </span>
             </Link>
             <p className="text-sm text-gray-400 leading-relaxed">
@@ -131,7 +131,7 @@ export default function Footer() {
       <div className="border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-gray-500 flex items-center gap-4">
-            <span>© 2026 TutorNestJK. Made for J&K by Team TutorNestJK.</span>
+            <span>© 2026 Tutor Nest JK. Made for J&K by Team Tutor Nest JK.</span>
             <Link href="/terms-and-conditions" className="hover:text-gray-300 transition-colors">
               Terms & Conditions
             </Link>

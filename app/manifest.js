@@ -1,9 +1,9 @@
 export default function manifest() {
   return {
-    name: "TutorNestJK — Find Home Tutors Easily",
-    short_name: "TutorNestJK",
+    name: "Tutor Nest JK — Find Home Tutors Easily",
+    short_name: "Tutor Nest JK",
     description:
-      "Find trusted home tutors for all subjects and classes. TutorNestJK connects students with the best tutors near them.",
+      "Find trusted home tutors for all subjects and classes. Tutor Nest JK connects students with the best tutors near them.",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FadeInUp } from "@/components/AnimatedSection";
 
 export const metadata = {
-  title: "Page Not Found | TutorNestJK",
+  title: "Page Not Found | Tutor Nest JK",
   description: "The page you are looking for does not exist.",
 };
 

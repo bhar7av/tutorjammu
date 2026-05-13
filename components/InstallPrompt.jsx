@@ -22,13 +22,13 @@ export default function InstallPrompt() {
     setIsStandalone(standalone);
 
     const handleBeforeInstallPrompt = (e) => {
-      console.log("TutorNestJK: beforeinstallprompt event fired");
+      console.log("Tutor Nest JK: beforeinstallprompt event fired");
       e.preventDefault();
       setDeferredPrompt(e);
     };
 
     const handleManualTrigger = () => {
-      console.log("TutorNestJK: Manual PWA trigger received");
+      console.log("Tutor Nest JK: Manual PWA trigger received");
       setIsVisible(true);
     };
 
@@ -50,20 +50,20 @@ export default function InstallPrompt() {
   const handleInstallClick = async () => {
     if (isIOS) return;
     if (!deferredPrompt) {
-      console.log("TutorNestJK: No deferredPrompt available");
+      console.log("Tutor Nest JK: No deferredPrompt available");
       alert("Installation is currently unavailable. Please use your browser's menu to 'Install' or 'Add to Home Screen'.");
       return;
     }
     
     try {
-      console.log("TutorNestJK: Triggering install prompt");
+      console.log("Tutor Nest JK: Triggering install prompt");
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
-      console.log("TutorNestJK: Install outcome:", outcome);
+      console.log("Tutor Nest JK: Install outcome:", outcome);
       setDeferredPrompt(null);
       setIsVisible(false);
     } catch (err) {
-      console.error("TutorNestJK: Installation failed:", err);
+      console.error("Tutor Nest JK: Installation failed:", err);
     }
   };
 
@@ -102,13 +102,13 @@ export default function InstallPrompt() {
 
               <div className="flex items-center gap-5 relative z-10">
                 <div className="relative w-16 h-16 overflow-hidden rounded-2xl border border-white/30 shadow-inner shrink-0">
-                  <Image src="/logo.png" alt="TutorNestJK Logo" fill sizes="64px" className="object-contain" priority />
+                  <Image src="/logo.png" alt="Tutor Nest JK Logo" fill sizes="64px" className="object-contain" priority />
                 </div>
                 <div>
                   <h3 className="text-2xl font-extrabold leading-tight">
                     {isIOS ? "Add to Home" : "Install App"}
                   </h3>
-                  <p className="text-white/80 text-sm font-medium mt-1">Get the full TutorNestJK experience</p>
+                  <p className="text-white/80 text-sm font-medium mt-1">Get the full Tutor Nest JK experience</p>
                 </div>
               </div>
             </div>

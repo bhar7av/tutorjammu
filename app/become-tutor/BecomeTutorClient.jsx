@@ -447,7 +447,7 @@ function BecomeTutorForm() {
         message="Your tutor profile has been submitted. To complete your verification, please share your Resume, Aadhaar Card, and Bank Details on WhatsApp."
         actionButton={
           <a
-            href="https://wa.me/918493988985?text=Hi%2C%20I%20just%20registered%20as%20a%20tutor%20on%20TutorNestJK.%20I%20am%20sharing%20my%20documents%20for%20verification."
+            href="https://wa.me/918493988985?text=Hi%2C%20I%20just%20registered%20as%20a%20tutor%20on%20Tutor%20Nest%20JK.%20I%20am%20sharing%20my%20documents%20for%20verification."
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 w-full px-6 py-3.5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl shadow-lg shadow-green-200 hover:-translate-y-0.5 transition-all duration-200"

@@ -41,7 +41,7 @@ export default function PaymentModal({ isOpen, onClose, amount, reqId, type, tut
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_YourTestKeyHere",
         amount: orderData.amount,
         currency: orderData.currency,
-        name: "TutorNestJK",
+        name: "Tutor Nest JK",
         description: `Monthly Fee for ${tutorName}`,
         order_id: orderData.id,
         handler: async function (response) {

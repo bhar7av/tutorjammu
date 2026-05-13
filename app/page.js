@@ -52,7 +52,7 @@ export default function HomePage() {
 
           {/* Large Background Logo Watermark */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] opacity-[0.15] pointer-events-none z-0 hidden md:block">
-            <Image src="/logo.png" alt="TutorNestJK Background Watermark Logo" fill sizes="600px" className="object-contain" priority />
+            <Image src="/logo.png" alt="Tutor Nest JK Background Watermark Logo" fill sizes="600px" className="object-contain" priority />
           </div>
         </div>
 
@@ -295,7 +295,7 @@ export default function HomePage() {
       <section className="py-24 bg-white relative overflow-hidden" id="faq">
         {/* Subtle Background Logo */}
         <div className="absolute -bottom-20 -right-20 w-[400px] h-[400px] opacity-[0.10] pointer-events-none z-0">
-          <Image src="/logo.png" alt="TutorNestJK Subtle Background Logo" fill sizes="400px" className="object-contain" />
+          <Image src="/logo.png" alt="Tutor Nest JK Subtle Background Logo" fill sizes="400px" className="object-contain" />
         </div>
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

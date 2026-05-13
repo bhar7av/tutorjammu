@@ -47,11 +47,11 @@ export default function Navbar() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
             <div className="relative w-9 h-9 overflow-hidden rounded-xl shadow-lg shadow-primary/20 group-hover:shadow-primary/30 transition-all duration-300">
-              <Image src="/logo.png" alt="TutorNestJK Logo" fill sizes="36px" className="object-contain" priority />
+              <Image src="/logo.png" alt="Tutor Nest JK Logo" fill sizes="36px" className="object-contain" priority />
             </div>
             <div className="flex flex-col">
               <span className="text-lg font-bold text-gray-900 leading-tight">
-                Tutor<span className="text-primary">Nest</span>
+                Tutor Nest <span className="text-primary">JK</span>
               </span>
               <span className="text-[10px] text-gray-400 leading-none hidden sm:block">
                 Find Home Tutors / Students Near You

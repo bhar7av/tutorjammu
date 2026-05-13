@@ -1,4 +1,4 @@
-// ─── TutorNestJK Service Worker ───────────────────────────────
+// ─── Tutor Nest JK Service Worker ───────────────────────────────
 // Caching strategies: Cache-first for static assets, Network-first for pages
 
 const CACHE_NAME = "tutor-nest-v2";
@@ -135,7 +135,7 @@ self.addEventListener("push", (event) => {
   try {
     const data = event.data.json();
     const options = {
-      body: data.body || "You have a new message from TutorNestJK",
+      body: data.body || "You have a new message from Tutor Nest JK",
       icon: "/icon-192.png",
       badge: "/icon-192.png",
       vibrate: [100, 50, 100],
@@ -145,7 +145,7 @@ self.addEventListener("push", (event) => {
     };
 
     event.waitUntil(
-      self.registration.showNotification(data.title || "TutorNestJK", options)
+      self.registration.showNotification(data.title || "Tutor Nest JK", options)
     );
   } catch (err) {
     console.error("Push event error:", err);

@@ -99,7 +99,7 @@ function CompleteProfileForm() {
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-100 text-primary-dark rounded-full text-sm font-medium mb-4">
-            🎓 Welcome to TutorNestJK
+            🎓 Welcome to Tutor Nest JK
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900">
             Complete Your Profile

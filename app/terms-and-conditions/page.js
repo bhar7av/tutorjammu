@@ -1,6 +1,6 @@
 export const metadata = {
-  title: "Terms and Conditions | TutorNestJK",
-  description: "Terms and Conditions for using the TutorNestJK platform.",
+  title: "Terms and Conditions | Tutor Nest JK",
+  description: "Terms and Conditions for using the Tutor Nest JK platform.",
 };
 
 export default function TermsAndConditions() {
@@ -13,7 +13,7 @@ export default function TermsAndConditions() {
 
         <div className="prose prose-blue max-w-none text-gray-600 space-y-6">
           <p>
-            Welcome to TutorNestJK. By accessing or using our platform, you agree
+            Welcome to Tutor Nest JK. By accessing or using our platform, you agree
             to be bound by these Terms and Conditions. Please read them
             carefully before using our services.
           </p>
@@ -23,7 +23,7 @@ export default function TermsAndConditions() {
           </h2>
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 text-blue-800 font-medium">
             <p>
-              To ensure transparency and security, <strong>all payments must be processed exclusively through the TutorNestJK platform</strong>.
+              To ensure transparency and security, <strong>all payments must be processed exclusively through the Tutor Nest JK platform</strong>.
             </p>
             <ul className="mt-4 space-y-2 list-disc list-inside text-sm">
               <li>Direct financial transactions between students/parents and tutors are strictly prohibited.</li>
@@ -62,7 +62,7 @@ export default function TermsAndConditions() {
             3. Platform Role & Responsibilities
           </h2>
           <p>
-            TutorNestJK is solely responsible for the tutors selected and assigned to students. We take pride in our rigorous quality control and matching process:
+            Tutor Nest JK is solely responsible for the tutors selected and assigned to students. We take pride in our rigorous quality control and matching process:
           </p>
           <ul className="list-disc list-inside space-y-2 ml-2">
             <li><strong>Verified Tutors:</strong> All tutors provided by us are totally documented, thoroughly background-checked, and verified before assignment.</li>

@@ -31,7 +31,7 @@ export default function NotificationManager() {
       if (result === "granted") {
         // In a real app, you would also subscribe to Push here
         console.log("Notification permission granted!");
-        new Notification("TutorNestJK", {
+        new Notification("Tutor Nest JK", {
           body: "Great! You'll now receive updates about new leads and tutors.",
           icon: "/icon-192.png"
         });

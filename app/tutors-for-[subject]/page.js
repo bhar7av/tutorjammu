@@ -38,7 +38,7 @@ export async function generateMetadata(props) {
   const type = isSkill ? "Experts" : "Tutors";
 
   return {
-    title: `Best ${subjectName} ${type} in Jammu and Kashmir | TutorNestJK`,
+    title: `Best ${subjectName} ${type} in Jammu and Kashmir | Tutor Nest JK`,
     description: `Find top-rated ${subjectName} ${type.toLowerCase()} for home tuition or online classes. Connect with experienced ${subjectName} educators directly.`,
     keywords: [
       `${subjectName.toLowerCase()} tutor`,

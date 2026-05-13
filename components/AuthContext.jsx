@@ -90,7 +90,7 @@ export function AuthProvider({ children }) {
             <h1 className="text-2xl font-black text-gray-900 mb-2">Account Blocked</h1>
             <p className="text-gray-500 text-sm leading-relaxed">
               Your account has been blocked by the administrator. 
-              Please contact <strong>TutorNest support</strong> if you believe this is a mistake.
+              Please contact <strong>Tutor Nest JK support</strong> if you believe this is a mistake.
             </p>
           </div>
         </div>

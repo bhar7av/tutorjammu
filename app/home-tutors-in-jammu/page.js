@@ -70,7 +70,7 @@ export default async function HomeTutorsJammuPage() {
             Looking for quality education at your doorstep? Find highly
             qualified and experienced home tutors in Jammu. Whether you need a
             private tutor for Mathematics, Physics, Chemistry, or lower classes,
-            TutorNestJK connects you with the best educators in your exact
+            Tutor Nest JK connects you with the best educators in your exact
             locality.
           </p>
         </div>
@@ -142,12 +142,12 @@ export default async function HomeTutorsJammuPage() {
             {/* Why Choose Us */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
               <h3 className="text-xl font-bold text-gray-900 mb-4">
-                Why Choose TutorNestJK?
+                Why Choose Tutor Nest JK?
               </h3>
               <div className="space-y-4 text-gray-600 text-sm leading-relaxed">
                 <p>
                   Finding the right tuition centre or private tutor in Jammu can
-                  be difficult. TutorNestJK simplifies this by bringing verified
+                  be difficult. Tutor Nest JK simplifies this by bringing verified
                   educators directly to your screen.
                 </p>
                 <p>

@@ -131,12 +131,12 @@ function LoginForm() {
         <div className="w-full max-w-md text-center">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
             <div className="relative w-16 h-16 mx-auto mb-4 rounded-2xl overflow-hidden shadow-lg border border-gray-100">
-              <Image src="/logo.png" alt="TutorNestJK" fill sizes="64px" className="object-contain" priority />
+              <Image src="/logo.png" alt="Tutor Nest JK" fill sizes="64px" className="object-contain" priority />
             </div>
             <h2 className="text-2xl font-extrabold text-gray-900 mb-2">
               Welcome, {pendingGoogleUser.displayName}!
             </h2>
-            <p className="text-gray-500 mb-8">How would you like to use TutorNestJK?</p>
+            <p className="text-gray-500 mb-8">How would you like to use Tutor Nest JK?</p>
 
             <div className="grid grid-cols-2 gap-4">
               <button
@@ -178,10 +178,10 @@ function LoginForm() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-6 group">
             <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-lg border border-gray-100 group-hover:scale-105 transition-transform">
-              <Image src="/logo.png" alt="TutorNestJK Logo" fill sizes="40px" className="object-contain" priority />
+              <Image src="/logo.png" alt="Tutor Nest JK Logo" fill sizes="40px" className="object-contain" priority />
             </div>
             <span className="text-xl font-bold text-gray-900">
-              Tutor<span className="text-primary">Nest</span>
+              Tutor Nest <span className="text-primary">JK</span>
             </span>
           </Link>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Welcome back</h1>

@@ -17,7 +17,7 @@ export default function UpdatePrompt({ waitingWorker, onUpdate }) {
           <div>
             <h4 className="text-sm font-bold text-gray-900">Update Available!</h4>
             <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-              A new version of TutorNestJK is available with new features and fixes.
+              A new version of Tutor Nest JK is available with new features and fixes.
             </p>
           </div>
         </div>
