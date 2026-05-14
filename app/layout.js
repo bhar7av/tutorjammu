@@ -27,6 +27,7 @@ export const metadata = {
   },
   description: SITE_DESCRIPTION,
   metadataBase: new URL(SITE_URL),
+  applicationName: "tutornestjk",
   keywords: ["home tutors", "Jammu", "Srinagar", "education", "tuition", "Tutor Nest JK"],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
