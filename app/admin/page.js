@@ -87,6 +87,11 @@ export default function AdminDashboard() {
   const [manualAttDate, setManualAttDate] = useState("");
   const [manualAttAssignId, setManualAttAssignId] = useState("");
   const [manualAttSaving, setManualAttSaving] = useState(false);
+  const [attViewMode, setAttViewMode] = useState("table"); // "table" | "grouped"
+  const [attDateFrom, setAttDateFrom] = useState("");
+  const [attDateTo, setAttDateTo] = useState("");
+  const [attTutorFilter, setAttTutorFilter] = useState("");
+  const [expandedAttTutor, setExpandedAttTutor] = useState(null);
 
   // Plan editing state
   const [editingPlanId, setEditingPlanId] = useState(null);
@@ -634,129 +639,248 @@ export default function AdminDashboard() {
             <div className="overflow-x-auto">
 
               {/* ─── ATTENDANCE TAB ─── */}
-              {activeTab === "attendance" && (
-                <div className="p-6 space-y-6">
-                  <div className="flex items-center justify-between flex-wrap gap-3">
-                    <h2 className="text-xl font-black text-gray-900 flex items-center gap-2">📅 Tutor Attendance</h2>
-                    <button onClick={fetchAttendance} className="px-4 py-2 bg-teal-600 text-white text-xs font-bold rounded-lg hover:bg-teal-700 transition-colors">🔄 Refresh</button>
-                  </div>
+              {activeTab === "attendance" && (() => {
+                const thisMonth = new Date().toISOString().slice(0, 7);
+                const q = attendanceSearch.toLowerCase();
+                const filtered = attendanceRecords.filter(r => {
+                  const matchQ = !q || r.tutorName?.toLowerCase().includes(q) || r.studentName?.toLowerCase().includes(q) || r.date?.includes(q);
+                  const matchFrom = !attDateFrom || r.date >= attDateFrom;
+                  const matchTo = !attDateTo || r.date <= attDateTo;
+                  const matchTutor = !attTutorFilter || r.tutorName === attTutorFilter;
+                  return matchQ && matchFrom && matchTo && matchTutor;
+                });
+                const sortedFiltered = [...filtered].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+                const thisMonthCount = attendanceRecords.filter(r => r.date?.startsWith(thisMonth)).length;
+                const uniqueTutors = [...new Set(attendanceRecords.map(r => r.tutorName).filter(Boolean))];
+                const groupedByTutor = uniqueTutors.map(name => ({
+                  name,
+                  records: sortedFiltered.filter(r => r.tutorName === name),
+                  total: attendanceRecords.filter(r => r.tutorName === name).length,
+                  thisMonth: attendanceRecords.filter(r => r.tutorName === name && r.date?.startsWith(thisMonth)).length,
+                })).filter(g => g.records.length > 0).sort((a, b) => b.total - a.total);
 
-                  {/* Manual past-date entry (admin only) */}
-                  <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
-                    <div className="text-sm font-black text-amber-800 mb-3 flex items-center gap-2">🖊️ Add Manual Attendance Entry (Past Date)</div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <select
-                        value={manualAttAssignId}
-                        onChange={e => setManualAttAssignId(e.target.value)}
-                        className="px-3 py-2 text-xs font-semibold border border-amber-200 rounded-lg bg-white focus:ring-2 focus:ring-amber-400"
-                      >
-                        <option value="">-- Select Direct Assignment --</option>
-                        {adminAssignments.map(a => (
-                          <option key={a.id} value={a.id}>{a.tutorName} → {a.studentName} ({a.subject})</option>
-                        ))}
-                      </select>
+                return (
+                  <div className="p-6 space-y-6">
+                    {/* Header */}
+                    <div className="flex items-center justify-between flex-wrap gap-3">
+                      <div>
+                        <h2 className="text-xl font-black text-gray-900 flex items-center gap-2">📅 Tutor Attendance</h2>
+                        <p className="text-xs text-gray-400 mt-0.5">Track and manage all tutor session attendance</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="flex bg-gray-100 rounded-lg p-0.5">
+                          <button onClick={() => setAttViewMode("table")} className={`px-3 py-1.5 text-xs font-bold rounded-md transition-all ${attViewMode === "table" ? "bg-white shadow text-teal-700" : "text-gray-500"}`}>📋 Table</button>
+                          <button onClick={() => setAttViewMode("grouped")} className={`px-3 py-1.5 text-xs font-bold rounded-md transition-all ${attViewMode === "grouped" ? "bg-white shadow text-teal-700" : "text-gray-500"}`}>👤 By Tutor</button>
+                        </div>
+                        <button onClick={fetchAttendance} className="px-4 py-2 bg-teal-600 text-white text-xs font-bold rounded-lg hover:bg-teal-700 transition-colors flex items-center gap-1.5">🔄 Refresh</button>
+                      </div>
+                    </div>
+
+                    {/* Summary Stats */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {[
+                        { label: "Total Sessions", value: attendanceRecords.length, icon: "📊", color: "teal" },
+                        { label: "This Month", value: thisMonthCount, icon: "📆", color: "blue" },
+                        { label: "Active Tutors", value: uniqueTutors.length, icon: "👨‍🏫", color: "purple" },
+                        { label: "Showing", value: sortedFiltered.length, icon: "🔍", color: "gray" },
+                      ].map(s => (
+                        <div key={s.label} className={`bg-${s.color}-50 border border-${s.color}-100 rounded-2xl p-4 flex items-center gap-3`}>
+                          <div className="text-2xl">{s.icon}</div>
+                          <div>
+                            <div className={`text-2xl font-black text-${s.color}-700`}>{s.value}</div>
+                            <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wide">{s.label}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Manual Entry Panel */}
+                    <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+                      <div className="text-sm font-black text-amber-800 mb-4 flex items-center gap-2">✏️ Add Manual Attendance Entry</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-black text-amber-700 uppercase tracking-wider">Assignment</label>
+                          <select
+                            value={manualAttAssignId}
+                            onChange={e => setManualAttAssignId(e.target.value)}
+                            className="w-full px-3 py-2.5 text-xs font-semibold border border-amber-200 rounded-xl bg-white focus:ring-2 focus:ring-amber-400 focus:outline-none"
+                          >
+                            <option value="">— Select Assignment —</option>
+                            {adminAssignments.map(a => (
+                              <option key={a.id} value={a.id}>{a.tutorName} → {a.studentName} ({a.subject})</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-black text-amber-700 uppercase tracking-wider">Date (past only)</label>
+                          <input
+                            type="date"
+                            value={manualAttDate}
+                            max={new Date().toLocaleDateString("en-CA")}
+                            onChange={e => setManualAttDate(e.target.value)}
+                            className="w-full px-3 py-2.5 text-xs font-semibold border border-amber-200 rounded-xl bg-white focus:ring-2 focus:ring-amber-400 focus:outline-none"
+                          />
+                        </div>
+                        <div className="flex items-end">
+                          <button
+                            disabled={!manualAttAssignId || !manualAttDate || manualAttSaving}
+                            onClick={async () => {
+                              if (!manualAttAssignId || !manualAttDate) return;
+                              setManualAttSaving(true);
+                              try {
+                                const assignment = adminAssignments.find(a => a.id === manualAttAssignId);
+                                const { markAttendance } = await import("@/lib/firebase");
+                                await markAttendance({
+                                  tutorUserId: assignment.tutorUserId,
+                                  tutorName: assignment.tutorName,
+                                  assignmentId: assignment.id,
+                                  assignmentType: "direct",
+                                  studentId: assignment.studentId,
+                                  studentName: assignment.studentName,
+                                  date: manualAttDate,
+                                });
+                                setManualAttDate("");
+                                setManualAttAssignId("");
+                                await fetchAttendance();
+                              } catch (err) { alert("Failed to add entry."); }
+                              setManualAttSaving(false);
+                            }}
+                            className="w-full px-4 py-2.5 bg-amber-600 text-white text-xs font-bold rounded-xl hover:bg-amber-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                          >
+                            {manualAttSaving ? (<><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Saving…</>) : "✅ Add Entry"}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Filters Row */}
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                       <input
-                        type="date"
-                        value={manualAttDate}
-                        max={new Date().toLocaleDateString("en-CA")}
-                        onChange={e => setManualAttDate(e.target.value)}
-                        className="px-3 py-2 text-xs font-semibold border border-amber-200 rounded-lg bg-white focus:ring-2 focus:ring-amber-400"
+                        type="text"
+                        placeholder="🔍 Search tutor or student…"
+                        value={attendanceSearch}
+                        onChange={e => setAttendanceSearch(e.target.value)}
+                        className="sm:col-span-2 px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-400 focus:outline-none"
                       />
-                      <button
-                        disabled={!manualAttAssignId || !manualAttDate || manualAttSaving}
-                        onClick={async () => {
-                          if (!manualAttAssignId || !manualAttDate) return;
-                          setManualAttSaving(true);
-                          try {
-                            const assignment = adminAssignments.find(a => a.id === manualAttAssignId);
-                            const { markAttendance } = await import("@/lib/firebase");
-                            await markAttendance({
-                              tutorUserId: assignment.tutorUserId,
-                              tutorName: assignment.tutorName,
-                              assignmentId: assignment.id,
-                              assignmentType: "direct",
-                              studentId: assignment.studentId,
-                              studentName: assignment.studentName,
-                              date: manualAttDate,
-                            });
-                            setManualAttDate("");
-                            setManualAttAssignId("");
-                            await fetchAttendance();
-                          } catch (err) { alert("Failed to add entry."); }
-                          setManualAttSaving(false);
-                        }}
-                        className="px-4 py-2 bg-amber-600 text-white text-xs font-bold rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50"
-                      >
-                        {manualAttSaving ? "Saving..." : "Add Entry"}
-                      </button>
+                      <input type="date" value={attDateFrom} onChange={e => setAttDateFrom(e.target.value)} className="px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-400 focus:outline-none" title="From date" />
+                      <input type="date" value={attDateTo} onChange={e => setAttDateTo(e.target.value)} className="px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-400 focus:outline-none" title="To date" />
                     </div>
-                  </div>
+                    {(attendanceSearch || attDateFrom || attDateTo) && (
+                      <button onClick={() => { setAttendanceSearch(""); setAttDateFrom(""); setAttDateTo(""); }} className="text-xs text-teal-600 font-bold hover:underline">✕ Clear filters</button>
+                    )}
 
-                  {/* Search */}
-                  <input
-                    type="text"
-                    placeholder="Search by tutor, student or date (YYYY-MM-DD)…"
-                    value={attendanceSearch}
-                    onChange={e => setAttendanceSearch(e.target.value)}
-                    className="w-full px-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-400"
-                  />
-
-                  {/* Records table */}
-                  {attendanceLoading ? (
-                    <div className="flex justify-center py-12">
-                      <div className="w-8 h-8 border-4 border-teal-400/30 border-t-teal-600 rounded-full animate-spin" />
-                    </div>
-                  ) : (() => {
-                    const q = attendanceSearch.toLowerCase();
-                    const filtered = attendanceRecords.filter(r =>
-                      !q ||
-                      r.tutorName?.toLowerCase().includes(q) ||
-                      r.studentName?.toLowerCase().includes(q) ||
-                      r.date?.includes(q)
-                    );
-                    return filtered.length === 0 ? (
-                      <div className="py-12 text-center text-gray-400">
-                        <div className="text-4xl mb-2">📅</div>
-                        <p className="text-sm font-medium">{attendanceSearch ? "No records match your search." : "No attendance records yet."}</p>
+                    {/* Records */}
+                    {attendanceLoading ? (
+                      <div className="flex flex-col items-center justify-center py-16 gap-3">
+                        <div className="w-10 h-10 border-4 border-teal-200 border-t-teal-600 rounded-full animate-spin" />
+                        <p className="text-sm text-gray-400 font-medium">Loading attendance records…</p>
+                      </div>
+                    ) : sortedFiltered.length === 0 ? (
+                      <div className="py-16 text-center">
+                        <div className="text-5xl mb-3">📅</div>
+                        <p className="text-sm font-semibold text-gray-500">{attendanceSearch || attDateFrom || attDateTo ? "No records match your filters." : "No attendance records yet."}</p>
+                        <p className="text-xs text-gray-400 mt-1">Tutors mark attendance from their dashboard.</p>
+                      </div>
+                    ) : attViewMode === "grouped" ? (
+                      <div className="space-y-3">
+                        {groupedByTutor.map(g => (
+                          <div key={g.name} className="border border-gray-200 rounded-2xl overflow-hidden">
+                            <button
+                              onClick={() => setExpandedAttTutor(expandedAttTutor === g.name ? null : g.name)}
+                              className="w-full flex items-center justify-between px-5 py-4 bg-gray-50 hover:bg-teal-50 transition-colors"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-black text-sm">{g.name?.[0]?.toUpperCase()}</div>
+                                <div className="text-left">
+                                  <div className="text-sm font-black text-gray-900">{g.name}</div>
+                                  <div className="text-[11px] text-gray-400">{g.total} total sessions · {g.thisMonth} this month</div>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <div className="flex gap-1.5">
+                                  {g.records.slice(0, 5).map(r => (
+                                    <span key={r.id} className="w-7 h-7 rounded-lg bg-teal-500 text-white text-[9px] font-black flex items-center justify-center" title={r.date}>
+                                      {r.date?.slice(8)}
+                                    </span>
+                                  ))}
+                                  {g.records.length > 5 && <span className="w-7 h-7 rounded-lg bg-gray-200 text-gray-500 text-[9px] font-black flex items-center justify-center">+{g.records.length - 5}</span>}
+                                </div>
+                                <span className="text-gray-400 text-sm">{expandedAttTutor === g.name ? "▲" : "▼"}</span>
+                              </div>
+                            </button>
+                            {expandedAttTutor === g.name && (
+                              <div className="divide-y divide-gray-100">
+                                {g.records.map(r => (
+                                  <div key={r.id} className="flex items-center justify-between px-5 py-3 hover:bg-gray-50">
+                                    <div className="flex items-center gap-3">
+                                      <span className="px-2.5 py-1 bg-teal-50 text-teal-700 text-xs font-black rounded-lg">{r.date ? new Date(r.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}</span>
+                                      <span className="text-sm text-gray-700">{r.studentName}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                                        r.assignmentType === "direct" ? "bg-rose-100 text-rose-600" :
+                                        r.assignmentType === "lead" ? "bg-blue-100 text-blue-600" :
+                                        "bg-purple-100 text-purple-600"
+                                      }`}>{r.assignmentType}</span>
+                                      <span className="text-[11px] text-gray-400">{r.markedAt ? new Date(r.markedAt).toLocaleString("en-IN", { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
                       </div>
                     ) : (
-                      <div className="overflow-x-auto rounded-2xl border border-gray-100">
+                      <div className="rounded-2xl border border-gray-100 overflow-hidden">
                         <table className="w-full text-sm">
                           <thead>
-                            <tr className="bg-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                              <th className="px-4 py-3 text-left">Date</th>
-                              <th className="px-4 py-3 text-left">Tutor</th>
-                              <th className="px-4 py-3 text-left">Student</th>
-                              <th className="px-4 py-3 text-left">Type</th>
-                              <th className="px-4 py-3 text-left">Marked At</th>
+                            <tr className="bg-gradient-to-r from-teal-50 to-gray-50 text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-gray-100">
+                              <th className="px-5 py-3.5 text-left">📅 Date</th>
+                              <th className="px-5 py-3.5 text-left">👨‍🏫 Tutor</th>
+                              <th className="px-5 py-3.5 text-left">🎓 Student</th>
+                              <th className="px-5 py-3.5 text-left">Type</th>
+                              <th className="px-5 py-3.5 text-left">Marked At</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-50">
-                            {filtered.map(r => (
-                              <tr key={r.id} className="hover:bg-gray-50/50 transition-colors">
-                                <td className="px-4 py-3 font-mono font-bold text-gray-800">{r.date}</td>
-                                <td className="px-4 py-3 font-semibold text-gray-900">{r.tutorName}</td>
-                                <td className="px-4 py-3 text-gray-700">{r.studentName}</td>
-                                <td className="px-4 py-3">
-                                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                            {sortedFiltered.map((r, idx) => (
+                              <tr key={r.id} className={`hover:bg-teal-50/30 transition-colors ${idx % 2 === 0 ? "bg-white" : "bg-gray-50/30"}`}>
+                                <td className="px-5 py-3.5">
+                                  <span className="inline-flex items-center px-2.5 py-1 bg-teal-50 text-teal-700 text-xs font-black rounded-lg">
+                                    {r.date ? new Date(r.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}
+                                  </span>
+                                </td>
+                                <td className="px-5 py-3.5">
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-7 h-7 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-black text-xs shrink-0">{r.tutorName?.[0]?.toUpperCase()}</div>
+                                    <span className="font-semibold text-gray-900">{r.tutorName}</span>
+                                  </div>
+                                </td>
+                                <td className="px-5 py-3.5 text-gray-700">{r.studentName}</td>
+                                <td className="px-5 py-3.5">
+                                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
                                     r.assignmentType === "direct" ? "bg-rose-100 text-rose-600" :
                                     r.assignmentType === "lead" ? "bg-blue-100 text-blue-600" :
                                     "bg-purple-100 text-purple-600"
                                   }`}>{r.assignmentType}</span>
                                 </td>
-                                <td className="px-4 py-3 text-xs text-gray-400">
+                                <td className="px-5 py-3.5 text-xs text-gray-400">
                                   {r.markedAt ? new Date(r.markedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}
                                 </td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
-                        <div className="px-4 py-2 bg-gray-50 border-t border-gray-100 text-xs text-gray-400 font-medium">{filtered.length} record{filtered.length !== 1 ? "s" : ""}</div>
+                        <div className="px-5 py-2.5 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+                          <span className="text-xs text-gray-400 font-medium">{sortedFiltered.length} record{sortedFiltered.length !== 1 ? "s" : ""} shown</span>
+                          <span className="text-xs text-teal-600 font-bold">{attendanceRecords.length} total in database</span>
+                        </div>
                       </div>
-                    );
-                  })()}
-                </div>
-              )}
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* ─── DEMO REQUESTS TAB ─── */}
               {activeTab === "demos" && (
