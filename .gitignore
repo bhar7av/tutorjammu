@@ -41,8 +41,11 @@ yarn-error.log*
 next-env.d.ts
 
 # mobile app (tracked separately)
-/tutorjammu-mobile/
+/tutorjammu-mobile/*
+!/tutorjammu-mobile/
 
 # build artifacts
 *.apk
 *.ipa
+
+!/tutorjammu-mobile/TutorNest.apk
