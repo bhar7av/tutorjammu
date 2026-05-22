@@ -9,17 +9,26 @@ export default function InstallPrompt() {
   const [isIOS, setIsIOS] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const initTimer = setTimeout(() => {
+      setMounted(true);
 
-    // Detect environment immediately
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-    setIsIOS(ios);
+      // Detect environment immediately
+      const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      setIsIOS(ios);
 
-    const standalone = window.matchMedia("(display-mode: standalone)").matches || 
-                      (window.navigator && window.navigator.standalone);
-    setIsStandalone(standalone);
+      const standalone = window.matchMedia("(display-mode: standalone)").matches || 
+                        (window.navigator && window.navigator.standalone);
+      setIsStandalone(standalone);
+
+      // Also check if we missed the event before this effect ran
+      // Some browsers might have already fired it
+      if (window.deferredPrompt) {
+        setDeferredPrompt(window.deferredPrompt);
+      }
+    }, 0);
 
     const handleBeforeInstallPrompt = (e) => {
       console.log("Tutor Nest JK: beforeinstallprompt event fired");
@@ -35,16 +44,26 @@ export default function InstallPrompt() {
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("pwa-trigger-install", handleManualTrigger);
 
-    // Also check if we missed the event before this effect ran
-    // Some browsers might have already fired it
-    if (window.deferredPrompt) {
-      setDeferredPrompt(window.deferredPrompt);
-    }
-
     return () => {
+      clearTimeout(initTimer);
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
       window.removeEventListener("pwa-trigger-install", handleManualTrigger);
     };
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === "undefined" || !("IntersectionObserver" in window)) return;
+
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsFooterVisible(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+
+    observer.observe(footer);
+    return () => observer.disconnect();
   }, []);
 
   const handleInstallClick = async () => {
@@ -182,7 +201,7 @@ export default function InstallPrompt() {
       )}
 
       {/* Floating Download Button (FAB) */}
-      {!isStandalone && (
+      {!isStandalone && !isFooterVisible && (
         <div className="fixed bottom-20 right-6 sm:bottom-8 sm:right-8 z-[100] group pointer-events-auto">
           <button
             onClick={() => setIsVisible(true)}

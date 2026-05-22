@@ -154,7 +154,7 @@ export default async function SubjectPage(props) {
             <div className="text-6xl mb-6">🔍</div>
             <h3 className="text-2xl font-bold text-gray-900 mb-3">No tutors found for {subjectName}</h3>
             <p className="text-gray-500 mb-8 max-w-md mx-auto">
-              We currently don't have any tutors listed for {subjectName}. Post your requirement and we will find one for you!
+              We currently don&apos;t have any tutors listed for {subjectName}. Post your requirement and we will find one for you!
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Link

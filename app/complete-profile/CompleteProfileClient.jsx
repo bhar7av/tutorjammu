@@ -29,18 +29,21 @@ function CompleteProfileForm() {
   // If already completed, prepopulate or redirect? Let's just prepopulate and allow editing
   useEffect(() => {
     if (userProfile) {
-      setForm((prev) => ({
-        ...prev,
-        phone: userProfile.phone || "",
-        whatsapp: userProfile.whatsapp || "",
-        area: userProfile.area || "",
-        grade: userProfile.grade || "",
-        subjectsOfInterest: userProfile.subjectsOfInterest || "",
-        gender: userProfile.gender || "",
-      }));
-      if (userProfile.whatsapp && userProfile.phone && userProfile.whatsapp !== userProfile.phone) {
-        setSameAsPhone(false);
-      }
+      const timer = setTimeout(() => {
+        setForm((prev) => ({
+          ...prev,
+          phone: userProfile.phone || "",
+          whatsapp: userProfile.whatsapp || "",
+          area: userProfile.area || "",
+          grade: userProfile.grade || "",
+          subjectsOfInterest: userProfile.subjectsOfInterest || "",
+          gender: userProfile.gender || "",
+        }));
+        if (userProfile.whatsapp && userProfile.phone && userProfile.whatsapp !== userProfile.phone) {
+          setSameAsPhone(false);
+        }
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [userProfile]);
 

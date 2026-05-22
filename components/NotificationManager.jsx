@@ -10,13 +10,17 @@ export default function NotificationManager() {
 
   useEffect(() => {
     if (typeof window !== "undefined" && "Notification" in window) {
-      setPermission(Notification.permission);
-      
+      const permissionTimer = setTimeout(() => setPermission(Notification.permission), 0);
+
       // Show prompt if permission is default and user is logged in
       if (Notification.permission === "default" && user) {
         const timer = setTimeout(() => setShowPrompt(true), 5000); // Wait 5s before showing
-        return () => clearTimeout(timer);
+        return () => {
+          clearTimeout(permissionTimer);
+          clearTimeout(timer);
+        };
       }
+      return () => clearTimeout(permissionTimer);
     }
   }, [user]);
 

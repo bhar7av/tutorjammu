@@ -10,6 +10,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "tutorjammu-mobile/.expo/**",
+    "tutorjammu-mobile/dist/**",
+    "tutorjammu-mobile/node_modules/**",
   ]),
 ]);
 

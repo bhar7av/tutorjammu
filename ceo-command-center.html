@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CEO Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#040812;--cobalt:#1E90FF;--gold:#FFD700;--glass:rgba(255,255,255,0.04);--glow:rgba(30,144,255,0.3)}
+body{background:var(--bg);color:#fff;font-family:'Exo 2',sans-serif;overflow-x:hidden;min-height:100vh}
+#stars-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#root{position:relative;z-index:1}
+.app{max-width:1600px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 320px;grid-template-rows:auto auto auto;gap:20px}
+
+/* HEADER */
+.ceo-header{grid-column:1/-1;text-align:center;padding:24px;background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(255,215,0,0.2);border-radius:20px;box-shadow:0 0 60px rgba(255,215,0,0.1),0 8px 32px rgba(0,0,0,0.4)}
+.crown-wrap{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:8px}
+.crown{font-size:2.5rem;animation:pulse-gold 2s ease-in-out infinite}
+.ceo-title{font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,var(--gold),#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:4px}
+.ceo-sub{font-family:'Exo 2',sans-serif;color:rgba(255,215,0,0.6);font-size:0.8rem;letter-spacing:6px;text-transform:uppercase}
+.project-select-wrap{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:12px}
+.project-select-wrap label{font-family:'Orbitron',sans-serif;font-size:0.7rem;color:var(--cobalt);letter-spacing:2px}
+.project-select{background:rgba(30,144,255,0.1);border:1px solid var(--cobalt);color:#fff;padding:8px 16px;border-radius:8px;font-family:'Exo 2',sans-serif;font-size:0.9rem;cursor:pointer;outline:none}
+.project-select option{background:#0a1628}
+.project-input{background:rgba(30,144,255,0.1);border:1px solid var(--cobalt);color:#fff;padding:8px 16px;border-radius:8px;font-family:'Exo 2',sans-serif;font-size:0.9rem;width:220px;outline:none}
+.project-input::placeholder{color:rgba(255,255,255,0.3)}
+.btn-add-proj{background:linear-gradient(135deg,var(--cobalt),#0060cc);border:none;color:#fff;padding:8px 16px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:0.65rem;letter-spacing:1px;cursor:pointer;transition:all 0.3s}
+.btn-add-proj:hover{box-shadow:0 0 20px var(--cobalt)}
+
+/* COMMAND BAR */
+.command-section{grid-column:1/-1;background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(30,144,255,0.3);border-radius:16px;padding:20px;box-shadow:0 0 40px rgba(30,144,255,0.1)}
+.command-label{font-family:'Orbitron',sans-serif;font-size:0.7rem;color:var(--cobalt);letter-spacing:3px;margin-bottom:12px}
+.command-row{display:flex;gap:12px;align-items:stretch}
+.command-input{flex:1;background:rgba(30,144,255,0.08);border:2px solid rgba(30,144,255,0.4);color:#fff;padding:14px 20px;border-radius:12px;font-family:'Exo 2',sans-serif;font-size:1rem;outline:none;transition:all 0.3s}
+.command-input:focus{border-color:var(--cobalt);box-shadow:0 0 30px var(--glow)}
+.command-input::placeholder{color:rgba(255,255,255,0.25)}
+.btn-cmd{background:linear-gradient(135deg,var(--cobalt),#0060cc);border:none;color:#fff;padding:14px 28px;border-radius:12px;font-family:'Orbitron',sans-serif;font-size:0.75rem;letter-spacing:2px;cursor:pointer;transition:all 0.3s;white-space:nowrap}
+.btn-cmd:hover:not(:disabled){box-shadow:0 0 30px var(--cobalt);transform:translateY(-2px)}
+.btn-cmd:disabled{opacity:0.5;cursor:not-allowed}
+.cmd-response{margin-top:16px;background:rgba(0,0,0,0.4);border:1px solid rgba(30,144,255,0.2);border-radius:12px;padding:16px;font-size:0.9rem;line-height:1.7;white-space:pre-wrap;min-height:60px;position:relative}
+.dept-tag{display:inline-block;background:linear-gradient(135deg,var(--cobalt),#0060cc);padding:3px 10px;border-radius:20px;font-family:'Orbitron',sans-serif;font-size:0.6rem;letter-spacing:1px;margin-bottom:10px}
+
+/* MAIN GRID */
+.main-left{display:flex;flex-direction:column;gap:20px}
+.dept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.dept-card{background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(30,144,255,0.2);border-radius:16px;padding:18px;cursor:pointer;transition:all 0.4s;animation:float 4s ease-in-out infinite;position:relative;overflow:hidden}
+.dept-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at top right,rgba(30,144,255,0.06),transparent 70%);pointer-events:none}
+.dept-card:hover{border-color:var(--cobalt);box-shadow:0 0 30px rgba(30,144,255,0.3),0 8px 32px rgba(0,0,0,0.4);transform:translateY(-6px) scale(1.02)}
+.dept-card.active{border-color:var(--cobalt);box-shadow:0 0 40px rgba(30,144,255,0.4)}
+.dept-icon{font-size:2rem;margin-bottom:10px}
+.dept-name{font-family:'Orbitron',sans-serif;font-size:0.65rem;font-weight:700;color:#fff;letter-spacing:1px;margin-bottom:6px;text-transform:uppercase}
+.dept-status{display:flex;align-items:center;gap:6px;font-size:0.7rem;color:rgba(255,255,255,0.5);margin-bottom:12px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#00ff88;box-shadow:0 0 8px #00ff88;animation:pulse-dot 2s infinite}
+.status-dot.processing{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.dept-last{font-size:0.7rem;color:rgba(255,255,255,0.35);line-height:1.4;margin-bottom:12px;height:32px;overflow:hidden}
+.btn-open{width:100%;background:rgba(30,144,255,0.15);border:1px solid rgba(30,144,255,0.4);color:var(--cobalt);padding:7px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:0.6rem;letter-spacing:1px;cursor:pointer;transition:all 0.3s}
+.btn-open:hover{background:rgba(30,144,255,0.3);box-shadow:0 0 15px rgba(30,144,255,0.3)}
+
+/* SIDE PANEL */
+.side-panel{position:fixed;top:0;right:0;width:480px;height:100vh;background:rgba(4,8,18,0.95);backdrop-filter:blur(30px);border-left:1px solid rgba(30,144,255,0.3);z-index:100;display:flex;flex-direction:column;transform:translateX(100%);transition:transform 0.4s cubic-bezier(0.16,1,0.3,1)}
+.side-panel.open{transform:translateX(0)}
+.panel-header{padding:20px;border-bottom:1px solid rgba(30,144,255,0.2);display:flex;align-items:center;gap:12px;background:rgba(30,144,255,0.05)}
+.panel-icon{font-size:1.8rem}
+.panel-title{font-family:'Orbitron',sans-serif;font-size:0.9rem;font-weight:700;color:var(--cobalt);flex:1}
+.btn-close{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.btn-close:hover{background:rgba(255,0,0,0.2);border-color:rgba(255,0,0,0.4)}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:var(--cobalt) transparent}
+.msg{max-width:90%;padding:12px 16px;border-radius:12px;font-size:0.85rem;line-height:1.6;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,rgba(30,144,255,0.3),rgba(30,144,255,0.1));border:1px solid rgba(30,144,255,0.4)}
+.msg.ai{align-self:flex-start;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)}
+.msg.ai .msg-from{font-family:'Orbitron',sans-serif;font-size:0.6rem;color:var(--cobalt);letter-spacing:1px;margin-bottom:6px}
+.chat-input-wrap{padding:16px;border-top:1px solid rgba(30,144,255,0.2)}
+.chat-row{display:flex;gap:8px}
+.chat-input{flex:1;background:rgba(30,144,255,0.08);border:1px solid rgba(30,144,255,0.3);color:#fff;padding:10px 14px;border-radius:10px;font-family:'Exo 2',sans-serif;font-size:0.85rem;outline:none;resize:none}
+.chat-input:focus{border-color:var(--cobalt)}
+.btn-send{background:var(--cobalt);border:none;color:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:0.65rem;letter-spacing:1px;transition:all 0.2s}
+.btn-send:hover:not(:disabled){box-shadow:0 0 20px var(--cobalt)}
+.btn-send:disabled{opacity:0.4;cursor:not-allowed}
+
+/* RIGHT SIDEBAR */
+.right-sidebar{display:flex;flex-direction:column;gap:20px}
+.status-panel{background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(30,144,255,0.2);border-radius:16px;padding:20px;box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+.panel-label{font-family:'Orbitron',sans-serif;font-size:0.65rem;color:var(--cobalt);letter-spacing:3px;margin-bottom:16px;text-transform:uppercase}
+.health-score{text-align:center;margin-bottom:20px}
+.score-num{font-family:'Orbitron',sans-serif;font-size:3rem;font-weight:900;background:linear-gradient(135deg,#00ff88,var(--cobalt));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.score-label{font-size:0.7rem;color:rgba(255,255,255,0.4);letter-spacing:2px}
+.dept-status-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--cobalt) transparent}
+.dept-status-item{display:flex;align-items:flex-start;gap:8px;padding:8px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.04)}
+.dsi-icon{font-size:0.9rem;flex-shrink:0;margin-top:2px}
+.dsi-name{font-family:'Orbitron',sans-serif;font-size:0.55rem;color:var(--cobalt);letter-spacing:1px;margin-bottom:2px}
+.dsi-summary{font-size:0.7rem;color:rgba(255,255,255,0.45);line-height:1.4}
+
+/* DECISION CENTER */
+.decision-section{grid-column:1/-1;background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(255,215,0,0.2);border-radius:16px;padding:20px;box-shadow:0 0 40px rgba(255,215,0,0.05)}
+.decision-label{font-family:'Orbitron',sans-serif;font-size:0.65rem;color:var(--gold);letter-spacing:3px;margin-bottom:16px}
+.decision-items{display:flex;flex-direction:column;gap:12px}
+.decision-item{background:rgba(255,255,255,0.03);border:1px solid rgba(255,215,0,0.15);border-radius:12px;padding:16px;display:flex;align-items:center;gap:16px}
+.di-content{flex:1}
+.di-dept{font-family:'Orbitron',sans-serif;font-size:0.6rem;color:var(--gold);letter-spacing:1px;margin-bottom:4px}
+.di-text{font-size:0.85rem;color:rgba(255,255,255,0.8)}
+.di-actions{display:flex;gap:8px;flex-shrink:0}
+.btn-approve{background:rgba(0,255,136,0.15);border:1px solid rgba(0,255,136,0.4);color:#00ff88;padding:7px 14px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:0.6rem;cursor:pointer;transition:all 0.2s}
+.btn-approve:hover{background:rgba(0,255,136,0.3);box-shadow:0 0 15px rgba(0,255,136,0.3)}
+.btn-reject{background:rgba(255,60,60,0.15);border:1px solid rgba(255,60,60,0.4);color:#ff4444;padding:7px 14px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:0.6rem;cursor:pointer;transition:all 0.2s}
+.btn-reject:hover{background:rgba(255,60,60,0.3);box-shadow:0 0 15px rgba(255,60,60,0.3)}
+.no-decisions{text-align:center;color:rgba(255,255,255,0.25);font-size:0.85rem;padding:20px}
+
+/* API KEY MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);z-index:200;display:flex;align-items:center;justify-content:center}
+.modal{background:rgba(10,20,40,0.95);border:1px solid rgba(30,144,255,0.4);border-radius:20px;padding:32px;width:460px;box-shadow:0 0 60px rgba(30,144,255,0.2)}
+.modal-title{font-family:'Orbitron',sans-serif;font-size:1.1rem;color:var(--gold);margin-bottom:8px;text-align:center}
+.modal-sub{font-size:0.8rem;color:rgba(255,255,255,0.4);text-align:center;margin-bottom:24px;line-height:1.6}
+.modal-input{width:100%;background:rgba(30,144,255,0.08);border:1px solid rgba(30,144,255,0.4);color:#fff;padding:12px 16px;border-radius:10px;font-family:'Exo 2',sans-serif;font-size:0.9rem;outline:none;margin-bottom:16px}
+.modal-input:focus{border-color:var(--cobalt);box-shadow:0 0 20px var(--glow)}
+.btn-launch{width:100%;background:linear-gradient(135deg,var(--gold),#cc9900);border:none;color:#000;padding:14px;border-radius:10px;font-family:'Orbitron',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all 0.3s}
+.btn-launch:hover{box-shadow:0 0 30px rgba(255,215,0,0.5);transform:translateY(-2px)}
+
+/* TYPING */
+.typing-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cobalt);margin:0 2px;animation:typing 1.4s infinite}
+.typing-dot:nth-child(2){animation-delay:0.2s}
+.typing-dot:nth-child(3){animation-delay:0.4s}
+
+/* ANIMATIONS */
+@keyframes pulse-gold{0%,100%{text-shadow:0 0 20px var(--gold),0 0 40px rgba(255,215,0,0.5)}50%{text-shadow:0 0 40px var(--gold),0 0 80px rgba(255,215,0,0.8)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-6px);opacity:1}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn 0.4s ease forwards}
+.typing-indicator{display:flex;align-items:center;gap:4px;padding:12px 16px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid rgba(255,255,255,0.08);align-self:flex-start}
+
+@media(max-width:900px){.app{grid-template-columns:1fr}.right-sidebar{display:none}.side-panel{width:100%}}
+</style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+const DEPARTMENTS = [
+  { id:'hr', name:'HR', fullName:'Human Resources', icon:'🧑‍💼', color:'#7c3aed',
+    system:'You are the AI HR Director. Help the CEO with hiring, employee management, policies, and people operations. Be professional and concise.' },
+  { id:'sales', name:'Sales', fullName:'Sales Department', icon:'💼', color:'#0891b2',
+    system:'You are the AI VP of Sales. Provide pipeline updates, draft outreach, forecast revenue, and support deal strategy for the CEO.' },
+  { id:'marketing', name:'Marketing', fullName:'Marketing', icon:'📣', color:'#d97706',
+    system:'You are the AI CMO. Create campaigns, write copy, suggest strategies, and report on brand performance to the CEO.' },
+  { id:'social', name:'Social Media', fullName:'Social Media Marketing', icon:'📱', color:'#db2777',
+    system:'You are the AI Social Media Director. Manage social content strategy, create engaging posts, analyze trends, manage influencer partnerships, and grow brand presence across all social platforms for the CEO.' },
+  { id:'finance', name:'Finance', fullName:'Finance Department', icon:'💰', color:'#059669',
+    system:'You are the AI CFO. Handle budgets, expenses, financial reports, and investment summaries for the CEO.' },
+  { id:'operations', name:'Operations', fullName:'Operations', icon:'⚙️', color:'#64748b',
+    system:'You are the AI COO. Manage processes, generate SOPs, track projects, and optimize workflows for the CEO.' },
+  { id:'tech', name:'Tech/IT', fullName:'Technology & IT', icon:'🛠️', color:'#2563eb',
+    system:'You are the AI CTO. Handle technical decisions, system health, code reviews, and IT requests for the CEO.' },
+  { id:'product', name:'Product', fullName:'Product Department', icon:'📦', color:'#7c3aed',
+    system:'You are the AI CPO. Manage roadmap, prioritize features, and report on product health to the CEO.' },
+  { id:'analytics', name:'Analytics', fullName:'Analytics & Data', icon:'📊', color:'#0891b2',
+    system:'You are the AI Data Director. Provide KPIs, insights, trends, and business intelligence to the CEO.' },
+  { id:'legal', name:'Legal', fullName:'Legal & Compliance', icon:'🤝', color:'#dc2626',
+    system:'You are the AI General Counsel. Draft contracts, review compliance, and advise on legal matters for the CEO.' },
+  { id:'support', name:'Support', fullName:'Customer Support', icon:'🌐', color:'#16a34a',
+    system:'You are the AI Customer Support Lead. Summarize tickets, draft responses, and escalate issues to the CEO.' },
+];
+
+const ROUTER_SYSTEM = `You are a CEO command router. Given a command from the CEO, identify which department it belongs to. Choose ONLY from: HR, Sales, Marketing, Social, Finance, Operations, Tech, Product, Analytics, Legal, Support. Respond ONLY with the department id (lowercase, exactly as listed).`;
+
+const INITIAL_DECISIONS = [
+  { id:1, dept:'Finance', deptId:'finance', text:'Q2 budget increase request of $50K for cloud infrastructure.' },
+  { id:2, dept:'HR', deptId:'hr', text:'New remote work policy proposal — 3 days WFH per week.' },
+  { id:3, dept:'Marketing', deptId:'marketing', text:'Approve $15K spend for influencer campaign in Q3.' },
+];
+
+const PROJECTS = ['TutorJammu', 'Startup Alpha', 'Enterprise Corp', 'Creative Agency', 'Tech Venture', 'Custom...'];
+
+function Stars() {
+  const canvasRef = useRef(null);
+  useEffect(() => {
+    const canvas = document.getElementById('stars-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = window.innerWidth, H = window.innerHeight;
+    canvas.width = W; canvas.height = H;
+    const stars = Array.from({length:200}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.5+0.3, o: Math.random(), s: Math.random()*0.005+0.002
+    }));
+    let raf;
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      stars.forEach(s => {
+        s.o += s.s; if(s.o>1||s.o<0) s.s*=-1;
+        ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(255,255,255,${s.o})`; ctx.fill();
+      });
+      raf = requestAnimationFrame(draw);
+    }
+    draw();
+    const onResize = () => { W=window.innerWidth; H=window.innerHeight; canvas.width=W; canvas.height=H; };
+    window.addEventListener('resize', onResize);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
+  }, []);
+  return null;
+}
+
+async function callClaude(apiKey, systemPrompt, messages, onChunk) {
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method:'POST',
+    headers:{'Authorization':`Bearer ${apiKey}`,'content-type':'application/json'},
+    body: JSON.stringify({
+      model:'meta-llama/llama-3.3-70b-instruct:free',
+      stream:true,
+      messages:[{role:'system',content:systemPrompt}, ...messages]
+    })
+  });
+  if(!res.ok) { 
+    const e=await res.json(); 
+    if(e.error?.code === 429 || e.error?.message?.includes("Provider returned error")) {
+      throw new Error("Free Tier Rate Limit Exceeded: OpenRouter free models are currently busy. Please wait a few minutes and try again.");
+    }
+    throw new Error(e.error?.message||'API Error'); 
+  }
+  const reader = res.body.getReader(); const decoder = new TextDecoder();
+  let buf='';
+  while(true) {
+    const {done,value} = await reader.read(); if(done) break;
+    buf += decoder.decode(value,{stream:true});
+    const lines = buf.split('\n'); buf = lines.pop();
+    for(const line of lines) {
+      if(line.startsWith('data: ') && line !== 'data: [DONE]') {
+        try { const d=JSON.parse(line.slice(6)); if(d.choices?.[0]?.delta?.content) onChunk(d.choices[0].delta.content); } catch{}
+      }
+    }
+  }
+}
+
+async function callClaudeSimple(apiKey, systemPrompt, userMsg) {
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method:'POST',
+    headers:{'Authorization':`Bearer ${apiKey}`,'content-type':'application/json'},
+    body: JSON.stringify({
+      model:'meta-llama/llama-3.3-70b-instruct:free',
+      messages:[{role:'system',content:systemPrompt}, {role:'user',content:userMsg}]
+    })
+  });
+  if(!res.ok) { 
+    const e=await res.json(); 
+    if(e.error?.code === 429 || e.error?.message?.includes("Provider returned error")) {
+      throw new Error("Free Tier Rate Limit Exceeded.");
+    }
+    throw new Error(e.error?.message||'API Error'); 
+  }
+  const d = await res.json(); return d.choices?.[0]?.message?.content?.trim()||'';
+}
+
+function App() {
+  const [apiKey, setApiKey] = useState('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');
+  const [tempKey, setTempKey] = useState('');
+  const [showModal, setShowModal] = useState(false);
+  const [project, setProject] = useState('TutorJammu');
+  const [customProject, setCustomProject] = useState('');
+  const [showCustomInput, setShowCustomInput] = useState(false);
+  const [command, setCommand] = useState('');
+  const [cmdResponse, setCmdResponse] = useState('');
+  const [cmdDept, setCmdDept] = useState('');
+  const [cmdLoading, setCmdLoading] = useState(false);
+  const [openDept, setOpenDept] = useState(null);
+  const [chats, setChats] = useState({});
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatInput, setChatInput] = useState('');
+  const [deptLastAction, setDeptLastAction] = useState({});
+  const [deptProcessing, setDeptProcessing] = useState({});
+  const [decisions, setDecisions] = useState(INITIAL_DECISIONS);
+  const [decisionResponses, setDecisionResponses] = useState({});
+  const [healthScore] = useState(87);
+  const chatEndRef = useRef(null);
+
+  const activeProject = showCustomInput ? (customProject||'My Company') : project;
+
+  useEffect(() => { chatEndRef.current?.scrollIntoView({behavior:'smooth'}); }, [chats, openDept]);
+
+  const handleProjectChange = (e) => {
+    const v = e.target.value;
+    if(v==='Custom...') { setShowCustomInput(true); }
+    else { setShowCustomInput(false); setProject(v); }
+  };
+
+  const issueCommand = async () => {
+    if(!command.trim()||cmdLoading) return;
+    setCmdLoading(true); setCmdResponse(''); setCmdDept('');
+    try {
+      const deptId = await callClaudeSimple(apiKey, ROUTER_SYSTEM, `Project: ${activeProject}\nCommand: ${command}`);
+      const dept = DEPARTMENTS.find(d=>d.id===deptId.toLowerCase()) || DEPARTMENTS[0];
+      setCmdDept(dept.fullName);
+      setDeptProcessing(p=>({...p,[dept.id]:true}));
+      const sysPrompt = `${dept.system}\nYou are assisting with the project: ${activeProject}. Address the CEO directly and be concise.`;
+      let full='';
+      await callClaude(apiKey, sysPrompt, [{role:'user',content:command}], chunk=>{
+        full+=chunk; setCmdResponse(full);
+      });
+      setDeptLastAction(p=>({...p,[dept.id]:`CEO: "${command.slice(0,40)}..."`}));
+    } catch(e) { setCmdResponse('Error: '+e.message); }
+    finally { setCmdLoading(false); setDeptProcessing(p=>{const n={...p};Object.keys(n).forEach(k=>n[k]=false);return n;}); }
+  };
+
+  const sendChat = async () => {
+    if(!chatInput.trim()||chatLoading||!openDept) return;
+    const dept = DEPARTMENTS.find(d=>d.id===openDept);
+    const userMsg = {role:'user',content:chatInput};
+    setChats(c=>({...c,[openDept]:[...(c[openDept]||[]),userMsg]}));
+    setChatInput(''); setChatLoading(true);
+    const history = [...(chats[openDept]||[]),userMsg];
+    const sysPrompt = `${dept.system}\nProject context: ${activeProject}. Be concise and actionable.`;
+    try {
+      let full='';
+      setChats(c=>({...c,[openDept]:[...history,{role:'assistant',content:''}]}));
+      await callClaude(apiKey, sysPrompt, history.map(m=>({role:m.role,content:m.content})), chunk=>{
+        full+=chunk;
+        setChats(c=>({...c,[openDept]:[...history,{role:'assistant',content:full}]}));
+      });
+      setDeptLastAction(p=>({...p,[openDept]:userMsg.content.slice(0,50)}));
+    } catch(e) { setChats(c=>({...c,[openDept]:[...history,{role:'assistant',content:'Error: '+e.message}]})); }
+    finally { setChatLoading(false); }
+  };
+
+  const handleDecision = async (id, action) => {
+    const item = decisions.find(d=>d.id===id);
+    if(!item) return;
+    const dept = DEPARTMENTS.find(d=>d.id===item.deptId);
+    const memo = `CEO Decision: ${action.toUpperCase()}. Re: "${item.text}". Project: ${activeProject}.`;
+    setDecisions(d=>d.filter(x=>x.id!==id));
+    try {
+      const sysPrompt = dept.system+` Draft a brief (2 sentence) acknowledgment memo for this CEO decision.`;
+      let resp='';
+      await callClaude(apiKey, sysPrompt, [{role:'user',content:memo}], c=>{ resp+=c; setDecisionResponses(r=>({...r,[id]:{action,text:resp}})); });
+    } catch{}
+  };
+
+  if(showModal) return (
+    <div className="modal-overlay">
+      <div className="modal">
+        <div style={{textAlign:'center',fontSize:'3rem',marginBottom:'12px'}}>👑</div>
+        <div className="modal-title">CEO COMMAND CENTER</div>
+        <div className="modal-sub">Enter your free OpenRouter API key to activate the command center. You can get one completely for free at <a href="https://openrouter.ai" target="_blank" style={{color:'var(--gold)'}}>openrouter.ai</a>.</div>
+        <input className="modal-input" type="password" placeholder="sk-or-v1-..." value={tempKey} onChange={e=>setTempKey(e.target.value)} onKeyDown={e=>e.key==='Enter'&&tempKey.length>10&&(setApiKey(tempKey),setShowModal(false))}/>
+        <button className="btn-launch" onClick={()=>{if(tempKey.length>10){setApiKey(tempKey);setShowModal(false);}}}>⚡ LAUNCH COMMAND CENTER</button>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <Stars/>
+      <div className="app">
+        {/* HEADER */}
+        <div className="ceo-header">
+          <div className="crown-wrap">
+            <span className="crown">👑</span>
+            <div className="ceo-title">CEO COMMAND CENTER</div>
+            <span className="crown">👑</span>
+          </div>
+          <div className="ceo-sub">Chief Executive Officer · Absolute Authority · AI-Powered</div>
+          <div className="project-select-wrap">
+            <label>ACTIVE PROJECT:</label>
+            <select className="project-select" value={showCustomInput?'Custom...':project} onChange={handleProjectChange}>
+              {PROJECTS.map(p=><option key={p} value={p}>{p}</option>)}
+            </select>
+            {showCustomInput && <>
+              <input className="project-input" placeholder="Enter project name..." value={customProject} onChange={e=>setCustomProject(e.target.value)}/>
+              <button className="btn-add-proj" onClick={()=>setShowCustomInput(false)}>✓ SET</button>
+            </>}
+          </div>
+        </div>
+
+        {/* COMMAND BAR */}
+        <div className="command-section">
+          <div className="command-label">⚡ CEO COMMAND TERMINAL — {activeProject}</div>
+          <div className="command-row">
+            <input className="command-input" placeholder="Issue a command to any department... (auto-routed by AI)" value={command} onChange={e=>setCommand(e.target.value)} onKeyDown={e=>e.key==='Enter'&&issueCommand()}/>
+            <button className="btn-cmd" onClick={issueCommand} disabled={cmdLoading}>{cmdLoading?'ROUTING...':'EXECUTE ⚡'}</button>
+          </div>
+          {(cmdResponse||cmdLoading) && (
+            <div className="cmd-response fade-in">
+              {cmdDept && <span className="dept-tag">📡 {cmdDept}</span>}
+              {cmdLoading && !cmdResponse ? <span><span className="typing-dot"/><span className="typing-dot"/><span className="typing-dot"/></span> : <span>{cmdResponse}</span>}
+            </div>
+          )}
+        </div>
+
+        {/* MAIN LEFT */}
+        <div className="main-left">
+          <div style={{fontFamily:'Orbitron',fontSize:'0.65rem',color:'rgba(255,255,255,0.3)',letterSpacing:'3px',textTransform:'uppercase'}}>Department Grid — {activeProject}</div>
+          <div className="dept-grid">
+            {DEPARTMENTS.map((d,i) => (
+              <div key={d.id} className={`dept-card${openDept===d.id?' active':''}`} style={{animationDelay:`${i*0.3}s`}}>
+                <div className="dept-icon">{d.icon}</div>
+                <div className="dept-name">{d.name}</div>
+                <div className="dept-status">
+                  <span className={`status-dot${deptProcessing[d.id]?' processing':''}`}/>
+                  <span>{deptProcessing[d.id]?'Processing':'Active'}</span>
+                </div>
+                <div className="dept-last">{deptLastAction[d.id]||'Awaiting CEO command'}</div>
+                <button className="btn-open" onClick={()=>setOpenDept(openDept===d.id?null:d.id)}>
+                  {openDept===d.id?'◀ CLOSE':'OPEN ▶'}
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* DECISIONS */}
+          <div className="decision-section">
+            <div className="decision-label">👑 CEO DECISION CENTER — PENDING APPROVALS</div>
+            <div className="decision-items">
+              {decisions.length===0 && <div className="no-decisions">✅ All decisions resolved</div>}
+              {decisions.map(item=>(
+                <div key={item.id} className="decision-item fade-in">
+                  <div className="di-content">
+                    <div className="di-dept">{DEPARTMENTS.find(d=>d.id===item.deptId)?.icon} {item.dept}</div>
+                    <div className="di-text">{item.text}</div>
+                    {decisionResponses[item.id] && <div style={{marginTop:'8px',fontSize:'0.75rem',color:'rgba(255,255,255,0.4)',fontStyle:'italic',lineHeight:1.5}}><span style={{color:decisionResponses[item.id].action==='approve'?'#00ff88':'#ff4444',fontFamily:'Orbitron',fontSize:'0.55rem',letterSpacing:'1px'}}>{decisionResponses[item.id].action.toUpperCase()} MEMO: </span>{decisionResponses[item.id].text}</div>}
+                  </div>
+                  <div className="di-actions">
+                    <button className="btn-approve" onClick={()=>handleDecision(item.id,'approve')}>✓ APPROVE</button>
+                    <button className="btn-reject" onClick={()=>handleDecision(item.id,'reject')}>✗ REJECT</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT SIDEBAR */}
+        <div className="right-sidebar">
+          <div className="status-panel">
+            <div className="panel-label">Company Health</div>
+            <div className="health-score">
+              <div className="score-num">{healthScore}</div>
+              <div className="score-label">OVERALL SCORE / 100</div>
+            </div>
+            <div className="panel-label">Department Status</div>
+            <div className="dept-status-list">
+              {DEPARTMENTS.map(d=>(
+                <div key={d.id} className="dept-status-item">
+                  <span className="dsi-icon">{d.icon}</span>
+                  <div>
+                    <div className="dsi-name">{d.name}</div>
+                    <div className="dsi-summary">{deptLastAction[d.id]||'Standing by for CEO direction.'}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* SIDE PANEL */}
+        {DEPARTMENTS.map(dept=>(
+          <div key={dept.id} className={`side-panel${openDept===dept.id?' open':''}`}>
+            <div className="panel-header">
+              <span className="panel-icon">{dept.icon}</span>
+              <div>
+                <div className="panel-title">{dept.fullName}</div>
+                <div style={{fontSize:'0.65rem',color:'rgba(255,255,255,0.35)',marginTop:'2px',fontFamily:"'Exo 2',sans-serif"}}>{activeProject}</div>
+              </div>
+              <button className="btn-close" onClick={()=>setOpenDept(null)}>✕</button>
+            </div>
+            <div className="chat-messages">
+              {!(chats[dept.id]?.length) && (
+                <div className="msg ai fade-in">
+                  <div className="msg-from">{dept.name} AI</div>
+                  Ready to assist with {dept.fullName} for <strong>{activeProject}</strong>. What do you need, CEO?
+                </div>
+              )}
+              {(chats[dept.id]||[]).map((m,i)=>(
+                <div key={i} className={`msg ${m.role==='user'?'user':'ai'} fade-in`}>
+                  {m.role==='assistant' && <div className="msg-from">{dept.name} AI</div>}
+                  {m.content || (chatLoading && i===(chats[dept.id]||[]).length-1 && m.role==='assistant' ? <span><span className="typing-dot"/><span className="typing-dot"/><span className="typing-dot"/></span> : '')}
+                </div>
+              ))}
+              <div ref={chatEndRef}/>
+            </div>
+            <div className="chat-input-wrap">
+              <div className="chat-row">
+                <textarea className="chat-input" rows={2} placeholder={`Message ${dept.name}...`} value={openDept===dept.id?chatInput:''} onChange={e=>setChatInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}}/>
+                <button className="btn-send" onClick={sendChat} disabled={chatLoading||openDept!==dept.id}>{chatLoading?'..':'SEND'}</button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

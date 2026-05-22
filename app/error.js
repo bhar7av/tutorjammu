@@ -17,7 +17,7 @@ export default function Error({ error, reset }) {
           Oops! Something went wrong.
         </h1>
         <p className="text-lg text-gray-500 mb-8">
-          We're sorry, but an unexpected error occurred. Our team has been notified.
+          We&apos;re sorry, but an unexpected error occurred. Our team has been notified.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <button

@@ -9,9 +9,12 @@ export default function Footer() {
   const [isStandalone, setIsStandalone] = useState(false);
 
   useEffect(() => {
-    const standalone = window.matchMedia("(display-mode: standalone)").matches || 
-                      (window.navigator && window.navigator.standalone);
-    setIsStandalone(standalone);
+    const timer = setTimeout(() => {
+      const standalone = window.matchMedia("(display-mode: standalone)").matches || 
+                        (window.navigator && window.navigator.standalone);
+      setIsStandalone(standalone);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -120,6 +123,14 @@ export default function Footer() {
                 </svg>
                 <a href="https://www.linkedin.com/company/tutornestjk/" className="hover:text-blue-600 transition-colors" target="_blank" rel="noopener noreferrer">
                   LinkedIn
+                </a>
+              </li>
+              <li className="flex items-center gap-2">
+                <svg className="w-4 h-4 text-blue-500 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.438H7.078v-3.489h3.047V9.414c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.955.931-1.955 1.886v2.263h3.328l-.532 3.489h-2.796V24C19.612 23.094 24 18.1 24 12.073z" />
+                </svg>
+                <a href="https://www.facebook.com/people/TutorNest-JK/61589769783752/" className="hover:text-blue-500 transition-colors" target="_blank" rel="noopener noreferrer">
+                  Facebook
                 </a>
               </li>
             </ul>

@@ -7,34 +7,34 @@ import Image from "next/image";
 import { useAuth } from "./AuthContext";
 
 export default function InitialScreen() {
-  const [stage, setStage] = useState("loading"); // loading, role-selection, student-options, hidden
+  const [stage, setStage] = useState("hidden"); // loading, role-selection, student-options, hidden
   const [isVisible, setIsVisible] = useState(false);
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted || authLoading) return;
+    if (authLoading) return;
 
     // Check if user has already seen this or is logged in
     const hasSeen = localStorage.getItem("hasSeenInitialScreen");
     if (user || hasSeen) {
-      if (stage !== "hidden") {
-        setTimeout(() => setStage("hidden"), 0);
-      }
+      const timer = setTimeout(() => setStage("hidden"), 0);
+      return () => clearTimeout(timer);
     } else {
-      setTimeout(() => setIsVisible(true), 0);
+      const showTimer = setTimeout(() => {
+        setStage("loading");
+        setIsVisible(true);
+      }, 0);
       // Wait for loading animation
       const timer = setTimeout(() => {
         setStage("role-selection");
       }, 3000);
-      return () => clearTimeout(timer);
+      return () => {
+        clearTimeout(showTimer);
+        clearTimeout(timer);
+      };
     }
-  }, [user, authLoading, stage]);
+  }, [user, authLoading]);
 
   const handleSkip = () => {
     localStorage.setItem("hasSeenInitialScreen", "true");
@@ -57,7 +57,7 @@ export default function InitialScreen() {
     setStage("hidden");
   };
 
-  if (!mounted || stage === "hidden") return null;
+  if (stage === "hidden") return null;
 
   return (
     <div className="fixed inset-0 z-[200] bg-white overflow-hidden flex items-center justify-center">

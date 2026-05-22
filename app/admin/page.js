@@ -1366,7 +1366,7 @@ export default function AdminDashboard() {
                           <div className="text-[10px] font-black text-rose-600 uppercase tracking-widest mb-1">Assigned Tutor</div>
                           <div className="font-bold text-gray-900">{a.tutorName}</div>
                           <div className="text-xs text-gray-500">{a.tutorPhone || "No phone"}</div>
-                          {a.notes && <div className="text-xs text-gray-400 mt-1 italic">"{a.notes}"</div>}
+                          {a.notes && <div className="text-xs text-gray-400 mt-1 italic">&quot;{a.notes}&quot;</div>}
                           <div className="text-[10px] font-bold text-rose-500 mt-1.5 flex items-center gap-1">
                             📅 Assigned on: {a.createdAt ? formatDate(a.createdAt) : "N/A"}
                           </div>
@@ -1949,7 +1949,7 @@ export default function AdminDashboard() {
                                   )}
                                 </div>
                                 <div className="text-xs text-gray-400 mt-1">{a.studentEmail} {a.studentPhone ? `• ${a.studentPhone}` : ""} • {formatDate(a.createdAt)}</div>
-                                {a.notes && <div className="text-xs text-gray-500 italic mt-0.5">"{a.notes}"</div>}
+                                {a.notes && <div className="text-xs text-gray-500 italic mt-0.5">&quot;{a.notes}&quot;</div>}
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
                                 <button

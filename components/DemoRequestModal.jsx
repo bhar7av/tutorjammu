@@ -7,7 +7,6 @@ import { useAuth } from "@/components/AuthContext";
 import LoginModal from "@/components/LoginModal";
 
 export default function DemoRequestModal({ isOpen, onClose, tutor }) {
-  const [mounted, setMounted] = useState(false);
   const { user, userProfile } = useAuth();
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -15,10 +14,6 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Prevent background scroll when modal is open
   useEffect(() => {
@@ -30,7 +25,7 @@ export default function DemoRequestModal({ isOpen, onClose, tutor }) {
     };
   }, [isOpen]);
 
-  if (!isOpen || !mounted) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const subjectsList = tutor.category === "skill" ? tutor.skills : tutor.subjects;
   const allLabel = tutor.category === "skill" ? "All Skills" : "All Subjects";
