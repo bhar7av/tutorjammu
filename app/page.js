@@ -22,6 +22,11 @@ export const metadata = {
   },
 };
 
+// Enforce static generation and edge caching for ~10ms response times
+export const dynamic = "force-static";
+export const revalidate = 3600;
+
+
 export default function HomePage() {
   return (
     <>
