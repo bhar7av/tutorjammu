@@ -195,7 +195,7 @@ export default function AdminLoginPortal() {
                 </div>
                 <h4 className="text-lg font-bold text-white mb-2">Email Sent!</h4>
                 <p className="text-sm text-gray-400 mb-6">
-                  A password reset link has been sent to your email. Please check your inbox and spam folder.
+                  A password reset link has been sent to your email. Please check your inbox and <strong className="font-bold text-white">spam folder</strong>.
                 </p>
                 <button
                   onClick={() => setShowForgotModal(false)}

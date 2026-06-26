@@ -314,7 +314,7 @@ function LoginForm() {
                 </div>
                 <h4 className="text-lg font-bold text-gray-900 mb-2">Email Sent!</h4>
                 <p className="text-sm text-gray-500 mb-6">
-                  A password reset link has been sent to your email. Please check your inbox and spam folder.
+                  A password reset link has been sent to your email. Please check your inbox and <strong className="font-bold text-gray-800">spam folder</strong>.
                 </p>
                 <button
                   onClick={() => setShowForgotModal(false)}
