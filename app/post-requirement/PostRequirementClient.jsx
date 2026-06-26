@@ -22,6 +22,14 @@ function PostRequirementForm() {
   const [isEditing, setIsEditing] = useState(false);
   const [initialized, setInitialized] = useState(false);
 
+  // Enforce region selection
+  useEffect(() => {
+    const currentRegion = typeof window !== "undefined" ? localStorage.getItem("tutorjammu_region") : null;
+    if (!currentRegion) {
+      router.push(`/?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+    }
+  }, [router]);
+
   // Fetch requirement if editing
   useEffect(() => {
     if (initialized || !userProfile) return;
@@ -87,6 +95,7 @@ function PostRequirementForm() {
         ...form,
         studentClass: form.class,
         userId: user?.uid || null,
+        region: localStorage.getItem("tutorjammu_region"),
       };
       
       if (isEditing) {

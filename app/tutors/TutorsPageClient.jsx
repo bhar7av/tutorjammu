@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense, useRef } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import TutorCard from "@/components/TutorCard";
 import DemoRequestModal from "@/components/DemoRequestModal";
 import { AREAS, SUBJECTS, CLASSES, SKILLS, TEACHING_MODES } from "@/lib/constants";
@@ -10,6 +10,7 @@ import { getTutors } from "@/lib/firebase";
 
 function TutorListingContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [tutors, setTutors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [area, setArea] = useState(searchParams.get("area") || "");
@@ -22,14 +23,23 @@ function TutorListingContent() {
   const isInitialMount = useRef(true);
 
   useEffect(() => {
+    // Enforce region selection
+    const currentRegion = typeof window !== "undefined" ? localStorage.getItem("tutorjammu_region") : null;
+    if (!currentRegion) {
+      router.push(`/?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      return;
+    }
+
     async function fetchTutors() {
       setLoading(true);
       try {
+        const region = localStorage.getItem("tutorjammu_region");
         const data = await getTutors({ 
           area: area || "all", 
           subject: subject || "all",
           category: category || "all",
-          mode: mode || "all"
+          mode: mode || "all",
+          region: region
         });
         setTutors(data);
       } catch (err) {

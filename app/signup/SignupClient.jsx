@@ -24,6 +24,13 @@ function SignUpForm() {
   const [pendingGoogleUser, setPendingGoogleUser] = useState(null);
 
   useEffect(() => {
+    // Enforce region selection
+    const currentRegion = typeof window !== "undefined" ? localStorage.getItem("tutorjammu_region") : null;
+    if (!currentRegion) {
+      router.push(`/?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      return;
+    }
+
     if (user && !pendingGoogleUser) {
       router.push(returnUrl);
     }
@@ -55,8 +62,9 @@ function SignUpForm() {
 
     setLoading(true);
     setError("");
+    const region = localStorage.getItem("tutorjammu_region");
     try {
-      await signUpWithEmail(form.email, form.password, form.name, role);
+      await signUpWithEmail(form.email, form.password, form.name, role, region);
       router.push(role === "tutor" ? "/become-tutor" : "/complete-profile");
     } catch (err) {
       console.error("Signup error:", err);
@@ -99,11 +107,13 @@ function SignUpForm() {
   const handleGoogleRoleSave = async (selectedRole) => {
     if (!pendingGoogleUser) return;
     setLoading(true);
+    const region = localStorage.getItem("tutorjammu_region");
     try {
       await saveUserProfile(pendingGoogleUser.uid, {
         name: pendingGoogleUser.displayName || "User",
         email: pendingGoogleUser.email,
         role: selectedRole,
+        region,
       });
       router.push(selectedRole === "tutor" ? "/become-tutor" : "/complete-profile");
     } catch (err) {

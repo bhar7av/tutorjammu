@@ -26,8 +26,14 @@ function LoginForm() {
   const [forgotSuccess, setForgotSuccess] = useState(false);
   const [forgotError, setForgotError] = useState("");
 
-  // Redirect if already logged in
+  // Redirect if already logged in or enforce region
   useEffect(() => {
+    const currentRegion = typeof window !== "undefined" ? localStorage.getItem("tutorjammu_region") : null;
+    if (!currentRegion) {
+      router.push(`/?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      return;
+    }
+
     if (user && !pendingGoogleUser) {
       router.push(returnUrl);
     }
@@ -93,10 +99,12 @@ function LoginForm() {
     if (!pendingGoogleUser) return;
     setLoading(true);
     try {
+      const region = localStorage.getItem("tutorjammu_region");
       await saveUserProfile(pendingGoogleUser.uid, {
         name: pendingGoogleUser.displayName || "User",
         email: pendingGoogleUser.email,
         role: selectedRole,
+        region,
       });
       router.push(selectedRole === "tutor" ? "/become-tutor" : "/");
     } catch (err) {
@@ -304,9 +312,9 @@ function LoginForm() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <h4 className="text-lg font-bold text-gray-900 mb-2">Request Sent!</h4>
+                <h4 className="text-lg font-bold text-gray-900 mb-2">Email Sent!</h4>
                 <p className="text-sm text-gray-500 mb-6">
-                  Your request has been sent to the admin. They will contact you shortly to reset your password.
+                  A password reset link has been sent to your email. Please check your inbox and spam folder.
                 </p>
                 <button
                   onClick={() => setShowForgotModal(false)}

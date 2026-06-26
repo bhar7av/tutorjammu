@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useAuth } from "@/components/AuthContext";
-import { signOut, ADMIN_EMAILS } from "@/lib/firebase";
+import { signOut, JAMMU_ADMIN_EMAILS, KASHMIR_ADMIN_EMAILS } from "@/lib/firebase";
 import { getInitials } from "@/lib/utils";
 
 export default function Navbar() {
@@ -117,9 +117,9 @@ export default function Navbar() {
                             </svg>
                             Edit Profile
                           </Link>
-                          {ADMIN_EMAILS.includes(user.email) && (
+                          {(JAMMU_ADMIN_EMAILS.includes(user.email) || KASHMIR_ADMIN_EMAILS.includes(user.email)) && (
                             <Link
-                              href="/admin"
+                              href={JAMMU_ADMIN_EMAILS.includes(user.email) ? "/admin-jammu" : "/admin-kashmir"}
                               onClick={() => setProfileOpen(false)}
                               className="w-full text-left px-4 py-2.5 text-sm text-primary font-bold hover:bg-gray-50 transition-colors flex items-center gap-2"
                             >
@@ -242,9 +242,9 @@ export default function Navbar() {
                   </svg>
                   Edit Profile
                 </Link>
-                {ADMIN_EMAILS.includes(user.email) && (
+                {(JAMMU_ADMIN_EMAILS.includes(user.email) || KASHMIR_ADMIN_EMAILS.includes(user.email)) && (
                   <Link
-                    href="/admin"
+                    href={JAMMU_ADMIN_EMAILS.includes(user.email) ? "/admin-jammu" : "/admin-kashmir"}
                     onClick={() => setMobileOpen(false)}
                     className="w-full text-left px-4 py-3 text-sm text-primary font-bold hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-2"
                   >
