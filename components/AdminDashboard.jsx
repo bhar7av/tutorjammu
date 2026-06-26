@@ -117,7 +117,7 @@ export default function AdminDashboard({ adminRegion, allowedEmails }) {
         getAnnouncements(),
         getRoleChangeRequests(),
         getAllUsers(adminRegion),
-        getAdminAssignments(),
+        getAdminAssignments(adminRegion),
       ]);
       setTutors(fetchedTutors);
       setLeads(fetchedLeads);
@@ -332,6 +332,7 @@ export default function AdminDashboard({ adminRegion, allowedEmails }) {
         monthlyFee: directForm.monthlyFee ? parseInt(directForm.monthlyFee, 10) : null,
         notes: directForm.notes.trim(),
         source: "direct",
+        region: adminRegion,
       });
       setDirectSuccess(`✅ Successfully assigned ${tutor.name} to ${student.name} for ${directForm.subject}!`);
       setDirectForm({ subject: "", monthlyFee: "", notes: "" });
