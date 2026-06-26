@@ -191,6 +191,7 @@ export default function AdminDashboard({ adminRegion, allowedEmails }) {
         };
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, router]);
 
   const handleVerify = async (id, currentStatus) => {

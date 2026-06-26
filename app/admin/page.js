@@ -30,6 +30,7 @@ export default function AdminLoginPortal() {
       } else {
         // Logged in but not an admin, kick them out
         signOut();
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setError("Unauthorized access. This portal is for administrators only.");
       }
     }

@@ -11,6 +11,7 @@ export default function RegionSelectionPage() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const region = localStorage.getItem("tutorjammu_region");
     if (region === "jammu") {

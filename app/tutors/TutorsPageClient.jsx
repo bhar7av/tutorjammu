@@ -50,7 +50,7 @@ function TutorListingContent() {
       isInitialMount.current = false;
     }
     fetchTutors();
-  }, [area, subject, studentClass, category, mode]);
+  }, [area, subject, studentClass, category, mode, router]);
 
   // Client-side filtering for sample data
   const filtered = tutors.filter((t) => {
