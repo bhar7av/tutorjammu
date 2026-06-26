@@ -136,7 +136,12 @@ export default function AdminDashboard({ adminRegion, allowedEmails }) {
     try {
       const { getAttendanceForAdmin: getAtt } = await import("@/lib/firebase");
       const records = await getAtt();
-      setAttendanceRecords(records);
+      
+      // Filter attendance records to only include those for tutors in the current adminRegion
+      const validTutorUserIds = new Set(tutors.map(t => t.userId));
+      const filteredRecords = records.filter(r => validTutorUserIds.has(r.tutorUserId));
+      
+      setAttendanceRecords(filteredRecords);
     } catch (err) {
       console.error("Failed to load attendance:", err);
     }
