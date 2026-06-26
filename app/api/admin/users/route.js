@@ -13,6 +13,9 @@ const ADMIN_EMAILS = [...JAMMU_ADMIN_EMAILS, ...KASHMIR_ADMIN_EMAILS];
 
 export async function POST(request) {
   try {
+    if (!adminAuth) {
+      return NextResponse.json({ error: "Firebase Admin is not initialized properly. Missing environment variables." }, { status: 500 });
+    }
     const authHeader = request.headers.get("authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return NextResponse.json({ error: "Missing or invalid authorization token" }, { status: 401 });
