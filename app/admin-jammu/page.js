@@ -1,4 +1,5 @@
 import AdminDashboard from "@/components/AdminDashboard";
+import RegionSetter from "@/components/RegionSetter";
 import { JAMMU_ADMIN_EMAILS } from "@/lib/firebase";
 
 export const metadata = {
@@ -10,5 +11,10 @@ export const metadata = {
 };
 
 export default function AdminJammuPage() {
-  return <AdminDashboard adminRegion="jammu" allowedEmails={JAMMU_ADMIN_EMAILS} />;
+  return (
+    <>
+      <RegionSetter region="jammu" />
+      <AdminDashboard adminRegion="jammu" allowedEmails={JAMMU_ADMIN_EMAILS} />
+    </>
+  );
 }

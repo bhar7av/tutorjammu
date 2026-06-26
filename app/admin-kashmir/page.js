@@ -1,4 +1,5 @@
 import AdminDashboard from "@/components/AdminDashboard";
+import RegionSetter from "@/components/RegionSetter";
 import { KASHMIR_ADMIN_EMAILS } from "@/lib/firebase";
 
 export const metadata = {
@@ -10,5 +11,10 @@ export const metadata = {
 };
 
 export default function AdminKashmirPage() {
-  return <AdminDashboard adminRegion="kashmir" allowedEmails={KASHMIR_ADMIN_EMAILS} />;
+  return (
+    <>
+      <RegionSetter region="kashmir" />
+      <AdminDashboard adminRegion="kashmir" allowedEmails={KASHMIR_ADMIN_EMAILS} />
+    </>
+  );
 }
